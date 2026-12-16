@@ -42,13 +42,20 @@ func main() {
 	// choose the key yourself.
 	post, err := workspace.Posts.Create(ctx, &pubnio.CreatePost{
 		Text:      pubnio.Ptr(os.Args[1]),
-		Platforms: []string{"x"},
+		Platforms: []pubnio.Provider{pubnio.ProviderX},
 	})
 	if err != nil {
 		report(err)
 		os.Exit(1)
 	}
-	fmt.Println("accepted", post.PostID, "key", *post.IdempotencyKey)
+	key := ""
+	if post.Created != nil && post.Created.IdempotencyKey != nil {
+		key = *post.Created.IdempotencyKey
+	}
+	if post.Accepted != nil {
+		key = post.Accepted.IdempotencyKey
+	}
+	fmt.Println("accepted", post.PostID, "key", key)
 
 	// Wait chains server-side waits until every delivery settles or the
 	// timeout passes. Only a target marked "published" confirms publication.

@@ -8,7 +8,6 @@ import (
 	"errors"
 	"net/http"
 	"regexp"
-	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -60,6 +59,67 @@ func decodeBase64(value string) []byte {
 	return decoded
 }
 
+// WebhookData is a generated event payload, for example *WebhookPostPublishedData.
+type WebhookData interface{ webhookData() }
+
+type webhookField struct {
+	name     string
+	nullable bool
+	optional bool
+	array    bool
+	fields   []webhookField
+}
+
+func webhookLiteral(raw json.RawMessage, want string) bool {
+	var value string
+	return json.Unmarshal(raw, &value) == nil && value == want
+}
+
+func hasWebhookFields(data map[string]json.RawMessage, fields []webhookField) bool {
+	for _, field := range fields {
+		value, ok := data[field.name]
+		if !ok {
+			if field.optional {
+				continue
+			}
+			return false
+		}
+		if string(value) == "null" {
+			if field.nullable {
+				continue
+			}
+			return false
+		}
+		if field.fields == nil {
+			continue
+		}
+		if field.array {
+			if !hasWebhookItems(value, field.fields) {
+				return false
+			}
+			continue
+		}
+		var nested map[string]json.RawMessage
+		if json.Unmarshal(value, &nested) != nil || !hasWebhookFields(nested, field.fields) {
+			return false
+		}
+	}
+	return true
+}
+
+func hasWebhookItems(raw json.RawMessage, fields []webhookField) bool {
+	var items []map[string]json.RawMessage
+	if json.Unmarshal(raw, &items) != nil || items == nil {
+		return false
+	}
+	for _, item := range items {
+		if !hasWebhookFields(item, fields) {
+			return false
+		}
+	}
+	return true
+}
+
 // DecodeWebhookEvent decodes a webhook body without verifying its signature.
 // Use VerifyWebhook for deliveries.
 func DecodeWebhookEvent(body []byte) (*WebhookEvent, error) {
@@ -74,15 +134,26 @@ func DecodeWebhookEvent(body []byte) (*WebhookEvent, error) {
 		}
 	}
 	var event WebhookEvent
+	var data map[string]json.RawMessage
+	if json.Unmarshal(raw["data"], &data) != nil || data == nil {
+		return nil, invalid
+	}
+	var kind string
+	if json.Unmarshal(raw["type"], &kind) != nil {
+		return nil, invalid
+	}
+	event.Data = newWebhookData(kind, data)
+	if event.Data == nil {
+		return nil, invalid
+	}
 	if err := json.Unmarshal(body, &event); err != nil {
 		return nil, invalid
 	}
 	if !uuidPattern.MatchString(event.ID) ||
-		!slices.Contains(KnownWebhookEventTypes, event.Type) ||
+		event.Type != kind ||
 		event.Version != 1 ||
 		!strings.HasSuffix(event.Timestamp, "Z") ||
-		!uuidPattern.MatchString(event.WorkspaceID) ||
-		event.Data == nil {
+		!uuidPattern.MatchString(event.WorkspaceID) {
 		return nil, invalid
 	}
 	return &event, nil

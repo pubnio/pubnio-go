@@ -38,6 +38,31 @@ func writeJSON(w http.ResponseWriter, status int, body string) {
 	_, _ = io.WriteString(w, body)
 }
 
+func encodeJSON(value any) string {
+	encoded, err := json.Marshal(value)
+	if err != nil {
+		panic(err)
+	}
+	return string(encoded)
+}
+
+func validPostCreated(t *testing.T, id string) string {
+	t.Helper()
+	return encodeJSON(PostCreated{
+		PostID: id, IsDraft: false, Revision: 1, Text: "x",
+		Media: []MediaInput{}, Targets: []PublishTarget{}, ScheduledAt: nil,
+		Deliveries: []DeliveryStatus{}, Status: "draft", Approval: nil,
+		CreatedAt: "2026-01-01T00:00:00Z", UpdatedAt: "2026-01-01T00:00:00Z",
+	})
+}
+
+func validPublishWait(settled bool) string {
+	return encodeJSON(PublishWait{
+		Settled: settled,
+		Post:    PublishStatus{PostID: "p1", Status: "published", Targets: []DeliveryStatus{}, Approval: nil},
+	})
+}
+
 func TestRequestCarriesAuthVersionAndClientHeaders(t *testing.T) {
 	var seen *http.Request
 	client := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
@@ -71,11 +96,11 @@ func TestCreateSendsWorkspaceBodyAndGeneratedKey(t *testing.T) {
 			t.Errorf("%s %s", r.Method, r.URL.Path)
 		}
 		_ = json.NewDecoder(r.Body).Decode(&body)
-		writeJSON(w, 201, `{"postId":"p1","status":"published"}`)
+		writeJSON(w, 201, validPostCreated(t, "p1"))
 	})
 	post, err := client.Workspace(workspace).Posts.Create(context.Background(), &CreatePost{
 		Text:      Ptr("Launch day"),
-		Platforms: []string{"x"},
+		Platforms: []Provider{"x"},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -86,8 +111,8 @@ func TestCreateSendsWorkspaceBodyAndGeneratedKey(t *testing.T) {
 	if key == "" {
 		t.Fatal("no Idempotency-Key was sent")
 	}
-	if post.IdempotencyKey == nil || *post.IdempotencyKey != key {
-		t.Errorf("result key = %v, sent %q", post.IdempotencyKey, key)
+	if post.Created == nil || post.Created.IdempotencyKey == nil || *post.Created.IdempotencyKey != key {
+		t.Errorf("result key = %v, sent %q", post.Created, key)
 	}
 	if body["text"] != "Launch day" || body["isDraft"] != nil {
 		t.Errorf("body = %v", body)
@@ -101,7 +126,7 @@ func TestExplicitIdempotencyKeyIsSent(t *testing.T) {
 	var key string
 	client := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		key = r.Header.Get("Idempotency-Key")
-		writeJSON(w, 201, `{"postId":"p1"}`)
+		writeJSON(w, 201, validPostCreated(t, "p1"))
 	})
 	_, err := client.Workspace(workspace).Posts.Create(context.Background(), &CreatePost{Text: Ptr("x")}, WithIdempotencyKey("row-42"))
 	if err != nil {
@@ -123,7 +148,7 @@ func TestWorkspaceOperationWithoutWorkspaceFails(t *testing.T) {
 	var seen string
 	client = newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		seen = r.URL.Query().Get("workspaceId")
-		writeJSON(w, 201, `{"postId":"p1"}`)
+		writeJSON(w, 201, validPostCreated(t, "p1"))
 	})
 	if _, err := client.Posts.Create(context.Background(), &CreatePost{}, WithWorkspace("other")); err != nil {
 		t.Fatal(err)
@@ -137,7 +162,7 @@ func TestPathParametersAreEscapedAndQueryIsTyped(t *testing.T) {
 	var uri string
 	client := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		uri = r.URL.EscapedPath() + "?" + r.URL.RawQuery
-		writeJSON(w, 200, `{"settled":true,"post":{}}`)
+		writeJSON(w, 200, validPublishWait(true))
 	})
 	_, err := client.Workspace(workspace).Posts.WaitOnce(context.Background(), "a/b", &PostsWaitOnceParams{WaitSeconds: Ptr(7)})
 	if err != nil {
@@ -243,7 +268,7 @@ func TestKeyedWritesRetryWithTheSameKey(t *testing.T) {
 			writeJSON(w, 429, `{}`)
 			return
 		}
-		writeJSON(w, 201, `{"postId":"p1"}`)
+		writeJSON(w, 201, validPostCreated(t, "p1"))
 	})
 	if _, err := client.Workspace(workspace).Posts.Create(context.Background(), &CreatePost{Text: Ptr("x")}); err != nil {
 		t.Fatal(err)
@@ -274,7 +299,7 @@ func TestUploadSendsTheRawBody(t *testing.T) {
 	client := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		contentType, mime = r.Header.Get("Content-Type"), r.URL.Query().Get("mimeType")
 		got, _ = io.ReadAll(r.Body)
-		writeJSON(w, 201, `{"mediaId":"m1"}`)
+		writeJSON(w, 201, `{"mediaId":"m1","status":"ready"}`)
 	})
 	if _, err := client.Workspace(workspace).Media.UploadDirect(context.Background(), []byte("png-bytes"), &MediaUploadDirectParams{MimeType: "image/png"}); err != nil {
 		t.Fatal(err)
@@ -386,8 +411,8 @@ func TestNullableSendsNullOnlyWhenAsked(t *testing.T) {
 	if got := encode(UpdatePost{Targets: []CreatePostTarget{}}); got != `{"targets":[]}` {
 		t.Errorf("an empty slice clears targets: %s", got)
 	}
-	var decoded PostsCreateResponse
-	if err := json.Unmarshal([]byte(`{"postId":"p","scheduledAt":null}`), &decoded); err != nil {
+	var decoded UpdatePost
+	if err := json.Unmarshal([]byte(`{"scheduledAt":null}`), &decoded); err != nil {
 		t.Fatal(err)
 	}
 	if !decoded.ScheduledAt.Set || !decoded.ScheduledAt.Null {
@@ -395,12 +420,20 @@ func TestNullableSendsNullOnlyWhenAsked(t *testing.T) {
 	}
 }
 
-func listPage(w http.ResponseWriter, ids string, more bool, cursor string) {
-	next := "null"
-	if cursor != "" {
-		next = `"` + cursor + `"`
+func postSummary(id string) PostSummary {
+	return PostSummary{PostID: id, IsDraft: false, Status: "published", ApprovalStatus: nil, TextPreview: "x", Revision: 1}
+}
+
+func listPage(w http.ResponseWriter, ids []string, more bool, cursor string) {
+	rows := make([]PostSummary, 0, len(ids))
+	for _, id := range ids {
+		rows = append(rows, postSummary(id))
 	}
-	writeJSON(w, 200, `{"data":[`+ids+`],"hasMore":`+map[bool]string{true: "true", false: "false"}[more]+`,"nextCursor":`+next+`}`)
+	page := `{"data":` + encodeJSON(rows) + `,"hasMore":` + map[bool]string{true: "true", false: "false"}[more]
+	if cursor != "" {
+		page += `,"nextCursor":"` + cursor + `"`
+	}
+	writeJSON(w, 200, page+`}`)
 }
 
 func TestItemsFollowCursorsAcrossPages(t *testing.T) {
@@ -412,9 +445,9 @@ func TestItemsFollowCursorsAcrossPages(t *testing.T) {
 		}
 		switch r.URL.Query().Get("cursor") {
 		case "":
-			listPage(w, `{"postId":"a"},{"postId":"b"}`, true, "c1")
+			listPage(w, []string{"a", "b"}, true, "c1")
 		case "c1":
-			listPage(w, `{"postId":"c"}`, false, "")
+			listPage(w, []string{"c"}, false, "")
 		}
 	})
 	var ids []string
@@ -433,7 +466,7 @@ func TestPagesStopOnBreakAndMaxPages(t *testing.T) {
 	var calls atomic.Int32
 	client := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		n := calls.Add(1)
-		listPage(w, `{"postId":"p`+string(rune('0'+n))+`"}`, true, "c"+string(rune('0'+n)))
+		listPage(w, []string{"p" + string(rune('0'+n))}, true, "c"+string(rune('0'+n)))
 	})
 	posts := client.Workspace(workspace).Posts
 	pages := 0
@@ -460,7 +493,7 @@ func TestPagesStopOnBreakAndMaxPages(t *testing.T) {
 
 func TestRepeatedCursorEndsWithAPaginationError(t *testing.T) {
 	client := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
-		listPage(w, `{"postId":"a"}`, true, "same")
+		listPage(w, []string{"a"}, true, "same")
 	})
 	var last error
 	for _, err := range client.Workspace(workspace).Posts.ListItems(context.Background(), nil) {
@@ -474,7 +507,7 @@ func TestRepeatedCursorEndsWithAPaginationError(t *testing.T) {
 
 func TestHasMoreWithoutACursorIsAPaginationError(t *testing.T) {
 	client := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
-		listPage(w, `{"postId":"a"}`, true, "")
+		listPage(w, []string{"a"}, true, "")
 	})
 	var last error
 	for _, err := range client.Workspace(workspace).Posts.ListItems(context.Background(), nil) {
@@ -491,10 +524,10 @@ func TestPostWaitChainsReadsUntilSettled(t *testing.T) {
 	client := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		waits = append(waits, r.URL.Query().Get("waitSeconds"))
 		if len(waits) < 3 {
-			writeJSON(w, 200, `{"settled":false,"post":{},"retryAfterSeconds":1}`)
+			writeJSON(w, 200, validPublishWait(false))
 			return
 		}
-		writeJSON(w, 200, `{"settled":true,"post":{"status":"published"}}`)
+		writeJSON(w, 200, validPublishWait(true))
 	})
 	result, err := client.Workspace(workspace).Posts.Wait(context.Background(), "p1", 30*time.Second)
 	if err != nil {
@@ -515,7 +548,7 @@ func TestPostWaitWithZeroTimeoutReadsOnce(t *testing.T) {
 		if r.URL.Query().Get("waitSeconds") != "0" {
 			t.Errorf("waitSeconds = %q", r.URL.Query().Get("waitSeconds"))
 		}
-		writeJSON(w, 200, `{"settled":false,"post":{},"retryAfterSeconds":1}`)
+		writeJSON(w, 200, validPublishWait(false))
 	})
 	result, err := client.Workspace(workspace).Posts.Wait(context.Background(), "p1", 0)
 	if err != nil || result.Settled || calls.Load() != 1 {
@@ -548,12 +581,15 @@ func TestCreateCampaignAcceptsFullAndCompactInputs(t *testing.T) {
 	})
 	ads := client.Workspace(workspace).Ads
 	if _, err := ads.CreateCampaign(context.Background(), &AdCampaignPlan{
-		Name: "Original", AdGroups: []AdCampaignPlanAdGroup{{Name: "Group"}},
+		Name: "Original", Objective: "sales", Targets: []AdCampaignPlanTarget{},
+		AdGroups: []AdCampaignPlanAdGroup{{Name: "Group", Ads: []AdCampaignPlanAd{}}},
 	}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := ads.CreateCampaign(context.Background(), &AdLaunchInput{
-		Name: "Compact", DailyBudget: AdLaunchInputDailyBudget{AmountMinor: 500, Currency: "USD"},
+		Name: "Compact", Objective: "sales",
+		DailyBudget: AdLaunchInputDailyBudget{AmountMinor: 500, Currency: "USD"},
+		Targets:     []AdLaunchTarget{}, Creatives: []AdCampaignPlanCreative{},
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -566,13 +602,15 @@ func TestConversionsDiagnoseRetainsOptionsAndSupportsSetup(t *testing.T) {
 	var queries []string
 	client := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		queries = append(queries, r.URL.Query().Encode())
-		writeJSON(w, 200, `{}`)
+		writeJSON(w, 200, encodeJSON(ConversionDiagnosis{
+			Findings: []ConversionFinding{}, Destinations: []ConversionDestinationHealth{}, Caveats: []string{},
+		}))
 	})
 	opts := []RequestOption{WithWorkspace(workspace)}
 	if _, err := client.Conversions.Diagnose(context.Background(), opts...); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := client.Workspace(workspace).Conversions.DiagnoseWithParams(context.Background(), &ConversionsDiagnoseParams{Include: Ptr("setup"), TagHostname: Ptr("t.example.com")}); err != nil {
+	if _, err := client.Workspace(workspace).Conversions.DiagnoseWithParams(context.Background(), &ConversionsDiagnoseParams{Include: Ptr(ConversionsDiagnoseInclude("setup")), TagHostname: Ptr("t.example.com")}); err != nil {
 		t.Fatal(err)
 	}
 	if len(queries) != 2 || queries[0] != "workspaceId="+workspace || queries[1] != "include=setup&tagHostname=t.example.com&workspaceId="+workspace {

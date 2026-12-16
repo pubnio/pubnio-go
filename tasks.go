@@ -25,12 +25,12 @@ func (s *AdsService) Update(ctx context.Context, accountID, campaignID string, b
 	if body == nil || (body.Budget == nil) == (body.Patch == nil) {
 		return nil, errors.New("pubnio: supply exactly one campaign budget or patch")
 	}
-	action := "update"
+	action := AdChangeDraftActionUpdate
 	if body.Budget != nil {
-		action = "set_budget"
+		action = AdChangeDraftActionSetBudget
 	}
 	change, err := s.UpdateEntity(ctx, &AdChangeDraft{
-		AccountID: accountID, EntityID: campaignID, Level: "campaign", Action: action,
+		AccountID: accountID, EntityID: campaignID, Level: LevelCampaign, Action: action,
 		Budget: body.Budget, Patch: body.Patch, ExpectedRevision: body.ExpectedRevision, Note: body.Note,
 	}, opts...)
 	if err != nil {

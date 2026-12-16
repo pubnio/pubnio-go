@@ -9,12 +9,13 @@ import (
 
 // callOptions are the per-call settings a RequestOption changes.
 type callOptions struct {
-	key         string
-	workspaceID string
-	timeout     *time.Duration
-	retries     *int
-	maxPages    int
-	header      http.Header
+	key             string
+	workspaceID     string
+	uploadProfileID *string
+	timeout         *time.Duration
+	retries         *int
+	maxPages        int
+	header          http.Header
 }
 
 // RequestOption changes one call.
@@ -41,6 +42,12 @@ func WithIdempotencyKey(key string) RequestOption {
 // is bound to. It is required on the root client's workspace operations.
 func WithWorkspace(workspaceID string) RequestOption {
 	return func(c *callOptions) { c.workspaceID = workspaceID }
+}
+
+// WithUploadProfile selects the owner profile when Media.Upload starts a session.
+// Supply it when a restricted key can access multiple profiles.
+func WithUploadProfile(profileID string) RequestOption {
+	return func(c *callOptions) { c.uploadProfileID = &profileID }
 }
 
 // WithCallTimeout bounds each attempt of this call. Zero disables the bound.

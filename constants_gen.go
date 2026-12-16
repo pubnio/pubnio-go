@@ -2,6 +2,10 @@
 
 package pubnio
 
+import (
+	"encoding/json"
+)
+
 // APIVersion is the API version this client sends.
 const APIVersion = "2026-12-02"
 
@@ -44,7 +48,7 @@ const (
 var MediaMimeTypes = []string{"image/jpeg", "image/png", "image/gif", "image/webp", "video/mp4", "video/quicktime", "video/webm", "application/pdf", "application/x-subrip", "text/vtt"}
 
 // KnownWebhookEventTypes lists every webhook event type.
-var KnownWebhookEventTypes = []string{"post.delivery.published", "post.delivery.provider_draft", "post.delivery.failed", "post.delivery.unresolved", "post.delivery.cancelled", "post.delivery.removed", "post.delivery.change_failed", "post.delivery.edited", "post.scheduled", "post.published", "post.partial", "post.failed", "post.cancelled", "post.approval.requested", "post.approval.approved", "post.approval.rejected", "post.approval.withdrawn", "post.platform.deleted", "inbox.message.received", "inbox.comment.received", "inbox.review.new", "inbox.review.updated", "inbox.review.deleted", "inbox.review.restored", "inbox.review.replied", "inbox.mention.received", "inbox.message.sent", "inbox.message.delivered", "inbox.message.failed", "inbox.message.read", "inbox.message.edited", "inbox.message.deleted", "inbox.reaction.received", "inbox.referral.received", "inbox.conversation.started", "analytics.post.synced", "analytics.account.synced", "ads.operation.succeeded", "ads.operation.failed", "ads.campaign.activated", "ads.campaign.paused", "ads.budget.changed", "ads.campaign_plan.completed", "ads.campaign_plan.partial", "ads.campaign_plan.failed", "ads.kill_switch.activated", "ads.lead.received", "ads.campaign.status_changed", "ads.ad_group.status_changed", "ads.ad.status_changed", "ads.ad_account.status_changed", "ads.ad.review.approved", "ads.ad.review.rejected", "ads.sync.failed", "ads.sync.recovered", "ads.initial_sync.completed", "ads.delivery.stopped", "ads.delivery.resumed", "ads.entity.changed", "conversions.delivery.failed", "ads.rule.triggered", "ads.change.requested", "ads.change.approved", "ads.change.review_due", "ads.change.evaluated", "ads.change.rejected", "ads.change.undone", "schedule.assignment.changed", "account.connected", "account.disconnected", "account.permissions_changed", "account.restricted", "account.recovered", "billing.subscription.updated", "billing.credit.topped_up", "billing.credit.low", "billing.spend_cap.reached", "billing.invoice.payment_failed", "billing.subscription.duplicate_refunded", "automation.fired", "automation.paused", "webhook.test"}
+var KnownWebhookEventTypes = []string{"post.delivery.published", "post.delivery.provider_draft", "post.delivery.failed", "post.delivery.unresolved", "post.delivery.cancelled", "post.delivery.removed", "post.delivery.change_failed", "post.delivery.edited", "post.scheduled", "post.published", "post.partial", "post.failed", "post.cancelled", "post.approval.requested", "post.approval.approved", "post.approval.rejected", "post.approval.withdrawn", "post.platform.deleted", "inbox.message.received", "inbox.comment.received", "inbox.review.new", "inbox.review.updated", "inbox.review.deleted", "inbox.review.restored", "inbox.review.replied", "inbox.mention.received", "inbox.message.sent", "inbox.message.delivered", "inbox.message.failed", "inbox.message.read", "inbox.message.edited", "inbox.message.deleted", "inbox.reaction.received", "inbox.referral.received", "inbox.conversation.started", "analytics.post.synced", "analytics.account.synced", "ads.operation.succeeded", "ads.operation.failed", "ads.campaign.activated", "ads.campaign.paused", "ads.budget.changed", "ads.spend.near_cap", "ads.campaign_plan.completed", "ads.campaign_plan.partial", "ads.campaign_plan.failed", "ads.kill_switch.activated", "ads.lead.received", "ads.campaign.status_changed", "ads.ad_group.status_changed", "ads.ad.status_changed", "ads.ad_account.status_changed", "ads.ad.review.approved", "ads.ad.review.rejected", "ads.sync.failed", "ads.sync.recovered", "ads.initial_sync.completed", "ads.delivery.stopped", "ads.delivery.resumed", "ads.entity.changed", "conversions.delivery.failed", "ads.rule.triggered", "ads.change.requested", "ads.change.approved", "ads.change.review_due", "ads.change.evaluated", "ads.change.rejected", "ads.change.undone", "schedule.assignment.changed", "account.connected", "account.disconnected", "account.permissions_changed", "account.restricted", "account.recovered", "billing.subscription.updated", "billing.credit.topped_up", "billing.credit.low", "billing.spend_cap.reached", "billing.invoice.payment_failed", "billing.subscription.duplicate_refunded", "automation.fired", "automation.paused", "webhook.test"}
 
 // WebhookEvent is a verified webhook delivery body.
 type WebhookEvent struct {
@@ -57,8 +61,430 @@ type WebhookEvent struct {
 	ProfileExternalID string `json:"profileExternalId,omitempty"`
 	// Data is the event payload; its fields depend on Type. See the webhook
 	// events reference.
-	Data map[string]any `json:"data"`
+	Data WebhookData `json:"data"`
 }
 
 // webhookEventRequired are the keys a delivery body must carry.
 var webhookEventRequired = []string{"id", "type", "version", "timestamp", "workspaceId", "data"}
+
+func (*WebhookPostDeliveryPublishedData) webhookData()                {}
+func (*WebhookPostDeliveryProviderDraftData) webhookData()            {}
+func (*WebhookPostDeliveryFailedData) webhookData()                   {}
+func (*WebhookPostDeliveryUnresolvedData) webhookData()               {}
+func (*WebhookPostDeliveryCancelledData) webhookData()                {}
+func (*WebhookPostDeliveryRemovedData) webhookData()                  {}
+func (*WebhookPostDeliveryEditedData) webhookData()                   {}
+func (*WebhookPostDeliveryChangeFailedData) webhookData()             {}
+func (*WebhookPostScheduledData) webhookData()                        {}
+func (*WebhookScheduleAssignmentChangedData) webhookData()            {}
+func (*WebhookPostPublishedData) webhookData()                        {}
+func (*WebhookPostPartialData) webhookData()                          {}
+func (*WebhookPostFailedData) webhookData()                           {}
+func (*WebhookPostCancelledData) webhookData()                        {}
+func (*WebhookPostApprovalRequestedData) webhookData()                {}
+func (*WebhookPostApprovalApprovedData) webhookData()                 {}
+func (*WebhookPostApprovalRejectedData) webhookData()                 {}
+func (*WebhookPostApprovalWithdrawnData) webhookData()                {}
+func (*WebhookPostPlatformDeletedData) webhookData()                  {}
+func (*WebhookInboxMessageReceivedData) webhookData()                 {}
+func (*WebhookInboxMessageSentData) webhookData()                     {}
+func (*WebhookInboxCommentReceivedData) webhookData()                 {}
+func (*WebhookInboxReviewNewData) webhookData()                       {}
+func (*WebhookInboxReviewUpdatedData) webhookData()                   {}
+func (*WebhookInboxReviewDeletedData) webhookData()                   {}
+func (*WebhookInboxReviewRestoredData) webhookData()                  {}
+func (*WebhookInboxReviewRepliedData) webhookData()                   {}
+func (*WebhookInboxMentionReceivedData) webhookData()                 {}
+func (*WebhookInboxMessageDeliveredData) webhookData()                {}
+func (*WebhookInboxMessageReadData) webhookData()                     {}
+func (*WebhookInboxMessageFailedData) webhookData()                   {}
+func (*WebhookInboxMessageEditedData) webhookData()                   {}
+func (*WebhookInboxMessageDeletedData) webhookData()                  {}
+func (*WebhookInboxReactionReceivedData) webhookData()                {}
+func (*WebhookInboxReferralReceivedData) webhookData()                {}
+func (*WebhookInboxConversationStartedData) webhookData()             {}
+func (*WebhookAnalyticsPostSyncedData) webhookData()                  {}
+func (*WebhookAnalyticsAccountSyncedData) webhookData()               {}
+func (*WebhookAdsOperationSucceededData) webhookData()                {}
+func (*WebhookAdsOperationFailedData) webhookData()                   {}
+func (*WebhookAdsCampaignActivatedData) webhookData()                 {}
+func (*WebhookAdsCampaignPausedData) webhookData()                    {}
+func (*WebhookAdsSpendNearCapData) webhookData()                      {}
+func (*WebhookAdsBudgetChangedData) webhookData()                     {}
+func (*WebhookAdsCampaignPlanCompletedData) webhookData()             {}
+func (*WebhookAdsCampaignPlanPartialData) webhookData()               {}
+func (*WebhookAdsCampaignPlanFailedData) webhookData()                {}
+func (*WebhookAdsKillSwitchActivatedData) webhookData()               {}
+func (*WebhookAdsRuleTriggeredData) webhookData()                     {}
+func (*WebhookAdsChangeRequestedData) webhookData()                   {}
+func (*WebhookAdsChangeApprovedData) webhookData()                    {}
+func (*WebhookAdsChangeEvaluatedData) webhookData()                   {}
+func (*WebhookAdsChangeReviewDueData) webhookData()                   {}
+func (*WebhookAdsChangeRejectedData) webhookData()                    {}
+func (*WebhookAdsChangeUndoneData) webhookData()                      {}
+func (*WebhookAdsLeadReceivedData) webhookData()                      {}
+func (*WebhookAdsCampaignStatusChangedData) webhookData()             {}
+func (*WebhookAdsAdGroupStatusChangedData) webhookData()              {}
+func (*WebhookAdsAdStatusChangedData) webhookData()                   {}
+func (*WebhookAdsAdAccountStatusChangedData) webhookData()            {}
+func (*WebhookAdsAdReviewApprovedData) webhookData()                  {}
+func (*WebhookAdsAdReviewRejectedData) webhookData()                  {}
+func (*WebhookAdsSyncFailedData) webhookData()                        {}
+func (*WebhookAdsSyncRecoveredData) webhookData()                     {}
+func (*WebhookAdsInitialSyncCompletedData) webhookData()              {}
+func (*WebhookAdsDeliveryStoppedData) webhookData()                   {}
+func (*WebhookAdsDeliveryResumedData) webhookData()                   {}
+func (*WebhookAdsEntityChangedData) webhookData()                     {}
+func (*WebhookConversionsDeliveryFailedData) webhookData()            {}
+func (*WebhookAccountConnectedData) webhookData()                     {}
+func (*WebhookAccountDisconnectedData) webhookData()                  {}
+func (*WebhookAccountPermissionsChangedData) webhookData()            {}
+func (*WebhookAccountRestrictedData) webhookData()                    {}
+func (*WebhookAccountRecoveredData) webhookData()                     {}
+func (*WebhookBillingSubscriptionUpdatedData) webhookData()           {}
+func (*WebhookBillingCreditToppedUpData) webhookData()                {}
+func (*WebhookBillingCreditLowData) webhookData()                     {}
+func (*WebhookBillingSpendCapReachedData) webhookData()               {}
+func (*WebhookBillingInvoicePaymentFailedData) webhookData()          {}
+func (*WebhookBillingSubscriptionDuplicateRefundedData) webhookData() {}
+func (*WebhookAutomationFiredData) webhookData()                      {}
+func (*WebhookAutomationPausedData) webhookData()                     {}
+func (*WebhookWebhookTestData) webhookData()                          {}
+
+func newWebhookData(eventType string, data map[string]json.RawMessage) WebhookData {
+	switch eventType {
+	case "post.delivery.published":
+		if hasWebhookFields(data, []webhookField{{name: "postId"}, {name: "targetId"}, {name: "attemptId"}, {name: "accountId"}, {name: "provider"}, {name: "placement"}, {name: "revision"}, {name: "status"}, {name: "providerRef", fields: []webhookField{{name: "id"}, {name: "kind"}}}}) {
+			return &WebhookPostDeliveryPublishedData{}
+		}
+	case "post.delivery.provider_draft":
+		if hasWebhookFields(data, []webhookField{{name: "postId"}, {name: "targetId"}, {name: "attemptId"}, {name: "accountId"}, {name: "provider"}, {name: "placement"}, {name: "revision"}, {name: "status"}, {name: "providerRef", fields: []webhookField{{name: "id"}, {name: "kind"}}}}) {
+			return &WebhookPostDeliveryProviderDraftData{}
+		}
+	case "post.delivery.failed":
+		if hasWebhookFields(data, []webhookField{{name: "postId"}, {name: "targetId"}, {name: "attemptId"}, {name: "accountId"}, {name: "provider"}, {name: "placement"}, {name: "revision"}, {name: "status"}, {name: "issue"}, {name: "canRetry"}, {name: "nextAction"}, {name: "providerRef", optional: true, fields: []webhookField{{name: "id"}, {name: "kind"}}}}) {
+			return &WebhookPostDeliveryFailedData{}
+		}
+	case "post.delivery.unresolved":
+		if hasWebhookFields(data, []webhookField{{name: "postId"}, {name: "targetId"}, {name: "attemptId"}, {name: "accountId"}, {name: "provider"}, {name: "placement"}, {name: "revision"}, {name: "status"}, {name: "issue"}, {name: "canReconcile"}, {name: "nextAction"}, {name: "providerRef", optional: true, fields: []webhookField{{name: "id"}, {name: "kind"}}}}) {
+			return &WebhookPostDeliveryUnresolvedData{}
+		}
+	case "post.delivery.cancelled":
+		if hasWebhookFields(data, []webhookField{{name: "postId"}, {name: "targetId"}, {name: "attemptId"}, {name: "accountId"}, {name: "provider"}, {name: "placement"}, {name: "revision"}, {name: "status"}}) {
+			return &WebhookPostDeliveryCancelledData{}
+		}
+	case "post.delivery.removed":
+		if hasWebhookFields(data, []webhookField{{name: "postId"}, {name: "targetId"}, {name: "attemptId"}, {name: "accountId"}, {name: "provider"}, {name: "placement"}, {name: "revision"}, {name: "status"}, {name: "providerRef", fields: []webhookField{{name: "id"}, {name: "kind"}}}}) {
+			return &WebhookPostDeliveryRemovedData{}
+		}
+	case "post.delivery.edited":
+		if hasWebhookFields(data, []webhookField{{name: "postId"}, {name: "targetId"}, {name: "attemptId"}, {name: "accountId"}, {name: "provider"}, {name: "placement"}, {name: "revision"}, {name: "status"}, {name: "fields"}, {name: "providerRef", fields: []webhookField{{name: "id"}, {name: "kind"}}}}) {
+			return &WebhookPostDeliveryEditedData{}
+		}
+	case "post.delivery.change_failed":
+		if hasWebhookFields(data, []webhookField{{name: "postId"}, {name: "targetId"}, {name: "attemptId"}, {name: "accountId"}, {name: "provider"}, {name: "placement"}, {name: "revision"}, {name: "kind"}, {name: "status"}, {name: "issue"}, {name: "nextAction"}}) {
+			return &WebhookPostDeliveryChangeFailedData{}
+		}
+	case "post.scheduled":
+		if hasWebhookFields(data, []webhookField{{name: "postId"}, {name: "revision"}, {name: "targets", fields: []webhookField{{name: "targetId"}, {name: "accountId"}, {name: "scheduledAt", nullable: true}}, array: true}}) {
+			return &WebhookPostScheduledData{}
+		}
+	case "schedule.assignment.changed":
+		if hasWebhookFields(data, []webhookField{{name: "postId"}, {name: "targetId"}, {name: "accountId"}, {name: "attemptId"}, {name: "previousScheduledAt", nullable: true}, {name: "scheduledAt", nullable: true}, {name: "queueId", nullable: true}}) {
+			return &WebhookScheduleAssignmentChangedData{}
+		}
+	case "post.published":
+		if hasWebhookFields(data, []webhookField{{name: "postId"}, {name: "revision"}, {name: "targets", fields: []webhookField{{name: "targetId"}, {name: "accountId"}, {name: "provider"}, {name: "placement"}, {name: "status"}}, array: true}}) {
+			return &WebhookPostPublishedData{}
+		}
+	case "post.partial":
+		if hasWebhookFields(data, []webhookField{{name: "postId"}, {name: "revision"}, {name: "targets", fields: []webhookField{{name: "targetId"}, {name: "accountId"}, {name: "provider"}, {name: "placement"}, {name: "status"}}, array: true}}) {
+			return &WebhookPostPartialData{}
+		}
+	case "post.failed":
+		if hasWebhookFields(data, []webhookField{{name: "postId"}, {name: "revision"}, {name: "targets", fields: []webhookField{{name: "targetId"}, {name: "accountId"}, {name: "provider"}, {name: "placement"}, {name: "status"}}, array: true}}) {
+			return &WebhookPostFailedData{}
+		}
+	case "post.cancelled":
+		if hasWebhookFields(data, []webhookField{{name: "postId"}, {name: "revision"}, {name: "targets", fields: []webhookField{{name: "targetId"}, {name: "accountId"}, {name: "provider"}, {name: "placement"}, {name: "status"}}, array: true}}) {
+			return &WebhookPostCancelledData{}
+		}
+	case "post.approval.requested":
+		if hasWebhookFields(data, []webhookField{{name: "postId"}, {name: "approvalId"}, {name: "revision"}, {name: "requestedBy", fields: []webhookField{{name: "type"}, {name: "id"}}}, {name: "hasNote"}, {name: "accountIds"}, {name: "status"}}) {
+			return &WebhookPostApprovalRequestedData{}
+		}
+	case "post.approval.approved":
+		if hasWebhookFields(data, []webhookField{{name: "postId"}, {name: "approvalId"}, {name: "revision"}, {name: "requestedBy", fields: []webhookField{{name: "type"}, {name: "id"}}}, {name: "hasNote"}, {name: "accountIds"}, {name: "status"}, {name: "decidedBy", fields: []webhookField{{name: "type"}, {name: "id"}}}}) {
+			return &WebhookPostApprovalApprovedData{}
+		}
+	case "post.approval.rejected":
+		if hasWebhookFields(data, []webhookField{{name: "postId"}, {name: "approvalId"}, {name: "revision"}, {name: "requestedBy", fields: []webhookField{{name: "type"}, {name: "id"}}}, {name: "hasNote"}, {name: "accountIds"}, {name: "status"}, {name: "decidedBy", fields: []webhookField{{name: "type"}, {name: "id"}}}}) {
+			return &WebhookPostApprovalRejectedData{}
+		}
+	case "post.approval.withdrawn":
+		if hasWebhookFields(data, []webhookField{{name: "postId"}, {name: "approvalId"}, {name: "revision"}, {name: "requestedBy", fields: []webhookField{{name: "type"}, {name: "id"}}}, {name: "hasNote"}, {name: "accountIds"}, {name: "status"}, {name: "reason"}}) {
+			return &WebhookPostApprovalWithdrawnData{}
+		}
+	case "post.platform.deleted":
+		if hasWebhookFields(data, []webhookField{{name: "postId"}, {name: "targetId"}, {name: "attemptId"}, {name: "accountId"}, {name: "provider"}, {name: "providerPostId"}}) {
+			return &WebhookPostPlatformDeletedData{}
+		}
+	case "inbox.message.received":
+		if hasWebhookFields(data, []webhookField{{name: "messageId"}, {name: "conversationId"}, {name: "accountId"}, {name: "provider"}, {name: "direction"}, {name: "kind"}, {name: "providerCreatedAt"}, {name: "freshness"}}) {
+			return &WebhookInboxMessageReceivedData{}
+		}
+	case "inbox.message.sent":
+		if hasWebhookFields(data, []webhookField{{name: "messageId"}, {name: "conversationId"}, {name: "accountId"}, {name: "provider"}, {name: "direction"}, {name: "kind"}, {name: "providerCreatedAt"}, {name: "freshness"}}) {
+			return &WebhookInboxMessageSentData{}
+		}
+	case "inbox.comment.received":
+		if hasWebhookFields(data, []webhookField{{name: "threadId"}, {name: "commentId"}, {name: "accountId"}, {name: "provider"}, {name: "providerCreatedAt"}, {name: "freshness"}}) {
+			return &WebhookInboxCommentReceivedData{}
+		}
+	case "inbox.review.new":
+		if hasWebhookFields(data, []webhookField{{name: "reviewId"}, {name: "accountId"}, {name: "provider"}}) {
+			return &WebhookInboxReviewNewData{}
+		}
+	case "inbox.review.updated":
+		if hasWebhookFields(data, []webhookField{{name: "reviewId"}, {name: "accountId"}, {name: "provider"}}) {
+			return &WebhookInboxReviewUpdatedData{}
+		}
+	case "inbox.review.deleted":
+		if hasWebhookFields(data, []webhookField{{name: "reviewId"}, {name: "accountId"}, {name: "provider"}}) {
+			return &WebhookInboxReviewDeletedData{}
+		}
+	case "inbox.review.restored":
+		if hasWebhookFields(data, []webhookField{{name: "reviewId"}, {name: "accountId"}, {name: "provider"}}) {
+			return &WebhookInboxReviewRestoredData{}
+		}
+	case "inbox.review.replied":
+		if hasWebhookFields(data, []webhookField{{name: "reviewId"}, {name: "accountId"}, {name: "provider"}}) {
+			return &WebhookInboxReviewRepliedData{}
+		}
+	case "inbox.mention.received":
+		if hasWebhookFields(data, []webhookField{{name: "mentionId"}, {name: "accountId"}, {name: "provider"}, {name: "providerCreatedAt"}, {name: "freshness"}}) {
+			return &WebhookInboxMentionReceivedData{}
+		}
+	case "inbox.message.delivered":
+		if hasWebhookFields(data, []webhookField{{name: "messageIds"}, {name: "accountId"}, {name: "provider"}, {name: "deliveredAt"}}) {
+			return &WebhookInboxMessageDeliveredData{}
+		}
+	case "inbox.message.read":
+		if hasWebhookFields(data, []webhookField{{name: "messageIds"}, {name: "accountId"}, {name: "provider"}, {name: "readAt"}}) {
+			return &WebhookInboxMessageReadData{}
+		}
+	case "inbox.message.failed":
+		if hasWebhookFields(data, []webhookField{{name: "messageId"}, {name: "conversationId"}, {name: "accountId"}, {name: "provider"}, {name: "errorCode", nullable: true}, {name: "failedAt"}}) {
+			return &WebhookInboxMessageFailedData{}
+		}
+	case "inbox.message.edited":
+		if hasWebhookFields(data, []webhookField{{name: "messageId"}, {name: "conversationId"}, {name: "accountId"}, {name: "provider"}}) {
+			return &WebhookInboxMessageEditedData{}
+		}
+	case "inbox.message.deleted":
+		if hasWebhookFields(data, []webhookField{{name: "messageId"}, {name: "conversationId"}, {name: "accountId"}, {name: "provider"}}) {
+			return &WebhookInboxMessageDeletedData{}
+		}
+	case "inbox.reaction.received":
+		if hasWebhookFields(data, []webhookField{{name: "accountId"}, {name: "provider"}, {name: "reaction"}, {name: "action"}}) {
+			return &WebhookInboxReactionReceivedData{}
+		}
+	case "inbox.referral.received":
+		if hasWebhookFields(data, []webhookField{{name: "accountId"}, {name: "provider"}, {name: "ref"}, {name: "source"}}) {
+			return &WebhookInboxReferralReceivedData{}
+		}
+	case "inbox.conversation.started":
+		if hasWebhookFields(data, []webhookField{{name: "conversationId"}, {name: "accountId"}, {name: "provider"}, {name: "participantExternalId"}}) {
+			return &WebhookInboxConversationStartedData{}
+		}
+	case "analytics.post.synced":
+		if hasWebhookFields(data, []webhookField{{name: "postId"}, {name: "accountId"}, {name: "provider"}}) {
+			return &WebhookAnalyticsPostSyncedData{}
+		}
+	case "analytics.account.synced":
+		if hasWebhookFields(data, []webhookField{{name: "accountId"}, {name: "provider"}}) {
+			return &WebhookAnalyticsAccountSyncedData{}
+		}
+	case "ads.operation.succeeded":
+		if hasWebhookFields(data, []webhookField{{name: "operationId"}, {name: "accountId"}, {name: "kind"}, {name: "status"}, {name: "nextAction"}}) {
+			return &WebhookAdsOperationSucceededData{}
+		}
+	case "ads.operation.failed":
+		if hasWebhookFields(data, []webhookField{{name: "operationId"}, {name: "accountId"}, {name: "kind"}, {name: "status"}, {name: "issue", fields: []webhookField{{name: "actual", optional: true, fields: []webhookField{{name: "amountMinor"}, {name: "currency"}}}, {name: "minimum", optional: true, fields: []webhookField{{name: "amountMinor"}, {name: "currency"}}}, {name: "maximum", optional: true, fields: []webhookField{{name: "amountMinor"}, {name: "currency"}}}, {name: "targetCandidates", optional: true, fields: []webhookField{{name: "postTargetId"}, {name: "actorAccountId"}, {name: "name"}, {name: "placement"}}, array: true}, {name: "code"}, {name: "message"}, {name: "retryable"}}}, {name: "canRetry"}, {name: "nextAction"}}) {
+			return &WebhookAdsOperationFailedData{}
+		}
+	case "ads.campaign.activated":
+		if hasWebhookFields(data, []webhookField{{name: "operationId"}, {name: "accountId"}, {name: "campaignId"}}) {
+			return &WebhookAdsCampaignActivatedData{}
+		}
+	case "ads.campaign.paused":
+		if hasWebhookFields(data, []webhookField{{name: "operationId"}, {name: "accountId"}, {name: "campaignId"}}) {
+			return &WebhookAdsCampaignPausedData{}
+		}
+	case "ads.spend.near_cap":
+		if hasWebhookFields(data, []webhookField{{name: "accountId"}, {name: "period"}, {name: "periodStart"}, {name: "periodEnd"}, {name: "timezone"}, {name: "spendMinor"}, {name: "capMinor"}, {name: "currency"}, {name: "coverage"}, {name: "observedAt"}, {name: "reviewUrl"}}) {
+			return &WebhookAdsSpendNearCapData{}
+		}
+	case "ads.budget.changed":
+		if (hasWebhookFields(data, []webhookField{{name: "operationId"}, {name: "accountId"}, {name: "level"}, {name: "campaignId"}}) && webhookLiteral(data["level"], "campaign")) || (hasWebhookFields(data, []webhookField{{name: "operationId"}, {name: "accountId"}, {name: "level"}, {name: "adGroupId"}}) && webhookLiteral(data["level"], "ad_group")) {
+			return &WebhookAdsBudgetChangedData{}
+		}
+	case "ads.campaign_plan.completed":
+		if hasWebhookFields(data, []webhookField{{name: "planId"}, {name: "status"}, {name: "targets", fields: []webhookField{{name: "accountId"}, {name: "operationId"}, {name: "status"}, {name: "campaignId", nullable: true}}, array: true}, {name: "nextAction"}}) {
+			return &WebhookAdsCampaignPlanCompletedData{}
+		}
+	case "ads.campaign_plan.partial":
+		if hasWebhookFields(data, []webhookField{{name: "planId"}, {name: "status"}, {name: "targets", fields: []webhookField{{name: "accountId"}, {name: "operationId"}, {name: "status"}, {name: "campaignId", nullable: true}}, array: true}, {name: "nextAction"}}) {
+			return &WebhookAdsCampaignPlanPartialData{}
+		}
+	case "ads.campaign_plan.failed":
+		if hasWebhookFields(data, []webhookField{{name: "planId"}, {name: "status"}, {name: "targets", fields: []webhookField{{name: "accountId"}, {name: "operationId"}, {name: "status"}, {name: "campaignId", nullable: true}}, array: true}, {name: "nextAction"}}) {
+			return &WebhookAdsCampaignPlanFailedData{}
+		}
+	case "ads.kill_switch.activated":
+		if hasWebhookFields(data, []webhookField{{name: "accountId"}, {name: "revision"}, {name: "reason", nullable: true}, {name: "pausedCampaigns"}, {name: "pausedAdGroups"}, {name: "pausedAds"}}) {
+			return &WebhookAdsKillSwitchActivatedData{}
+		}
+	case "ads.rule.triggered":
+		if hasWebhookFields(data, []webhookField{{name: "accountId"}, {name: "ruleId"}, {name: "changeId"}, {name: "action"}, {name: "status"}, {name: "operationId", nullable: true}}) {
+			return &WebhookAdsRuleTriggeredData{}
+		}
+	case "ads.change.requested":
+		if hasWebhookFields(data, []webhookField{{name: "accountId"}, {name: "changeId"}, {name: "ruleId", nullable: true}, {name: "action"}, {name: "raisesSpend"}, {name: "reviewUrl"}}) {
+			return &WebhookAdsChangeRequestedData{}
+		}
+	case "ads.change.approved":
+		if hasWebhookFields(data, []webhookField{{name: "accountId"}, {name: "changeId"}, {name: "operationId"}}) {
+			return &WebhookAdsChangeApprovedData{}
+		}
+	case "ads.change.evaluated":
+		if hasWebhookFields(data, []webhookField{{name: "accountId"}, {name: "changeId"}, {name: "days"}, {name: "status"}, {name: "assessedMetrics"}, {name: "regressionMetrics"}}) {
+			return &WebhookAdsChangeEvaluatedData{}
+		}
+	case "ads.change.review_due":
+		if hasWebhookFields(data, []webhookField{{name: "accountId"}, {name: "changeId"}, {name: "days"}}) {
+			return &WebhookAdsChangeReviewDueData{}
+		}
+	case "ads.change.rejected":
+		if hasWebhookFields(data, []webhookField{{name: "accountId"}, {name: "changeId"}}) {
+			return &WebhookAdsChangeRejectedData{}
+		}
+	case "ads.change.undone":
+		if hasWebhookFields(data, []webhookField{{name: "accountId"}, {name: "changeId"}, {name: "reversalChangeId", nullable: true}, {name: "operationId", nullable: true}}) {
+			return &WebhookAdsChangeUndoneData{}
+		}
+	case "ads.lead.received":
+		if hasWebhookFields(data, []webhookField{{name: "leadId"}}) {
+			return &WebhookAdsLeadReceivedData{}
+		}
+	case "ads.campaign.status_changed":
+		if hasWebhookFields(data, []webhookField{{name: "accountId"}, {name: "campaignId"}, {name: "provider"}, {name: "status"}}) {
+			return &WebhookAdsCampaignStatusChangedData{}
+		}
+	case "ads.ad_group.status_changed":
+		if hasWebhookFields(data, []webhookField{{name: "accountId"}, {name: "adGroupId"}, {name: "provider"}, {name: "status"}}) {
+			return &WebhookAdsAdGroupStatusChangedData{}
+		}
+	case "ads.ad.status_changed":
+		if hasWebhookFields(data, []webhookField{{name: "accountId"}, {name: "adId"}, {name: "provider"}, {name: "status"}}) {
+			return &WebhookAdsAdStatusChangedData{}
+		}
+	case "ads.ad_account.status_changed":
+		if hasWebhookFields(data, []webhookField{{name: "accountId"}, {name: "provider"}, {name: "status"}}) {
+			return &WebhookAdsAdAccountStatusChangedData{}
+		}
+	case "ads.ad.review.approved":
+		if hasWebhookFields(data, []webhookField{{name: "accountId"}, {name: "adId"}, {name: "provider"}}) {
+			return &WebhookAdsAdReviewApprovedData{}
+		}
+	case "ads.ad.review.rejected":
+		if hasWebhookFields(data, []webhookField{{name: "accountId"}, {name: "adId"}, {name: "provider"}}) {
+			return &WebhookAdsAdReviewRejectedData{}
+		}
+	case "ads.sync.failed":
+		if hasWebhookFields(data, []webhookField{{name: "accountId"}, {name: "provider"}}) {
+			return &WebhookAdsSyncFailedData{}
+		}
+	case "ads.sync.recovered":
+		if hasWebhookFields(data, []webhookField{{name: "accountId"}, {name: "provider"}}) {
+			return &WebhookAdsSyncRecoveredData{}
+		}
+	case "ads.initial_sync.completed":
+		if hasWebhookFields(data, []webhookField{{name: "accountId"}, {name: "provider"}}) {
+			return &WebhookAdsInitialSyncCompletedData{}
+		}
+	case "ads.delivery.stopped":
+		if hasWebhookFields(data, []webhookField{{name: "accountId"}, {name: "level"}, {name: "entityId"}, {name: "reason"}}) {
+			return &WebhookAdsDeliveryStoppedData{}
+		}
+	case "ads.delivery.resumed":
+		if hasWebhookFields(data, []webhookField{{name: "accountId"}, {name: "level"}, {name: "entityId"}, {name: "reason"}}) {
+			return &WebhookAdsDeliveryResumedData{}
+		}
+	case "ads.entity.changed":
+		if hasWebhookFields(data, []webhookField{{name: "accountId"}, {name: "level"}, {name: "entityId"}, {name: "change"}, {name: "fields"}}) {
+			return &WebhookAdsEntityChangedData{}
+		}
+	case "conversions.delivery.failed":
+		if hasWebhookFields(data, []webhookField{{name: "destinationId"}, {name: "provider"}, {name: "eventId"}, {name: "errorCode"}, {name: "attempts"}}) {
+			return &WebhookConversionsDeliveryFailedData{}
+		}
+	case "account.connected":
+		if hasWebhookFields(data, []webhookField{{name: "accountId"}, {name: "provider"}, {name: "accountKind"}, {name: "reconnected"}}) {
+			return &WebhookAccountConnectedData{}
+		}
+	case "account.disconnected":
+		if hasWebhookFields(data, []webhookField{{name: "accountId"}, {name: "provider"}, {name: "accountKind"}, {name: "reason"}}) {
+			return &WebhookAccountDisconnectedData{}
+		}
+	case "account.permissions_changed":
+		if hasWebhookFields(data, []webhookField{{name: "accountId"}, {name: "provider"}, {name: "accountKind"}, {name: "missingScopes"}, {name: "missingTasks"}}) {
+			return &WebhookAccountPermissionsChangedData{}
+		}
+	case "account.restricted":
+		if hasWebhookFields(data, []webhookField{{name: "accountId"}, {name: "provider"}, {name: "accountKind"}, {name: "reason"}}) {
+			return &WebhookAccountRestrictedData{}
+		}
+	case "account.recovered":
+		if hasWebhookFields(data, []webhookField{{name: "accountId"}, {name: "provider"}, {name: "accountKind"}}) {
+			return &WebhookAccountRecoveredData{}
+		}
+	case "billing.subscription.updated":
+		if hasWebhookFields(data, []webhookField{{name: "plan"}, {name: "status"}, {name: "interval", nullable: true}, {name: "periodStart"}, {name: "periodEnd"}, {name: "cancelAtPeriodEnd"}}) {
+			return &WebhookBillingSubscriptionUpdatedData{}
+		}
+	case "billing.credit.topped_up":
+		if hasWebhookFields(data, []webhookField{{name: "amountMicros"}, {name: "balanceAfterMicros"}, {name: "kind"}}) {
+			return &WebhookBillingCreditToppedUpData{}
+		}
+	case "billing.credit.low":
+		if hasWebhookFields(data, []webhookField{{name: "balanceMicros"}, {name: "thresholdMicros"}}) {
+			return &WebhookBillingCreditLowData{}
+		}
+	case "billing.spend_cap.reached":
+		if hasWebhookFields(data, []webhookField{{name: "capMicros"}, {name: "periodSpendMicros"}, {name: "estimatedMicros"}}) {
+			return &WebhookBillingSpendCapReachedData{}
+		}
+	case "billing.invoice.payment_failed":
+		if hasWebhookFields(data, []webhookField{{name: "invoiceId"}, {name: "amountDueMinor"}, {name: "hostedInvoiceUrl", nullable: true}}) {
+			return &WebhookBillingInvoicePaymentFailedData{}
+		}
+	case "billing.subscription.duplicate_refunded":
+		if hasWebhookFields(data, []webhookField{{name: "subscriptionId"}, {name: "amountRefundedMinor"}, {name: "currency"}}) {
+			return &WebhookBillingSubscriptionDuplicateRefundedData{}
+		}
+	case "automation.fired":
+		if hasWebhookFields(data, []webhookField{{name: "automationId"}, {name: "runId"}, {name: "accountId"}, {name: "kind"}, {name: "trigger"}, {name: "message", nullable: true}}) {
+			return &WebhookAutomationFiredData{}
+		}
+	case "automation.paused":
+		if hasWebhookFields(data, []webhookField{{name: "automationId"}, {name: "reason"}, {name: "consecutiveFailures"}}) {
+			return &WebhookAutomationPausedData{}
+		}
+	case "webhook.test":
+		if hasWebhookFields(data, []webhookField{{name: "endpointId"}}) {
+			return &WebhookWebhookTestData{}
+		}
+	}
+	return nil
+}

@@ -4,11 +4,11 @@ package pubnio
 
 // AccountAnalytics is a PubNio API object.
 type AccountAnalytics struct {
-	AccountID   string `json:"accountId"`
-	WorkspaceID string `json:"workspaceId"`
-	Provider    string `json:"provider"`
+	AccountID   string          `json:"accountId"`
+	WorkspaceID string          `json:"workspaceId"`
+	Provider    AccountProvider `json:"provider"`
 	// One of: social_page, social_account, social_board, social_channel, ad_account.
-	AccountKind string             `json:"accountKind"`
+	AccountKind AccountKind        `json:"accountKind"`
 	ProfileID   string             `json:"profileId"`
 	Name        string             `json:"name"`
 	Range       AnalyticsDateRange `json:"range"`
@@ -26,11 +26,11 @@ type AccountAnalyticsList struct {
 
 // AccountCapabilities is a PubNio API object.
 type AccountCapabilities struct {
-	AccountID string `json:"accountId"`
-	ProfileID string `json:"profileId"`
-	Provider  string `json:"provider"`
+	AccountID string          `json:"accountId"`
+	ProfileID string          `json:"profileId"`
+	Provider  AccountProvider `json:"provider"`
 	// One of: social_page, social_account, social_board, social_channel, ad_account.
-	AccountKind         string              `json:"accountKind"`
+	AccountKind         AccountKind         `json:"accountKind"`
 	Enabled             bool                `json:"enabled"`
 	PublishingReadiness AccountReadiness    `json:"publishingReadiness"`
 	Capabilities        []AccountCapability `json:"capabilities"`
@@ -45,24 +45,24 @@ type AccountCapabilitiesList struct {
 // AccountCapability is a PubNio API object.
 type AccountCapability struct {
 	// One of: publish, read_insights, manage_comments, send_messages, ads_read, ads_native, ads_write, ads_spend, unpublish, edit_published.
-	Capability string `json:"capability"`
+	Capability Limited `json:"capability"`
 	// One of: supported, not_supported, access_pending, permission_missing, unverified, reconnect_required, unavailable.
-	State         string   `json:"state"`
-	MissingScopes []string `json:"missingScopes"`
-	MissingRoles  []string `json:"missingRoles"`
-	Reason        *string  `json:"reason,omitempty"`
+	State         AccountCapabilityState `json:"state"`
+	MissingScopes []string               `json:"missingScopes"`
+	MissingRoles  []string               `json:"missingRoles"`
+	Reason        *string                `json:"reason,omitempty"`
 }
 
 // AccountHealth is a PubNio API object.
 type AccountHealth struct {
-	AccountID string `json:"accountId"`
-	Provider  string `json:"provider"`
+	AccountID string          `json:"accountId"`
+	Provider  AccountProvider `json:"provider"`
 	// One of: social_page, social_account, social_board, social_channel, ad_account.
-	AccountKind string `json:"accountKind"`
+	AccountKind AccountKind `json:"accountKind"`
 	// healthy: publishing works and nothing needs action. degraded: publishing can work but the latest delivery failed, the account is restricted, or the provider asked for a wait. blocked: publishing is refused until the account is reconnected, enabled, or granted the missing permissions.
 	// One of: healthy, degraded, blocked.
-	Status    string           `json:"status"`
-	Readiness AccountReadiness `json:"readiness"`
+	Status    AccountHealthStatus `json:"status"`
+	Readiness AccountReadiness    `json:"readiness"`
 	// When repeated account-level failures restricted the account. A confirmed publish clears it.
 	RestrictedAt        *string `json:"restrictedAt"`
 	ConsecutiveFailures int     `json:"consecutiveFailures"`
@@ -78,8 +78,7 @@ type AccountHealth struct {
 
 // AccountHealthError is a PubNio API object.
 type AccountHealthError struct {
-	// One of: authorization_changed, account_not_ready, credential_unavailable, media_preparation_failed, video_compression_failed, audio_unavailable, provider_rejected, post_rejected, tiktok_settings_unavailable, tiktok_settings_not_allowed, tiktok_processing_failed, submission_uncertain, confirmation_unavailable, billing_inactive, spend_cap_reached, insufficient_credit, provider_rate_limited, provider_unavailable, permission_missing, term_ambiguous, category_not_found, tag_not_found.
-	Issue             string `json:"issue"`
+	Issue             Issue  `json:"issue"`
 	At                string `json:"at"`
 	PostID            string `json:"postId"`
 	RetryAfterSeconds *int   `json:"retryAfterSeconds,omitempty"`
@@ -88,10 +87,10 @@ type AccountHealthError struct {
 // AccountReadiness is a PubNio API object.
 type AccountReadiness struct {
 	// One of: ready, disabled, unavailable, needs_reconnect, unverified, permission_required.
-	Status string `json:"status"`
+	Status AccountReadinessStatus `json:"status"`
 	// One of: disconnected, token_expired, scopes_unknown, page_tasks_unknown, missing_scope, missing_page_task.
-	Reason        *string  `json:"reason,omitempty"`
-	MissingScopes []string `json:"missingScopes,omitzero"`
+	Reason        *AccountReadinessReason `json:"reason,omitempty"`
+	MissingScopes []string                `json:"missingScopes,omitzero"`
 }
 
 // Ad is a PubNio API object.
@@ -102,12 +101,12 @@ type Ad struct {
 	AdGroupID  string  `json:"adGroupId"`
 	CreativeID *string `json:"creativeId"`
 	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
-	Provider   string  `json:"provider"`
-	ExternalID string  `json:"externalId"`
-	Name       string  `json:"name"`
-	Format     *string `json:"format"`
+	Provider   AdProvider `json:"provider"`
+	ExternalID string     `json:"externalId"`
+	Name       string     `json:"name"`
+	Format     *string    `json:"format"`
 	// One of: draft, paused, activating, active, pending_review, rejected, completed, archived, unknown.
-	Status           string                     `json:"status"`
+	Status           AdEntityStatus             `json:"status"`
 	ProviderStatus   *string                    `json:"providerStatus"`
 	Revision         int                        `json:"revision"`
 	ProviderSettings map[string]any             `json:"providerSettings"`
@@ -121,9 +120,9 @@ type AdAccount struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
 	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
-	Provider string `json:"provider"`
+	Provider AdProvider `json:"provider"`
 	// One of: ad_account.
-	AccountKind  string              `json:"accountKind"`
+	AccountKind  Kind                `json:"accountKind"`
 	Available    bool                `json:"available"`
 	Selected     bool                `json:"selected"`
 	Details      AdAccountDetails    `json:"details"`
@@ -139,19 +138,19 @@ type AdAccount struct {
 // AdAccountDetails is a PubNio API object.
 type AdAccountDetails struct {
 	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
-	Provider string `json:"provider"`
+	Provider AdProvider `json:"provider"`
 	// One of: ad_account.
-	Kind       string `json:"kind"`
+	Kind       Kind   `json:"kind"`
 	ExternalID string `json:"externalId"`
 	Currency   string `json:"currency"`
 	Timezone   string `json:"timezone"`
 	// One of: active, disabled, pending, closed, unknown.
-	Status          string  `json:"status"`
+	Status          Status  `json:"status"`
 	BusinessID      *string `json:"businessId,omitempty"`
 	ManagerID       *string `json:"managerId,omitempty"`
 	LoginCustomerID *string `json:"loginCustomerId,omitempty"`
 	// One of: na, eu, fe.
-	Region *string `json:"region,omitempty"`
+	Region *Region `json:"region,omitempty"`
 }
 
 // AdAccountList is a PubNio API object.
@@ -165,9 +164,9 @@ type AdAccountList struct {
 type AdAccountPlanning struct {
 	SupportsCampaignPlan bool                   `json:"supportsCampaignPlan"`
 	Profile              *AdCampaignPlanProfile `json:"profile"`
-	Capabilities         []string               `json:"capabilities"`
-	MissingCapabilities  []string               `json:"missingCapabilities"`
-	Blockers             []string               `json:"blockers"`
+	Capabilities         []MissingCapabilities  `json:"capabilities"`
+	MissingCapabilities  []MissingCapabilities  `json:"missingCapabilities"`
+	Blockers             []Blockers             `json:"blockers"`
 }
 
 // AdAccountPolicy is a PubNio API object.
@@ -224,13 +223,13 @@ type AdAttachAdValidation struct {
 	Valid     bool   `json:"valid"`
 	AccountID string `json:"accountId"`
 	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
-	Provider         string `json:"provider"`
-	AdGroupID        string `json:"adGroupId"`
-	CampaignID       string `json:"campaignId"`
-	CampaignRevision int    `json:"campaignRevision"`
-	AdGroupRevision  int    `json:"adGroupRevision"`
+	Provider         AdProvider `json:"provider"`
+	AdGroupID        string     `json:"adGroupId"`
+	CampaignID       string     `json:"campaignId"`
+	CampaignRevision int        `json:"campaignRevision"`
+	AdGroupRevision  int        `json:"adGroupRevision"`
 	// One of: separate, embedded.
-	CreativeMode string    `json:"creativeMode"`
+	CreativeMode Creative  `json:"creativeMode"`
 	Issues       []AdIssue `json:"issues"`
 	NextAction   string    `json:"nextAction"`
 }
@@ -250,29 +249,29 @@ type AdAudience struct {
 	ID        string `json:"id"`
 	AccountID string `json:"accountId"`
 	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
-	Provider   string  `json:"provider"`
-	ExternalID *string `json:"externalId"`
+	Provider   AdProvider `json:"provider"`
+	ExternalID *string    `json:"externalId"`
 	// One of: customer_list, website, lookalike, saved, engagement, other.
-	Kind string `json:"kind"`
+	Kind AdAudienceKind `json:"kind"`
 	// One of: provider, pubnio.
-	Source      string  `json:"source"`
+	Source      Managed `json:"source"`
 	Name        string  `json:"name"`
 	Description *string `json:"description"`
 	// One of: creating, populating, ready, too_small, error, removed.
-	Status         string         `json:"status"`
-	ProviderStatus *string        `json:"providerStatus"`
-	Size           AdAudienceSize `json:"size"`
-	TargetingID    *string        `json:"targetingId"`
-	SyncedAt       *string        `json:"syncedAt"`
-	CreatedAt      string         `json:"createdAt"`
+	Status         AdAudienceStatus `json:"status"`
+	ProviderStatus *string          `json:"providerStatus"`
+	Size           AdAudienceSize   `json:"size"`
+	TargetingID    *string          `json:"targetingId"`
+	SyncedAt       *string          `json:"syncedAt"`
+	CreatedAt      string           `json:"createdAt"`
 }
 
 // AdAudienceConsent is a PubNio API object.
 type AdAudienceConsent struct {
 	// One of: granted, denied.
-	AdUserData *string `json:"adUserData,omitempty"`
+	AdUserData *AdUserData `json:"adUserData,omitempty"`
 	// One of: granted, denied.
-	AdPersonalization *string `json:"adPersonalization,omitempty"`
+	AdPersonalization *AdUserData `json:"adPersonalization,omitempty"`
 }
 
 // AdAudienceCreateInput is a PubNio API object.
@@ -297,9 +296,9 @@ type AdAudienceJob struct {
 	AccountID  string  `json:"accountId"`
 	AudienceID *string `json:"audienceId"`
 	// One of: refresh, create, add, remove.
-	Kind string `json:"kind"`
+	Kind AdAudienceJobKind `json:"kind"`
 	// One of: queued, running, succeeded, failed.
-	Status            string              `json:"status"`
+	Status            AdAudienceJobStatus `json:"status"`
 	Settled           bool                `json:"settled"`
 	Attempts          int                 `json:"attempts"`
 	Counts            AdAudienceJobCounts `json:"counts"`
@@ -346,9 +345,9 @@ type AdAudienceMember struct {
 // AdAudienceMembersInput is a PubNio API object.
 type AdAudienceMembersInput struct {
 	// One of: add, remove.
-	Action  string             `json:"action"`
-	Members []AdAudienceMember `json:"members"`
-	Consent *AdAudienceConsent `json:"consent,omitempty"`
+	Action  WebhookEventDataAction `json:"action"`
+	Members []AdAudienceMember     `json:"members"`
+	Consent *AdAudienceConsent     `json:"consent,omitempty"`
 }
 
 // AdAudienceRef is a PubNio API object.
@@ -366,7 +365,7 @@ type AdAudienceSize struct {
 type AdAudienceTerms struct {
 	AccountID string `json:"accountId"`
 	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
-	Provider     string                       `json:"provider"`
+	Provider     AdProvider                   `json:"provider"`
 	Version      int                          `json:"version"`
 	Statement    string                       `json:"statement"`
 	NetworkTerms *AdAudienceTermsNetworkTerms `json:"networkTerms"`
@@ -386,7 +385,7 @@ type AdBudget struct {
 	AmountMinor int    `json:"amountMinor"`
 	Currency    string `json:"currency"`
 	// One of: daily, lifetime.
-	Kind string `json:"kind"`
+	Kind BudgetKind `json:"kind"`
 }
 
 // AdBudgetAllocation is a PubNio API object.
@@ -395,17 +394,17 @@ type AdBudgetAllocation struct {
 	From      string `json:"from"`
 	To        string `json:"to"`
 	// One of: cpc, cpa, roas.
-	Metric             string           `json:"metric"`
-	MaxShiftPercent    int              `json:"maxShiftPercent"`
-	Currency           string           `json:"currency"`
-	AccountCaps        AdAllocationCaps `json:"accountCaps"`
-	CurrentDailyMinor  int              `json:"currentDailyMinor"`
-	ProposedDailyMinor int              `json:"proposedDailyMinor"`
+	Metric             AdGoalImpactMetric `json:"metric"`
+	MaxShiftPercent    int                `json:"maxShiftPercent"`
+	Currency           string             `json:"currency"`
+	AccountCaps        AdAllocationCaps   `json:"accountCaps"`
+	CurrentDailyMinor  int                `json:"currentDailyMinor"`
+	ProposedDailyMinor int                `json:"proposedDailyMinor"`
 	// One of: ready, blocked, unchanged.
-	Status     string                  `json:"status"`
-	Rows       []AdBudgetAllocationRow `json:"rows"`
-	Caveats    []string                `json:"caveats"`
-	NextAction string                  `json:"nextAction"`
+	Status     AdBudgetAllocationStatus `json:"status"`
+	Rows       []AdBudgetAllocationRow  `json:"rows"`
+	Caveats    []string                 `json:"caveats"`
+	NextAction string                   `json:"nextAction"`
 }
 
 // AdBudgetAllocationInput is a PubNio API object.
@@ -421,7 +420,7 @@ type AdBudgetAllocationInput struct {
 	AccountID         string                                     `json:"accountId"`
 	// Defaults to cpc, which needs 30 clicks per campaign and ranks only campaigns that report no conversions or revenue. cpa and roas require a matching stored attribution window and at least 5 reported conversions per moving campaign. ROAS also requires revenue above zero on both sides.
 	// One of: cpc, cpa, roas.
-	Metric *string `json:"metric,omitempty"`
+	Metric *AdGoalImpactMetric `json:"metric,omitempty"`
 	// Maximum share of each daily campaign budget that can move, in whole percent. Defaults to 10.
 	MaxShiftPercent *int `json:"maxShiftPercent,omitempty"`
 }
@@ -464,7 +463,7 @@ type AdBulkPauseInput struct {
 // AdBulkPauseInputItems is a PubNio API object.
 type AdBulkPauseInputItems struct {
 	// One of: campaign, ad_group, ad.
-	Level string `json:"level"`
+	Level Level  `json:"level"`
 	ID    string `json:"id"`
 }
 
@@ -476,13 +475,13 @@ type AdBulkPauseResult struct {
 // AdBulkPauseResultItems is a PubNio API object.
 type AdBulkPauseResultItems struct {
 	// One of: campaign, ad_group, ad.
-	Level     string  `json:"level"`
+	Level     Level   `json:"level"`
 	ID        string  `json:"id"`
 	AccountID *string `json:"accountId"`
 	// One of: queued, not_found, account_unavailable, provider_managed, archived, unsupported, not_queued.
-	Outcome     string  `json:"outcome"`
-	OperationID *string `json:"operationId"`
-	NextAction  string  `json:"nextAction"`
+	Outcome     AdBulkPauseResultItemsOutcome `json:"outcome"`
+	OperationID *string                       `json:"operationId"`
+	NextAction  string                        `json:"nextAction"`
 }
 
 // AdCampaign is a PubNio API object.
@@ -490,16 +489,16 @@ type AdCampaign struct {
 	ID        string `json:"id"`
 	AccountID string `json:"accountId"`
 	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
-	Provider   string `json:"provider"`
-	ExternalID string `json:"externalId"`
-	Name       string `json:"name"`
+	Provider   AdProvider `json:"provider"`
+	ExternalID string     `json:"externalId"`
+	Name       string     `json:"name"`
 	// One of: awareness, traffic, engagement, leads, sales, app_promotion, video_views, reach, conversions, unknown.
-	Objective string `json:"objective"`
+	Objective Objective `json:"objective"`
 	// One of: draft, paused, activating, active, pending_review, rejected, completed, archived, unknown.
-	Status         string  `json:"status"`
-	ProviderStatus *string `json:"providerStatus"`
+	Status         AdEntityStatus `json:"status"`
+	ProviderStatus *string        `json:"providerStatus"`
 	// One of: provider, pubnio.
-	Managed          string         `json:"managed"`
+	Managed          Managed        `json:"managed"`
 	Revision         int            `json:"revision"`
 	Budget           *AdBudget      `json:"budget"`
 	BidStrategy      *string        `json:"bidStrategy"`
@@ -525,7 +524,7 @@ type AdCampaignList struct {
 type AdCampaignPlan struct {
 	Name string `json:"name"`
 	// One of: awareness, traffic, engagement, leads, sales, app_promotion, video_views, reach, conversions, unknown.
-	Objective        string                  `json:"objective"`
+	Objective        Objective               `json:"objective"`
 	Budget           *AdBudget               `json:"budget,omitempty"`
 	Schedule         *AdSchedule             `json:"schedule,omitempty"`
 	Targets          []AdCampaignPlanTarget  `json:"targets"`
@@ -537,7 +536,7 @@ type AdCampaignPlan struct {
 type AdCampaignPlanAccepted struct {
 	PlanID string `json:"planId"`
 	// One of: queued, creating, partial, succeeded, failed, unresolved.
-	Status  string                         `json:"status"`
+	Status  AdCampaignPlanDetailStatus     `json:"status"`
 	Targets []AdCampaignPlanTargetAccepted `json:"targets"`
 }
 
@@ -570,7 +569,7 @@ type AdCampaignPlanCreative struct {
 type AdCampaignPlanDetail struct {
 	PlanID string `json:"planId"`
 	// One of: queued, creating, partial, succeeded, failed, unresolved.
-	Status    string                       `json:"status"`
+	Status    AdCampaignPlanDetailStatus   `json:"status"`
 	CreatedAt string                       `json:"createdAt"`
 	Targets   []AdCampaignPlanTargetDetail `json:"targets"`
 	Issues    []AdIssue                    `json:"issues"`
@@ -587,7 +586,7 @@ type AdCampaignPlanList struct {
 type AdCampaignPlanListRow struct {
 	PlanID string `json:"planId"`
 	// One of: queued, creating, partial, succeeded, failed, unresolved.
-	Status    string                         `json:"status"`
+	Status    AdCampaignPlanDetailStatus     `json:"status"`
 	CreatedAt string                         `json:"createdAt"`
 	Targets   []AdCampaignPlanTargetAccepted `json:"targets"`
 }
@@ -595,19 +594,19 @@ type AdCampaignPlanListRow struct {
 // AdCampaignPlanProfile is a PubNio API object.
 type AdCampaignPlanProfile struct {
 	// One of: campaign, ad_group, shared.
-	BudgetOwner string `json:"budgetOwner"`
-	MaxAdGroups *int   `json:"maxAdGroups,omitempty"`
+	BudgetOwner BudgetOwner `json:"budgetOwner"`
+	MaxAdGroups *int        `json:"maxAdGroups,omitempty"`
 	// One of: minor, major, micros.
-	BudgetUnit string   `json:"budgetUnit"`
-	Hierarchy  []string `json:"hierarchy"`
+	BudgetUnit BudgetUnit  `json:"budgetUnit"`
+	Hierarchy  []Hierarchy `json:"hierarchy"`
 	// One of: required, none.
-	Actor string `json:"actor"`
+	Actor ConversionTagConsent `json:"actor"`
 	// One of: separate, embedded.
-	Creative string `json:"creative"`
+	Creative Creative `json:"creative"`
 	// One of: sync, pending, async.
-	Review string `json:"review"`
+	Review Review `json:"review"`
 	// One of: campaign, ad_group.
-	Activation string `json:"activation"`
+	Activation Activation `json:"activation"`
 }
 
 // AdCampaignPlanTarget is a PubNio API object.
@@ -623,34 +622,34 @@ type AdCampaignPlanTarget struct {
 type AdCampaignPlanTargetAccepted struct {
 	AccountID string `json:"accountId"`
 	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
-	Provider    string `json:"provider"`
-	OperationID string `json:"operationId"`
+	Provider    AdProvider `json:"provider"`
+	OperationID string     `json:"operationId"`
 	// One of: queued, preflight, creating, recording, reviewing, activating, succeeded, partial, failed, unresolved, cancelled.
-	Status string `json:"status"`
+	Status OperationStatus `json:"status"`
 }
 
 // AdCampaignPlanTargetDetail is a PubNio API object.
 type AdCampaignPlanTargetDetail struct {
 	AccountID string `json:"accountId"`
 	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
-	Provider    string  `json:"provider"`
-	OperationID string  `json:"operationId"`
-	CampaignID  *string `json:"campaignId"`
+	Provider    AdProvider `json:"provider"`
+	OperationID string     `json:"operationId"`
+	CampaignID  *string    `json:"campaignId"`
 	// One of: queued, preflight, creating, recording, reviewing, activating, succeeded, partial, failed, unresolved, cancelled.
-	Status string    `json:"status"`
-	Issues []AdIssue `json:"issues"`
+	Status OperationStatus `json:"status"`
+	Issues []AdIssue       `json:"issues"`
 }
 
 // AdCampaignPlanTargetValidation is a PubNio API object.
 type AdCampaignPlanTargetValidation struct {
 	AccountID string `json:"accountId"`
 	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
-	Provider     *string                `json:"provider,omitempty"`
+	Provider     *AdProvider            `json:"provider,omitempty"`
 	Name         *string                `json:"name,omitempty"`
 	Currency     *string                `json:"currency,omitempty"`
 	Budget       Nullable[AdBudget]     `json:"budget,omitzero"`
 	Profile      *AdCampaignPlanProfile `json:"profile,omitempty"`
-	Capabilities []string               `json:"capabilities,omitzero"`
+	Capabilities []MissingCapabilities  `json:"capabilities,omitzero"`
 	Issues       []AdIssue              `json:"issues"`
 }
 
@@ -666,21 +665,21 @@ type AdChange struct {
 	ID        string `json:"id"`
 	AccountID string `json:"accountId"`
 	// One of: pending, approved, rejected, withdrawn, applied, notified.
-	Status string `json:"status"`
+	Status AdChangeStatus `json:"status"`
 	// One of: request, rule, undo.
-	Source          string  `json:"source"`
-	RuleID          *string `json:"ruleId"`
-	RevertsChangeID *string `json:"revertsChangeId"`
+	Source          AdChangeSource `json:"source"`
+	RuleID          *string        `json:"ruleId"`
+	RevertsChangeID *string        `json:"revertsChangeId"`
 	// One of: pause, resume, set_budget, update, notify.
-	Action string `json:"action"`
+	Action AdChangeAction `json:"action"`
 	// One of: campaign, ad_group, ad.
-	Level          string    `json:"level"`
+	Level          Level     `json:"level"`
 	EntityID       string    `json:"entityId"`
 	EntityName     string    `json:"entityName"`
 	Budget         *AdBudget `json:"budget"`
 	PreviousBudget *AdBudget `json:"previousBudget"`
 	// One of: draft, paused, activating, active, pending_review, rejected, completed, archived, unknown.
-	PreviousStatus *string             `json:"previousStatus"`
+	PreviousStatus *AdEntityStatus     `json:"previousStatus"`
 	Patch          *AdEntityPatch      `json:"patch"`
 	PreviousPatch  *AdEntityPatch      `json:"previousPatch"`
 	RaisesSpend    bool                `json:"raisesSpend"`
@@ -694,7 +693,7 @@ type AdChange struct {
 	OperationID    *string             `json:"operationId"`
 	ReviewURL      string              `json:"reviewUrl"`
 	// One of: pending_approval.
-	ApprovalStatus *string `json:"approvalStatus,omitempty"`
+	ApprovalStatus *AdChangeApprovalStatus `json:"approvalStatus,omitempty"`
 	// Send this link to an owner. Present only while approval is pending.
 	ApprovalURL *string `json:"approvalUrl,omitempty"`
 	NextAction  string  `json:"nextAction"`
@@ -703,8 +702,8 @@ type AdChange struct {
 // AdChangeDecidedBy is a PubNio API object.
 type AdChangeDecidedBy struct {
 	// One of: user.
-	Type string `json:"type"`
-	ID   string `json:"id"`
+	Type WebhookEventDataDecidedByType `json:"type"`
+	ID   string                        `json:"id"`
 }
 
 // AdChangeDraft is a PubNio API object.
@@ -713,9 +712,9 @@ type AdChangeDraft struct {
 	ExpectedRevision *int   `json:"expectedRevision,omitempty"`
 	AccountID        string `json:"accountId"`
 	// One of: pause, resume, set_budget, update.
-	Action string `json:"action"`
+	Action AdChangeDraftAction `json:"action"`
 	// One of: campaign, ad_group, ad.
-	Level    string         `json:"level"`
+	Level    Level          `json:"level"`
 	EntityID string         `json:"entityId"`
 	Budget   *AdBudget      `json:"budget,omitempty"`
 	Patch    *AdEntityPatch `json:"patch,omitempty"`
@@ -727,17 +726,17 @@ type AdChangeEvaluation struct {
 	ChangeID   string `json:"changeId"`
 	CampaignID string `json:"campaignId"`
 	// One of: pause, resume, set_budget, update.
-	Action       string                  `json:"action"`
+	Action       AdChangeDraftAction     `json:"action"`
 	CompletedAt  string                  `json:"completedAt"`
 	Timezone     string                  `json:"timezone"`
 	ExcludedDate string                  `json:"excludedDate"`
 	Before       AdPerformanceComparison `json:"before"`
 	After        AdPerformanceComparison `json:"after"`
 	// One of: observed, waiting, blocked.
-	Status   string   `json:"status"`
-	Blockers []string `json:"blockers"`
+	Status   AdChangeEvaluationStatus `json:"status"`
+	Blockers []string                 `json:"blockers"`
 	// Each window needs 30 clicks for CPC and spend, or five conversions with consistent attribution for CPA and ROAS. Unassessed metrics remain unknown.
-	AssessedMetrics []string `json:"assessedMetrics"`
+	AssessedMetrics []Metric `json:"assessedMetrics"`
 	// Metrics without enough evidence. attribution_lag withholds a CPA or ROAS decline that late conversions could reverse. attribution_window_too_long means the days are not re-read for the whole window, so a retry cannot assess them. unreported_correction and correction_pending withhold figures that include a refunded, cancelled or restated sale; see unreportedCorrection on the window's row.
 	UnassessedMetrics []AdUnassessedMetric `json:"unassessedMetrics"`
 	// Review signals at 20% higher CPC or CPA, 20% lower ROAS, or 20% higher spend without more clicks. Check the campaign goal before acting.
@@ -768,10 +767,10 @@ type AdChangeEvaluationInput struct {
 // Retry after this account-local date ends and reporting has synced. No job has been scheduled.
 type AdChangeFollowUp struct {
 	// One of: ads.evaluateChange.
-	Operation string                  `json:"operation"`
-	Input     AdChangeEvaluationInput `json:"input"`
-	AfterDate string                  `json:"afterDate"`
-	Timezone  string                  `json:"timezone"`
+	Operation AdChangeFollowUpOperation `json:"operation"`
+	Input     AdChangeEvaluationInput   `json:"input"`
+	AfterDate string                    `json:"afterDate"`
+	Timezone  string                    `json:"timezone"`
 }
 
 // AdChangeList is a PubNio API object.
@@ -785,16 +784,16 @@ type AdChangeList struct {
 type AdChangePreview struct {
 	AccountID string `json:"accountId"`
 	// One of: pause, resume, set_budget, update.
-	Action string `json:"action"`
+	Action AdChangeDraftAction `json:"action"`
 	// One of: campaign, ad_group, ad.
-	Level            string `json:"level"`
+	Level            Level  `json:"level"`
 	EntityID         string `json:"entityId"`
 	EntityName       string `json:"entityName"`
 	ExpectedRevision int    `json:"expectedRevision"`
 	// One of: draft, paused, activating, active, pending_review, rejected, completed, archived, unknown.
-	PreviousStatus string `json:"previousStatus"`
+	PreviousStatus AdEntityStatus `json:"previousStatus"`
 	// One of: draft, paused, activating, active, pending_review, rejected, completed, archived, unknown.
-	ProposedStatus            string         `json:"proposedStatus"`
+	ProposedStatus            AdEntityStatus `json:"proposedStatus"`
 	PreviousBudget            *AdBudget      `json:"previousBudget"`
 	ProposedBudget            *AdBudget      `json:"proposedBudget"`
 	PreviousPatch             *AdEntityPatch `json:"previousPatch"`
@@ -804,7 +803,7 @@ type AdChangePreview struct {
 	RequiresSpendConfirmation bool           `json:"requiresSpendConfirmation"`
 	CanApprove                bool           `json:"canApprove"`
 	// One of: not_required, within_caps, blocked.
-	CapCheck   string   `json:"capCheck"`
+	CapCheck   CapCheck `json:"capCheck"`
 	Blockers   []string `json:"blockers"`
 	NextAction string   `json:"nextAction"`
 }
@@ -812,7 +811,7 @@ type AdChangePreview struct {
 // Signed percentage change. CPC, CPA and spend use minor currency units. ROAS is a ratio.
 type AdChangeRegression struct {
 	// One of: cpc, cpa, roas, spend.
-	Metric        string  `json:"metric"`
+	Metric        Metric  `json:"metric"`
 	Before        float64 `json:"before"`
 	After         float64 `json:"after"`
 	ChangePercent float64 `json:"changePercent"`
@@ -821,8 +820,8 @@ type AdChangeRegression struct {
 // AdChangeRequestedBy is a PubNio API object.
 type AdChangeRequestedBy struct {
 	// One of: user, api_key, rule.
-	Type string `json:"type"`
-	ID   string `json:"id"`
+	Type AdChangeRequestedByType `json:"type"`
+	ID   string                  `json:"id"`
 }
 
 // Retained successful campaign modifications, newest change creation first. Counts apply to this page only. Differences do not establish causation.
@@ -851,10 +850,10 @@ type AdChangeReviewRow struct {
 	AccountID string `json:"accountId"`
 	ChangeID  string `json:"changeId"`
 	// One of: observed, waiting, blocked.
-	Status     string              `json:"status"`
-	Evaluation *AdChangeEvaluation `json:"evaluation"`
-	FollowUp   *AdChangeFollowUp   `json:"followUp"`
-	NextAction string              `json:"nextAction"`
+	Status     AdChangeEvaluationStatus `json:"status"`
+	Evaluation *AdChangeEvaluation      `json:"evaluation"`
+	FollowUp   *AdChangeFollowUp        `json:"followUp"`
+	NextAction string                   `json:"nextAction"`
 }
 
 // AdChangeUndo is a PubNio API object.
@@ -867,7 +866,7 @@ type AdChangeUndo struct {
 // AdChangeUndoInput is a PubNio API object.
 type AdChangeUndoInput struct {
 	// One of: activate_spend.
-	Confirmation *string `json:"confirmation,omitempty"`
+	Confirmation *Confirmation `json:"confirmation,omitempty"`
 }
 
 // AdClickImpact is a PubNio API object.
@@ -892,16 +891,16 @@ type AdCorrectionInput struct {
 	// Number of account-local calendar days on each side of a successful campaign change. The operation's completion day is excluded.
 	Days int `json:"days"`
 	// One of: cpc, cpa, roas, spend.
-	Metric string `json:"metric"`
+	Metric Metric `json:"metric"`
 }
 
 // AdCorrectionPlan is a PubNio API object.
 type AdCorrectionPlan struct {
 	Evaluation AdChangeEvaluation `json:"evaluation"`
 	// One of: cpc, cpa, roas, spend.
-	Metric string `json:"metric"`
+	Metric Metric `json:"metric"`
 	// One of: hold, review, restore.
-	Decision string           `json:"decision"`
+	Decision Decision         `json:"decision"`
 	Blockers []string         `json:"blockers"`
 	Preview  *AdChangePreview `json:"preview"`
 	// An ads.update input for owner approval, pinned to the evaluated campaign revision.
@@ -912,7 +911,7 @@ type AdCorrectionPlan struct {
 // AdCorrectionPlanHandoff is a PubNio API object.
 type AdCorrectionPlanHandoff struct {
 	// One of: ads.update.
-	Operation string        `json:"operation"`
+	Operation Operation     `json:"operation"`
 	Input     AdChangeDraft `json:"input"`
 }
 
@@ -923,15 +922,15 @@ type AdCreateAdInput struct {
 	BudgetMinor int `json:"budgetMinor"`
 	// Defaults to daily. A lifetime budget needs endAt.
 	// One of: daily, lifetime.
-	BudgetKind *string `json:"budgetKind,omitempty"`
+	BudgetKind *BudgetKind `json:"budgetKind,omitempty"`
 	// Defaults to the ad account currency. Pass it to be refused if the account uses another.
 	Currency *string `json:"currency,omitempty"`
 	// Names the campaign, ad group, and ad. Defaults to the headline, then the destination host.
 	Name *string `json:"name,omitempty"`
 	// Defaults to the usual objective for the network's ads.
 	// One of: awareness, traffic, engagement, leads, sales, app_promotion, video_views, reach, conversions, unknown.
-	Objective      *string `json:"objective,omitempty"`
-	ActorAccountID *string `json:"actorAccountId,omitempty"`
+	Objective      *Objective `json:"objective,omitempty"`
+	ActorAccountID *string    `json:"actorAccountId,omitempty"`
 	// Ad headline.
 	Headline *string `json:"headline,omitempty"`
 	// Primary ad text.
@@ -960,7 +959,7 @@ type AdCreateBoostInput struct {
 	BudgetMinor int `json:"budgetMinor"`
 	// Defaults to daily. A lifetime budget needs endAt.
 	// One of: daily, lifetime.
-	BudgetKind *string `json:"budgetKind,omitempty"`
+	BudgetKind *BudgetKind `json:"budgetKind,omitempty"`
 	// Defaults to the ad account currency. Pass it to be refused if the account uses another.
 	Currency         *string        `json:"currency,omitempty"`
 	Targeting        *AdTargeting   `json:"targeting,omitempty"`
@@ -974,23 +973,23 @@ type AdCreatedAd struct {
 	PlanID      string `json:"planId"`
 	OperationID string `json:"operationId"`
 	// One of: queued, preflight, creating, recording, reviewing, activating, succeeded, partial, failed, unresolved, cancelled.
-	OperationStatus string   `json:"operationStatus"`
-	Budget          AdBudget `json:"budget"`
-	AccountID       string   `json:"accountId"`
+	OperationStatus OperationStatus `json:"operationStatus"`
+	Budget          AdBudget        `json:"budget"`
+	AccountID       string          `json:"accountId"`
 	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
-	Provider       string  `json:"provider"`
-	ActorAccountID *string `json:"actorAccountId"`
-	Name           string  `json:"name"`
-	CampaignName   string  `json:"campaignName"`
+	Provider       AdProvider `json:"provider"`
+	ActorAccountID *string    `json:"actorAccountId"`
+	Name           string     `json:"name"`
+	CampaignName   string     `json:"campaignName"`
 	// One of: awareness, traffic, engagement, leads, sales, app_promotion, video_views, reach, conversions, unknown.
-	Objective  string  `json:"objective"`
-	CampaignID *string `json:"campaignId"`
-	AdGroupID  *string `json:"adGroupId"`
-	AdID       *string `json:"adId"`
-	CreativeID *string `json:"creativeId"`
+	Objective  Objective `json:"objective"`
+	CampaignID *string   `json:"campaignId"`
+	AdGroupID  *string   `json:"adGroupId"`
+	AdID       *string   `json:"adId"`
+	CreativeID *string   `json:"creativeId"`
 	// The campaign's status now, `paused` until an owner activates it. Null until it exists.
 	// One of: draft, paused, activating, active, pending_review, rejected, completed, archived, unknown.
-	Status *string `json:"status"`
+	Status *AdEntityStatus `json:"status"`
 	// The campaign's `expectedRevision` for activation.
 	Revision *int `json:"revision"`
 	// The page where a workspace owner activates the paused campaign. Give it to the owner.
@@ -1005,23 +1004,23 @@ type AdCreatedBoost struct {
 	PostID      string  `json:"postId"`
 	OperationID *string `json:"operationId"`
 	// One of: queued, preflight, creating, recording, reviewing, activating, succeeded, partial, failed, unresolved, cancelled.
-	OperationStatus *string   `json:"operationStatus"`
-	Budget          *AdBudget `json:"budget"`
-	AccountID       string    `json:"accountId"`
+	OperationStatus *OperationStatus `json:"operationStatus"`
+	Budget          *AdBudget        `json:"budget"`
+	AccountID       string           `json:"accountId"`
 	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
-	Provider       string  `json:"provider"`
-	ActorAccountID *string `json:"actorAccountId"`
-	Name           string  `json:"name"`
-	CampaignName   string  `json:"campaignName"`
+	Provider       AdProvider `json:"provider"`
+	ActorAccountID *string    `json:"actorAccountId"`
+	Name           string     `json:"name"`
+	CampaignName   string     `json:"campaignName"`
 	// One of: awareness, traffic, engagement, leads, sales, app_promotion, video_views, reach, conversions, unknown.
-	Objective  string  `json:"objective"`
-	CampaignID *string `json:"campaignId"`
-	AdGroupID  *string `json:"adGroupId"`
-	AdID       *string `json:"adId"`
-	CreativeID *string `json:"creativeId"`
+	Objective  Objective `json:"objective"`
+	CampaignID *string   `json:"campaignId"`
+	AdGroupID  *string   `json:"adGroupId"`
+	AdID       *string   `json:"adId"`
+	CreativeID *string   `json:"creativeId"`
 	// The campaign's status now, `paused` until an owner activates it. Null until it exists.
 	// One of: draft, paused, activating, active, pending_review, rejected, completed, archived, unknown.
-	Status *string `json:"status"`
+	Status *AdEntityStatus `json:"status"`
 	// The campaign's `expectedRevision` for activation.
 	Revision *int `json:"revision"`
 	// The page where a workspace owner activates the paused campaign. Give it to the owner.
@@ -1035,7 +1034,7 @@ type AdCreative struct {
 	ID        string `json:"id"`
 	AccountID string `json:"accountId"`
 	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
-	Provider         string         `json:"provider"`
+	Provider         AdProvider     `json:"provider"`
 	ExternalID       string         `json:"externalId"`
 	Kind             string         `json:"kind"`
 	ActorAccountID   *string        `json:"actorAccountId"`
@@ -1058,13 +1057,13 @@ type AdCreativeAnalysis struct {
 	Previous   AdCreativeAnalysisPeriod `json:"previous"`
 	Current    AdCreativeAnalysisPeriod `json:"current"`
 	// One of: possible_fatigue, no_signal, insufficient_data.
-	Verdict                 string   `json:"verdict"`
-	Exclusions              []string `json:"exclusions"`
-	CtrChangePercent        *float64 `json:"ctrChangePercent"`
-	MinimumImpressions      int      `json:"minimumImpressions"`
-	MinimumPreviousClicks   int      `json:"minimumPreviousClicks"`
-	DeclineThresholdPercent int      `json:"declineThresholdPercent"`
-	NextAction              string   `json:"nextAction"`
+	Verdict                 AdCreativeAnalysisVerdict `json:"verdict"`
+	Exclusions              []string                  `json:"exclusions"`
+	CtrChangePercent        *float64                  `json:"ctrChangePercent"`
+	MinimumImpressions      int                       `json:"minimumImpressions"`
+	MinimumPreviousClicks   int                       `json:"minimumPreviousClicks"`
+	DeclineThresholdPercent int                       `json:"declineThresholdPercent"`
+	NextAction              string                    `json:"nextAction"`
 }
 
 // Choose 1 to 30 completed account-local days. The baseline is the immediately preceding period of equal length.
@@ -1110,27 +1109,27 @@ type AdCreativeList struct {
 type AdDeliveryDiagnosis struct {
 	AccountID string `json:"accountId"`
 	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
-	Provider string `json:"provider"`
+	Provider AdProvider `json:"provider"`
 	// One of: campaign, ad_group, ad.
-	Level    string `json:"level"`
+	Level    Level  `json:"level"`
 	EntityID string `json:"entityId"`
 	// One of: blocked, paused, pending, unknown, no_known_blocker.
-	Verdict     string                    `json:"verdict"`
-	Freshness   AdFreshness               `json:"freshness"`
-	Path        []AdDeliveryDiagnosisPath `json:"path"`
-	Issues      []AdDeliveryIssue         `json:"issues"`
-	NextActions []string                  `json:"nextActions"`
+	Verdict     AdDeliveryDiagnosisVerdict `json:"verdict"`
+	Freshness   AdFreshness                `json:"freshness"`
+	Path        []AdDeliveryDiagnosisPath  `json:"path"`
+	Issues      []AdDeliveryIssue          `json:"issues"`
+	NextActions []string                   `json:"nextActions"`
 }
 
 // AdDeliveryDiagnosisPath is a PubNio API object.
 type AdDeliveryDiagnosisPath struct {
 	// One of: campaign, ad_group, ad.
-	Level    string `json:"level"`
+	Level    Level  `json:"level"`
 	EntityID string `json:"entityId"`
 	Name     string `json:"name"`
 	// One of: draft, paused, activating, active, pending_review, rejected, completed, archived, unknown.
-	Status         string  `json:"status"`
-	ProviderStatus *string `json:"providerStatus"`
+	Status         AdEntityStatus `json:"status"`
+	ProviderStatus *string        `json:"providerStatus"`
 }
 
 // AdDeliveryIssue is a PubNio API object.
@@ -1138,14 +1137,14 @@ type AdDeliveryIssue struct {
 	ID        string `json:"id"`
 	AccountID string `json:"accountId"`
 	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
-	Provider string `json:"provider"`
+	Provider AdProvider `json:"provider"`
 	// One of: ad_account, campaign, ad_group, ad.
-	Level string `json:"level"`
+	Level AdDeliveryIssueLevel `json:"level"`
 	// The campaign, ad group, or ad ID; the ad account ID at level ad_account.
 	EntityID string `json:"entityId"`
 	Name     string `json:"name"`
 	// One of: rejected, ended, account_disabled, not_returned, no_delivery, provider_issue.
-	Reason string `json:"reason"`
+	Reason AdDeliveryIssueReason `json:"reason"`
 	// The network's own code, for provider_issue and rejected.
 	Code *string `json:"code"`
 	// The network's own message, for provider_issue and rejected.
@@ -1177,9 +1176,9 @@ type AdEntityPatch struct {
 type AdEventQuality struct {
 	AccountID string `json:"accountId"`
 	// One of: meta_ads, pinterest_ads.
-	Provider string `json:"provider"`
+	Provider AdEventQualityProvider `json:"provider"`
 	// One of: dataset_web, account_capi_14d.
-	Scope      string                 `json:"scope"`
+	Scope      AdEventQualityScope    `json:"scope"`
 	Reports    []AdEventQualityReport `json:"reports"`
 	NextAction string                 `json:"nextAction"`
 }
@@ -1211,24 +1210,24 @@ type AdEventQualityReportCoverage struct {
 // AdFreshness is a PubNio API object.
 type AdFreshness struct {
 	// One of: fresh, stale, pending, partial, unavailable.
-	Status     string  `json:"status"`
-	SyncedAt   *string `json:"syncedAt"`
-	NextSyncAt *string `json:"nextSyncAt,omitempty"`
-	RetryAfter *string `json:"retryAfter,omitempty"`
+	Status     AdFreshnessStatus `json:"status"`
+	SyncedAt   *string           `json:"syncedAt"`
+	NextSyncAt *string           `json:"nextSyncAt,omitempty"`
+	RetryAfter *string           `json:"retryAfter,omitempty"`
 }
 
 // Blended CPC or CPA in minor units, or ROAS as a revenue-to-spend ratio. Unit describes daily outcomes across changed campaigns only. Deltas are proposed minus current.
 type AdGoalImpact struct {
 	// One of: cpc, cpa, roas.
-	Metric         string  `json:"metric"`
-	CurrentMetric  float64 `json:"currentMetric"`
-	ProposedMetric float64 `json:"proposedMetric"`
-	DeltaMetric    float64 `json:"deltaMetric"`
+	Metric         AdGoalImpactMetric `json:"metric"`
+	CurrentMetric  float64            `json:"currentMetric"`
+	ProposedMetric float64            `json:"proposedMetric"`
+	DeltaMetric    float64            `json:"deltaMetric"`
 	// One of: clicks, conversions, revenue_minor.
-	Unit                 string  `json:"unit"`
-	CurrentDailyOutcome  float64 `json:"currentDailyOutcome"`
-	ProposedDailyOutcome float64 `json:"proposedDailyOutcome"`
-	DeltaDailyOutcome    float64 `json:"deltaDailyOutcome"`
+	Unit                 AdGoalImpactUnit `json:"unit"`
+	CurrentDailyOutcome  float64          `json:"currentDailyOutcome"`
+	ProposedDailyOutcome float64          `json:"proposedDailyOutcome"`
+	DeltaDailyOutcome    float64          `json:"deltaDailyOutcome"`
 }
 
 // AdGroup is a PubNio API object.
@@ -1237,12 +1236,12 @@ type AdGroup struct {
 	CampaignID string `json:"campaignId"`
 	AccountID  string `json:"accountId"`
 	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
-	Provider   string `json:"provider"`
-	Kind       string `json:"kind"`
-	ExternalID string `json:"externalId"`
-	Name       string `json:"name"`
+	Provider   AdProvider `json:"provider"`
+	Kind       string     `json:"kind"`
+	ExternalID string     `json:"externalId"`
+	Name       string     `json:"name"`
 	// One of: draft, paused, activating, active, pending_review, rejected, completed, archived, unknown.
-	Status           string         `json:"status"`
+	Status           AdEntityStatus `json:"status"`
 	ProviderStatus   *string        `json:"providerStatus"`
 	Revision         int            `json:"revision"`
 	Budget           *AdBudget      `json:"budget"`
@@ -1266,12 +1265,12 @@ type AdGroupListRow struct {
 	CampaignID string `json:"campaignId"`
 	AccountID  string `json:"accountId"`
 	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
-	Provider   string `json:"provider"`
-	Kind       string `json:"kind"`
-	ExternalID string `json:"externalId"`
-	Name       string `json:"name"`
+	Provider   AdProvider `json:"provider"`
+	Kind       string     `json:"kind"`
+	ExternalID string     `json:"externalId"`
+	Name       string     `json:"name"`
 	// One of: draft, paused, activating, active, pending_review, rejected, completed, archived, unknown.
-	Status           string                     `json:"status"`
+	Status           AdEntityStatus             `json:"status"`
 	ProviderStatus   *string                    `json:"providerStatus"`
 	Revision         int                        `json:"revision"`
 	Budget           *AdBudget                  `json:"budget"`
@@ -1292,20 +1291,20 @@ type AdHeldIncrease struct {
 
 // AdInsightAvailability is a PubNio API object.
 type AdInsightAvailability struct {
-	Provider              string   `json:"provider"`
-	AccountIDs            []string `json:"accountIds"`
-	Metrics               []string `json:"metrics"`
-	UnsupportedMetrics    []string `json:"unsupportedMetrics"`
-	Breakdowns            []string `json:"breakdowns"`
-	UnsupportedBreakdowns []string `json:"unsupportedBreakdowns"`
+	Provider              string        `json:"provider"`
+	AccountIDs            []string      `json:"accountIds"`
+	Metrics               []AdMetric    `json:"metrics"`
+	UnsupportedMetrics    []AdMetric    `json:"unsupportedMetrics"`
+	Breakdowns            []AdBreakdown `json:"breakdowns"`
+	UnsupportedBreakdowns []AdBreakdown `json:"unsupportedBreakdowns"`
 	// One of: reported, fixed, not_exposed.
-	Attribution string `json:"attribution"`
+	Attribution Attribution `json:"attribution"`
 }
 
 // AdInsightBreakdownList is a PubNio API object.
 type AdInsightBreakdownList struct {
 	// One of: age, gender, country, region, placement, platform, device.
-	Breakdown    string                         `json:"breakdown"`
+	Breakdown    AdBreakdown                    `json:"breakdown"`
 	From         string                         `json:"from"`
 	To           string                         `json:"to"`
 	Data         []AdInsightBreakdownRow        `json:"data"`
@@ -1325,7 +1324,7 @@ type AdInsightBreakdownListTotals struct {
 // AdInsightBreakdownRow is a PubNio API object.
 type AdInsightBreakdownRow struct {
 	// One of: age, gender, country, region, placement, platform, device.
-	Breakdown   string              `json:"breakdown"`
+	Breakdown   AdBreakdown         `json:"breakdown"`
 	Key         string              `json:"key"`
 	Currency    string              `json:"currency"`
 	Measures    map[string]*float64 `json:"measures"`
@@ -1352,7 +1351,7 @@ type AdInsightRow struct {
 	ID        string `json:"id"`
 	AccountID string `json:"accountId"`
 	// One of: campaign, ad_group, ad.
-	Level       string              `json:"level"`
+	Level       Level               `json:"level"`
 	CampaignID  *string             `json:"campaignId"`
 	AdGroupID   *string             `json:"adGroupId"`
 	AdID        *string             `json:"adId"`
@@ -1360,8 +1359,8 @@ type AdInsightRow struct {
 	Date        string              `json:"date"`
 	Currency    string              `json:"currency"`
 	Spend       Money               `json:"spend"`
-	Impressions int                 `json:"impressions"`
-	Clicks      int                 `json:"clicks"`
+	Impressions *int                `json:"impressions"`
+	Clicks      *int                `json:"clicks"`
 	Conversions float64             `json:"conversions"`
 	Revenue     Money               `json:"revenue"`
 	Metrics     map[string]float64  `json:"metrics"`
@@ -1375,7 +1374,7 @@ type AdInsightSummary struct {
 	From string `json:"from"`
 	To   string `json:"to"`
 	// One of: campaign, ad_group, ad.
-	Level     string            `json:"level"`
+	Level     Level             `json:"level"`
 	Totals    []AdInsightTotals `json:"totals"`
 	RowCount  int               `json:"rowCount"`
 	Freshness AdFreshness       `json:"freshness"`
@@ -1385,8 +1384,8 @@ type AdInsightSummary struct {
 type AdInsightTotals struct {
 	Currency    string              `json:"currency"`
 	Spend       Money               `json:"spend"`
-	Impressions int                 `json:"impressions"`
-	Clicks      int                 `json:"clicks"`
+	Impressions *int                `json:"impressions"`
+	Clicks      *int                `json:"clicks"`
 	Conversions float64             `json:"conversions"`
 	Revenue     Money               `json:"revenue"`
 	Metrics     map[string]float64  `json:"metrics"`
@@ -1403,11 +1402,13 @@ type AdIssue struct {
 	Code             string                    `json:"code"`
 	Message          string                    `json:"message"`
 	Field            *string                   `json:"field,omitempty"`
-	ProviderCode     *string                   `json:"providerCode,omitempty"`
-	MissingScopes    []string                  `json:"missingScopes,omitzero"`
-	Retryable        bool                      `json:"retryable"`
-	ProviderMessage  *string                   `json:"providerMessage,omitempty"`
-	NextAction       *string                   `json:"nextAction,omitempty"`
+	// The network created this ad group but setup was not confirmed. Inspect it before any further write.
+	CreatedAdGroupExternalID *string  `json:"createdAdGroupExternalId,omitempty"`
+	ProviderCode             *string  `json:"providerCode,omitempty"`
+	MissingScopes            []string `json:"missingScopes,omitzero"`
+	Retryable                bool     `json:"retryable"`
+	ProviderMessage          *string  `json:"providerMessage,omitempty"`
+	NextAction               *string  `json:"nextAction,omitempty"`
 }
 
 // AdIssueTargetCandidates is a PubNio API object.
@@ -1449,7 +1450,7 @@ type AdKillSwitchResultProviderPauses struct {
 type AdLaunchInput struct {
 	Name string `json:"name"`
 	// One of: awareness, traffic, engagement, leads, sales, app_promotion, video_views, reach, conversions, unknown.
-	Objective string `json:"objective"`
+	Objective Objective `json:"objective"`
 	// Total per day across all targets in integer minor units. All accounts must use this currency. No conversion.
 	DailyBudget AdLaunchInputDailyBudget `json:"dailyBudget"`
 	Targets     []AdLaunchTarget         `json:"targets"`
@@ -1502,18 +1503,18 @@ type AdLeadConversion struct {
 	LeadID  string `json:"leadId"`
 	EventID string `json:"eventId"`
 	// One of: converted, already_converted, validated, skipped, rejected.
-	Status     string  `json:"status"`
-	Reason     *string `json:"reason,omitempty"`
-	AdID       *string `json:"adId"`
-	AdGroupID  *string `json:"adGroupId"`
-	CampaignID *string `json:"campaignId"`
+	Status     AdLeadConversionStatus `json:"status"`
+	Reason     *string                `json:"reason,omitempty"`
+	AdID       *string                `json:"adId"`
+	AdGroupID  *string                `json:"adGroupId"`
+	CampaignID *string                `json:"campaignId"`
 }
 
 // AdLeadConversionInput is a PubNio API object.
 type AdLeadConversionInput struct {
 	// Send consentConfirmation "attest_lead_consent" and consentVersion 1 to state: "I am authorized to state this for the advertiser. The advertiser collected these people's data lawfully with the consent the law requires, and they agreed that it may be sent to the chosen destinations for advertising and ad measurement."
 	// One of: attest_lead_consent.
-	ConsentConfirmation string `json:"consentConfirmation"`
+	ConsentConfirmation ConsentConfirmation `json:"consentConfirmation"`
 	// The version of the consent statement: 1.
 	ConsentVersion int `json:"consentVersion"`
 	// List in destinations the conversion destination IDs to send these leads to, from conversions.destinations.list. There is no default. Nothing is sent anywhere else, and the network the leads came from is left out.
@@ -1533,7 +1534,7 @@ type AdLeadConversionInput struct {
 type AdLeadConversionResult struct {
 	AccountID string `json:"accountId"`
 	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
-	Provider          string             `json:"provider"`
+	Provider          AdProvider         `json:"provider"`
 	Data              []AdLeadConversion `json:"data"`
 	Converted         int                `json:"converted"`
 	AlreadyConverted  int                `json:"alreadyConverted"`
@@ -1555,7 +1556,7 @@ type AdLeadForm struct {
 	FormID    string `json:"formId"`
 	AccountID string `json:"accountId"`
 	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
-	Provider  string                `json:"provider"`
+	Provider  AdProvider            `json:"provider"`
 	PageID    *string               `json:"pageId"`
 	Name      string                `json:"name"`
 	Status    *string               `json:"status"`
@@ -1590,18 +1591,18 @@ type AdLeadList struct {
 type AdLeadSync struct {
 	AccountID string `json:"accountId"`
 	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
-	Provider           string   `json:"provider"`
-	Enabled            bool     `json:"enabled"`
-	EnabledAt          *string  `json:"enabledAt"`
-	Destinations       []string `json:"destinations"`
-	AttestedAt         *string  `json:"attestedAt"`
-	AttestedByUserID   *string  `json:"attestedByUserId"`
-	AttestedByAPIKeyID *string  `json:"attestedByApiKeyId"`
-	ConsentStatement   string   `json:"consentStatement"`
-	ConsentVersion     int      `json:"consentVersion"`
-	SyncedThrough      *string  `json:"syncedThrough"`
-	LastSyncedAt       *string  `json:"lastSyncedAt"`
-	ErrorCode          *string  `json:"errorCode"`
+	Provider           AdProvider `json:"provider"`
+	Enabled            bool       `json:"enabled"`
+	EnabledAt          *string    `json:"enabledAt"`
+	Destinations       []string   `json:"destinations"`
+	AttestedAt         *string    `json:"attestedAt"`
+	AttestedByUserID   *string    `json:"attestedByUserId"`
+	AttestedByAPIKeyID *string    `json:"attestedByApiKeyId"`
+	ConsentStatement   string     `json:"consentStatement"`
+	ConsentVersion     int        `json:"consentVersion"`
+	SyncedThrough      *string    `json:"syncedThrough"`
+	LastSyncedAt       *string    `json:"lastSyncedAt"`
+	ErrorCode          *string    `json:"errorCode"`
 }
 
 // AdLeadSyncInput is a PubNio API object.
@@ -1611,7 +1612,7 @@ type AdLeadSyncInput struct {
 	Destinations []string `json:"destinations,omitzero"`
 	// Send consentConfirmation "attest_lead_consent" and consentVersion 1 to state: "I am authorized to state this for the advertiser. The advertiser collected these people's data lawfully with the consent the law requires, and they agreed that it may be sent to the chosen destinations for advertising and ad measurement."
 	// One of: attest_lead_consent.
-	ConsentConfirmation *string `json:"consentConfirmation,omitempty"`
+	ConsentConfirmation *ConsentConfirmation `json:"consentConfirmation,omitempty"`
 	// The version of the consent statement: 1.
 	ConsentVersion *int `json:"consentVersion,omitempty"`
 }
@@ -1638,16 +1639,16 @@ type AdMonitoringSignal struct {
 	Key        string `json:"key"`
 	CampaignID string `json:"campaignId"`
 	// One of: data_blocked, cpc_up, cpc_down, clicks_up, clicks_down.
-	Kind       string `json:"kind"`
-	NextAction string `json:"nextAction"`
+	Kind       AdMonitoringSignalKind `json:"kind"`
+	NextAction string                 `json:"nextAction"`
 }
 
 // AdObservedChange is a PubNio API object.
 type AdObservedChange struct {
 	// One of: spend, clicks, impressions, ctr, cpc, conversions, conversionValue, costPerResult, roas.
-	Metric   string  `json:"metric"`
-	Previous float64 `json:"previous"`
-	Current  float64 `json:"current"`
+	Metric   AdObservedChangeMetric `json:"metric"`
+	Previous float64                `json:"previous"`
+	Current  float64                `json:"current"`
 	// Null when the previous value was zero.
 	ChangePercent *float64 `json:"changePercent"`
 }
@@ -1658,13 +1659,13 @@ type AdOperation struct {
 	ID        string               `json:"id"`
 	AccountID string               `json:"accountId"`
 	// One of: boost.create, campaign.create, campaign.activate, campaign.pause, campaign.archive, ad_group.status, ad_group.create, ad.status, ad.attach, creative.create, campaign.duplicate, budget.update, entity.update.
-	Kind string `json:"kind"`
+	Kind AdOperationKind `json:"kind"`
 	// One of: queued, preflight, creating, recording, reviewing, activating, succeeded, partial, failed, unresolved, cancelled.
-	Status string `json:"status"`
+	Status OperationStatus `json:"status"`
 	// True once PubNio has stopped working on it. `unresolved` counts: read nextAction.
 	Settled bool `json:"settled"`
 	// One of: queued, preflight, create, record, review, activate, finish.
-	Step        string         `json:"step"`
+	Step        Step           `json:"step"`
 	Input       map[string]any `json:"input"`
 	Result      map[string]any `json:"result"`
 	Issues      []AdIssue      `json:"issues"`
@@ -1680,8 +1681,8 @@ type AdOperation struct {
 // Resume only when offered, via ads.recover on this operation ID. Follow points to the replacement operation. Review requires checking the issue, never automatic resubmission.
 type AdOperationRecovery struct {
 	// One of: wait, resume, follow, review, completed.
-	Action      string `json:"action"`
-	OperationID string `json:"operationId"`
+	Action      AdOperationRecoveryAction `json:"action"`
+	OperationID string                    `json:"operationId"`
 }
 
 // Read-only plan to improve the selected metric at the same daily budget. Estimates use historical rates.
@@ -1689,17 +1690,17 @@ type AdOptimization struct {
 	// Pass this opaque proposal to ads.stageChanges for owner review. Absent when no shift is recommended.
 	PlanID *string `json:"planId,omitempty"`
 	// One of: more_clicks_same_daily_budget, more_conversions_same_daily_budget, more_revenue_same_daily_budget.
-	Goal       string       `json:"goal"`
+	Goal       Goal         `json:"goal"`
 	Simulation AdSimulation `json:"simulation"`
 	// wait: compared days are still inside their attribution window, or a budget changed after them. Nothing is drafted.
 	// One of: stage_reductions, wait, stop.
-	NextStep string   `json:"nextStep"`
+	NextStep NextStep `json:"nextStep"`
 	Reasons  []string `json:"reasons"`
 	// ads.update inputs for the reductions, pinned to the compared revisions. Apply these first.
 	ReductionsToStage []AdChangeDraft `json:"reductionsToStage"`
 	// Raises to review, not to submit. After every reduction has applied, ads.stageChanges requests them from planId.
 	IncreasesToRecheck []AdHeldIncrease `json:"increasesToRecheck"`
-	IncreaseGates      []string         `json:"increaseGates"`
+	IncreaseGates      []IncreaseGates  `json:"increaseGates"`
 	NextAction         string           `json:"nextAction"`
 }
 
@@ -1716,15 +1717,15 @@ type AdOptimizeInput struct {
 	AccountID         string                                     `json:"accountId"`
 	// Defaults to cpc, which needs 30 clicks per campaign and ranks only campaigns that report no conversions or revenue. cpa and roas require a matching stored attribution window and at least 5 reported conversions per moving campaign. ROAS also requires revenue above zero on both sides.
 	// One of: cpc, cpa, roas.
-	Metric *string `json:"metric,omitempty"`
+	Metric *AdGoalImpactMetric `json:"metric,omitempty"`
 	// Maximum share of each daily campaign budget that can move, in whole percent. Defaults to 10.
 	MaxShiftPercent *int `json:"maxShiftPercent,omitempty"`
 	// Completed account-local days, ending 8 days ago so attribution has closed. Defaults to last_7_days. Alternatively supply both from and to.
 	// One of: last_7_days, last_14_days, last_30_days.
-	Period *string `json:"period,omitempty"`
+	Period *AdOptimizeInputPeriod `json:"period,omitempty"`
 	// Keep the combined daily budget constant.
 	// One of: maintain.
-	BudgetConstraint *string `json:"budgetConstraint,omitempty"`
+	BudgetConstraint *BudgetConstraint `json:"budgetConstraint,omitempty"`
 }
 
 // AdPauseInput is a PubNio API object.
@@ -1737,7 +1738,7 @@ type AdPauseInput struct {
 type AdPerformance struct {
 	AccountID string `json:"accountId"`
 	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
-	Provider  string              `json:"provider"`
+	Provider  AdProvider          `json:"provider"`
 	Currency  string              `json:"currency"`
 	Timezone  string              `json:"timezone"`
 	Freshness AdFreshness         `json:"freshness"`
@@ -1751,8 +1752,8 @@ type AdPerformance struct {
 	// Unverified explanations for the observed drops. Run each check before acting.
 	Hypotheses []AdPerformanceHypothesis `json:"hypotheses"`
 	// One of: wait, refresh, check_account, check_attribution, inspect_delivery, review_campaigns.
-	Action     string `json:"action"`
-	NextAction string `json:"nextAction"`
+	Action     AdPerformanceAction `json:"action"`
+	NextAction string              `json:"nextAction"`
 }
 
 // AdPerformanceComparison is a PubNio API object.
@@ -1778,14 +1779,14 @@ type AdPerformanceComparisonRow struct {
 	AccountID  string `json:"accountId"`
 	CampaignID string `json:"campaignId"`
 	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
-	Provider string `json:"provider"`
-	Name     string `json:"name"`
+	Provider AdProvider `json:"provider"`
+	Name     string     `json:"name"`
 	// One of: awareness, traffic, engagement, leads, sales, app_promotion, video_views, reach, conversions, unknown.
-	Objective string `json:"objective"`
+	Objective Objective `json:"objective"`
 	// One of: draft, paused, activating, active, pending_review, rejected, completed, archived, unknown.
-	Status string `json:"status"`
+	Status AdEntityStatus `json:"status"`
 	// One of: provider, pubnio.
-	Managed          string      `json:"managed"`
+	Managed          Managed     `json:"managed"`
 	Revision         int         `json:"revision"`
 	StopUnconfirmed  bool        `json:"stopUnconfirmed"`
 	Currency         string      `json:"currency"`
@@ -1823,8 +1824,8 @@ type AdPerformanceExplanation struct {
 // AdPerformanceHypothesis is a PubNio API object.
 type AdPerformanceHypothesis struct {
 	// One of: attribution_lag, reduced_spend, higher_auction_cost, weaker_creative_response, landing_or_tracking.
-	Cause       string `json:"cause"`
-	Explanation string `json:"explanation"`
+	Cause       AdPerformanceHypothesisCause `json:"cause"`
+	Explanation string                       `json:"explanation"`
 	// How to confirm or rule out this cause.
 	Check string `json:"check"`
 }
@@ -1833,29 +1834,29 @@ type AdPerformanceHypothesis struct {
 type AdPerformanceOpportunity struct {
 	CampaignID string `json:"campaignId"`
 	// One of: verify_stop, check_data, diagnose_delivery, inspect_cost, review_gain, hold.
-	Action     string         `json:"action"`
-	NextAction string         `json:"nextAction"`
-	Change     *AdSpendChange `json:"change"`
+	Action     AdPerformanceOpportunityAction `json:"action"`
+	NextAction string                         `json:"nextAction"`
+	Change     *AdSpendChange                 `json:"change"`
 }
 
 // AdPerformanceWindow is a PubNio API object.
 type AdPerformanceWindow struct {
-	From         string              `json:"from"`
-	To           string              `json:"to"`
-	DaysReported int                 `json:"daysReported"`
-	Attribution  *string             `json:"attribution"`
-	Issues       []string            `json:"issues"`
-	Measures     map[string]*float64 `json:"measures"`
+	From         string               `json:"from"`
+	To           string               `json:"to"`
+	DaysReported int                  `json:"daysReported"`
+	Attribution  *string              `json:"attribution"`
+	Issues       []AdPerformanceIssue `json:"issues"`
+	Measures     map[string]*float64  `json:"measures"`
 }
 
 // AdPortfolioAccount is a PubNio API object.
 type AdPortfolioAccount struct {
 	AccountID string `json:"accountId"`
 	// One of: actionable, stopped, unavailable.
-	Status     string          `json:"status"`
-	Plan       *AdOptimization `json:"plan"`
-	Reason     *string         `json:"reason"`
-	NextAction string          `json:"nextAction"`
+	Status     AdPortfolioAccountStatus `json:"status"`
+	Plan       *AdOptimization          `json:"plan"`
+	Reason     *string                  `json:"reason"`
+	NextAction string                   `json:"nextAction"`
 }
 
 // Independent account plans in input order. Each plan keeps its own currency and daily budget. Unavailable accounts have no plan. No changes are staged.
@@ -1877,7 +1878,7 @@ type AdPortfolioPlanInput struct {
 	To string `json:"to"`
 	// Defaults to cpc, which needs 30 clicks per campaign and ranks only campaigns that report no conversions or revenue. cpa and roas require a matching stored attribution window and at least 5 reported conversions per moving campaign. ROAS also requires revenue above zero on both sides.
 	// One of: cpc, cpa, roas.
-	Metric *string `json:"metric,omitempty"`
+	Metric *AdGoalImpactMetric `json:"metric,omitempty"`
 	// Maximum share of each daily campaign budget that can move, in whole percent. Defaults to 10.
 	MaxShiftPercent *int `json:"maxShiftPercent,omitempty"`
 	// Choose 2 to 5 distinct accounts with at least two campaigns each and up to 25 distinct campaigns total. Reporting dates use each account's local time.
@@ -1895,8 +1896,8 @@ type AdPortfolioPlanInputAccounts struct {
 type AdPortfolioPriority struct {
 	AccountID string `json:"accountId"`
 	// One of: blocked, stale, uncertain, opportunity, hold.
-	Kind    string   `json:"kind"`
-	Reasons []string `json:"reasons"`
+	Kind    AdPortfolioPriorityKind `json:"kind"`
+	Reasons []string                `json:"reasons"`
 	// Estimated daily outcome gain relative to the moved campaigns' baseline, in percent. Null without a reviewable opportunity.
 	EstimatedLiftPercent *float64                `json:"estimatedLiftPercent"`
 	Next                 AdPortfolioPriorityNext `json:"next"`
@@ -1905,8 +1906,8 @@ type AdPortfolioPriority struct {
 // AdPortfolioPriorityNext is a PubNio API object.
 type AdPortfolioPriorityNext struct {
 	// One of: ads.previewChange, ads.comparePerformance, ads.getTree, ads.listAccounts.
-	Operation string                        `json:"operation"`
-	Input     AdPortfolioPriorityNextInput3 `json:"input"`
+	Operation AdPortfolioPriorityNextOperation `json:"operation"`
+	Input     AdPortfolioPriorityNextInput3    `json:"input"`
 }
 
 // AdPortfolioPriorityNextInput is a PubNio API object.
@@ -1917,7 +1918,7 @@ type AdPortfolioPriorityNextInput struct {
 // AdPortfolioPriorityNextInput2 is a PubNio API object.
 type AdPortfolioPriorityNextInput2 struct {
 	// One of: selected.
-	State string `json:"state"`
+	State AdPortfolioPriorityNextInputState `json:"state"`
 }
 
 // AdPortfolioPriorityNextInput3 is a PubNio API object.
@@ -1926,9 +1927,9 @@ type AdPortfolioPriorityNextInput3 struct {
 	ExpectedRevision *int    `json:"expectedRevision,omitempty"`
 	AccountID        *string `json:"accountId,omitempty"`
 	// One of: pause, resume, set_budget, update.
-	Action *string `json:"action,omitempty"`
+	Action *AdChangeDraftAction `json:"action,omitempty"`
 	// One of: campaign, ad_group, ad.
-	Level    *string        `json:"level,omitempty"`
+	Level    *Level         `json:"level,omitempty"`
 	EntityID *string        `json:"entityId,omitempty"`
 	Budget   *AdBudget      `json:"budget,omitempty"`
 	Patch    *AdEntityPatch `json:"patch,omitempty"`
@@ -1940,7 +1941,7 @@ type AdPortfolioPriorityNextInput3 struct {
 	// Last completed reporting day, inclusive. Compare up to 90 days.
 	To *string `json:"to,omitempty"`
 	// One of: selected.
-	State *string `json:"state,omitempty"`
+	State *AdPortfolioPriorityNextInputState `json:"state,omitempty"`
 }
 
 // AdRecommendation is a PubNio API object.
@@ -1948,10 +1949,10 @@ type AdRecommendation struct {
 	Evidence AdPerformanceComparisonRow `json:"evidence"`
 	Handoff  *AdRecommendationHandoff   `json:"handoff,omitempty"`
 	// One of: verify_stop, diagnose_delivery, check_insights, regroup, review_creative, review_efficiency, wait, hold.
-	Action string `json:"action"`
+	Action AdRecommendationAction `json:"action"`
 	// The metric behind the action. Null when the action waits on data.
 	// One of: roas, cpa, cpc, clicks, impressions.
-	Metric *string `json:"metric"`
+	Metric *AdRecommendationMetric `json:"metric"`
 	// The measured values or the missing evidence behind the action.
 	Reason string `json:"reason"`
 	// Better-performing peer in this response, when one supports the recommendation.
@@ -1962,16 +1963,16 @@ type AdRecommendation struct {
 // AdRecommendationHandoff is a PubNio API object.
 type AdRecommendationHandoff struct {
 	// One of: ads.optimize, ads.update, ads.diagnose.
-	Operation string                        `json:"operation"`
-	Input     AdRecommendationHandoffInput2 `json:"input"`
+	Operation AdRecommendationHandoffOperation `json:"operation"`
+	Input     AdRecommendationHandoffInput2    `json:"input"`
 }
 
 // AdRecommendationHandoffInput is a PubNio API object.
 type AdRecommendationHandoffInput struct {
 	AccountID string `json:"accountId"`
 	// One of: campaign.
-	Level    string `json:"level"`
-	EntityID string `json:"entityId"`
+	Level    WebhookEventDataLevel `json:"level"`
+	EntityID string                `json:"entityId"`
 }
 
 // AdRecommendationHandoffInput2 is a PubNio API object.
@@ -1987,15 +1988,15 @@ type AdRecommendationHandoffInput2 struct {
 	AccountID         string                                     `json:"accountId"`
 	// Defaults to cpc, which needs 30 clicks per campaign and ranks only campaigns that report no conversions or revenue. cpa and roas require a matching stored attribution window and at least 5 reported conversions per moving campaign. ROAS also requires revenue above zero on both sides.
 	// One of: cpc, cpa, roas.
-	Metric *string `json:"metric,omitempty"`
+	Metric *AdGoalImpactMetric `json:"metric,omitempty"`
 	// Maximum share of each daily campaign budget that can move, in whole percent. Defaults to 10.
 	MaxShiftPercent *int `json:"maxShiftPercent,omitempty"`
 	// Reject a changed entity before preview or staging. Pass the revision from a recommendation or preview.
 	ExpectedRevision *int `json:"expectedRevision,omitempty"`
 	// One of: pause, resume, set_budget, update.
-	Action *string `json:"action,omitempty"`
+	Action *AdChangeDraftAction `json:"action,omitempty"`
 	// One of: campaign, ad_group, ad.
-	Level    *string        `json:"level,omitempty"`
+	Level    *Level         `json:"level,omitempty"`
 	EntityID *string        `json:"entityId,omitempty"`
 	Budget   *AdBudget      `json:"budget,omitempty"`
 	Patch    *AdEntityPatch `json:"patch,omitempty"`
@@ -2013,10 +2014,10 @@ type AdRecommendations struct {
 
 // AdRefreshAccepted is a PubNio API object.
 type AdRefreshAccepted struct {
-	AccountID         string   `json:"accountId"`
-	QueuedScopes      []string `json:"queuedScopes"`
-	NextDueAt         string   `json:"nextDueAt"`
-	RetryAfterSeconds *int     `json:"retryAfterSeconds,omitempty"`
+	AccountID         string         `json:"accountId"`
+	QueuedScopes      []QueuedScopes `json:"queuedScopes"`
+	NextDueAt         string         `json:"nextDueAt"`
+	RetryAfterSeconds *int           `json:"retryAfterSeconds,omitempty"`
 }
 
 // AdRule is a PubNio API object.
@@ -2027,21 +2028,21 @@ type AdRule struct {
 	Enabled   bool   `json:"enabled"`
 	Stage     bool   `json:"stage"`
 	// One of: automatic, approval.
-	Mode string `json:"mode"`
+	Mode Mode `json:"mode"`
 	// One of: campaign, ad_group, ad.
-	Level     string   `json:"level"`
+	Level     Level    `json:"level"`
 	EntityIDs []string `json:"entityIds"`
 	// One of: spend, impressions, clicks, conversions, ctr, cpc, cpa, roas.
-	Metric string `json:"metric"`
+	Metric AdRuleMetric `json:"metric"`
 	// One of: gt, gte, lt, lte.
-	Operator   string  `json:"operator"`
-	Threshold  float64 `json:"threshold"`
-	WindowDays int     `json:"windowDays"`
+	Operator   AutomationOperator `json:"operator"`
+	Threshold  float64            `json:"threshold"`
+	WindowDays int                `json:"windowDays"`
 	// One of: none, same_weekday_4w.
-	Compare       string `json:"compare"`
-	MinSpendMinor *int   `json:"minSpendMinor"`
+	Compare       Compare `json:"compare"`
+	MinSpendMinor *int    `json:"minSpendMinor"`
 	// One of: notify, pause, reactivate, decrease_budget, increase_budget.
-	Action              string            `json:"action"`
+	Action              AdRuleAction      `json:"action"`
 	BudgetChangePercent *int              `json:"budgetChangePercent"`
 	CooldownHours       int               `json:"cooldownHours"`
 	LastEvaluatedAt     *string           `json:"lastEvaluatedAt"`
@@ -2057,38 +2058,38 @@ type AdRuleDraft struct {
 	AccountID string `json:"accountId"`
 	Name      string `json:"name"`
 	// One of: campaign, ad_group, ad.
-	Level     string   `json:"level"`
+	Level     Level    `json:"level"`
 	EntityIDs []string `json:"entityIds,omitzero"`
 	// One of: spend, impressions, clicks, conversions, ctr, cpc, cpa, roas.
-	Metric string `json:"metric"`
+	Metric AdRuleMetric `json:"metric"`
 	// One of: gt, gte, lt, lte.
-	Operator   string  `json:"operator"`
-	Threshold  float64 `json:"threshold"`
-	WindowDays *int    `json:"windowDays,omitempty"`
+	Operator   AutomationOperator `json:"operator"`
+	Threshold  float64            `json:"threshold"`
+	WindowDays *int               `json:"windowDays,omitempty"`
 	// One of: none, same_weekday_4w.
-	Compare       *string `json:"compare,omitempty"`
-	MinSpendMinor *int    `json:"minSpendMinor,omitempty"`
+	Compare       *Compare `json:"compare,omitempty"`
+	MinSpendMinor *int     `json:"minSpendMinor,omitempty"`
 	// One of: notify, pause, reactivate, decrease_budget, increase_budget.
-	Action              string `json:"action"`
-	BudgetChangePercent *int   `json:"budgetChangePercent,omitempty"`
-	Stage               *bool  `json:"stage,omitempty"`
-	CooldownHours       *int   `json:"cooldownHours,omitempty"`
-	Enabled             *bool  `json:"enabled,omitempty"`
+	Action              AdRuleAction `json:"action"`
+	BudgetChangePercent *int         `json:"budgetChangePercent,omitempty"`
+	Stage               *bool        `json:"stage,omitempty"`
+	CooldownHours       *int         `json:"cooldownHours,omitempty"`
+	Enabled             *bool        `json:"enabled,omitempty"`
 }
 
 // AdRuleEvidence is a PubNio API object.
 type AdRuleEvidence struct {
 	// One of: spend, impressions, clicks, conversions, ctr, cpc, cpa, roas.
-	Metric string `json:"metric"`
+	Metric AdRuleMetric `json:"metric"`
 	// One of: none, same_weekday_4w.
-	Compare string `json:"compare"`
+	Compare Compare `json:"compare"`
 	// One of: gt, gte, lt, lte.
-	Operator  string   `json:"operator"`
-	Threshold float64  `json:"threshold"`
-	Value     float64  `json:"value"`
-	Baseline  *float64 `json:"baseline"`
-	Since     string   `json:"since"`
-	Until     string   `json:"until"`
+	Operator  AutomationOperator `json:"operator"`
+	Threshold float64            `json:"threshold"`
+	Value     float64            `json:"value"`
+	Baseline  *float64           `json:"baseline"`
+	Since     string             `json:"since"`
+	Until     string             `json:"until"`
 }
 
 // AdRuleLastResult is a PubNio API object.
@@ -2117,7 +2118,7 @@ type AdRulePreview struct {
 	Valid  bool      `json:"valid"`
 	Issues []AdIssue `json:"issues"`
 	// One of: automatic, approval.
-	Mode         string                  `json:"mode"`
+	Mode         Mode                    `json:"mode"`
 	AsOf         string                  `json:"asOf"`
 	WindowFrom   string                  `json:"windowFrom"`
 	WindowTo     string                  `json:"windowTo"`
@@ -2141,42 +2142,42 @@ type AdRulePreviewInput struct {
 	AccountID string `json:"accountId"`
 	Name      string `json:"name"`
 	// One of: campaign, ad_group, ad.
-	Level     string   `json:"level"`
+	Level     Level    `json:"level"`
 	EntityIDs []string `json:"entityIds,omitzero"`
 	// One of: spend, impressions, clicks, conversions, ctr, cpc, cpa, roas.
-	Metric string `json:"metric"`
+	Metric AdRuleMetric `json:"metric"`
 	// One of: gt, gte, lt, lte.
-	Operator   string  `json:"operator"`
-	Threshold  float64 `json:"threshold"`
-	WindowDays *int    `json:"windowDays,omitempty"`
+	Operator   AutomationOperator `json:"operator"`
+	Threshold  float64            `json:"threshold"`
+	WindowDays *int               `json:"windowDays,omitempty"`
 	// One of: none, same_weekday_4w.
-	Compare       *string `json:"compare,omitempty"`
-	MinSpendMinor *int    `json:"minSpendMinor,omitempty"`
+	Compare       *Compare `json:"compare,omitempty"`
+	MinSpendMinor *int     `json:"minSpendMinor,omitempty"`
 	// One of: notify, pause, reactivate, decrease_budget, increase_budget.
-	Action              string `json:"action"`
-	BudgetChangePercent *int   `json:"budgetChangePercent,omitempty"`
-	Stage               *bool  `json:"stage,omitempty"`
-	CooldownHours       *int   `json:"cooldownHours,omitempty"`
-	BacktestDays        *int   `json:"backtestDays,omitempty"`
+	Action              AdRuleAction `json:"action"`
+	BudgetChangePercent *int         `json:"budgetChangePercent,omitempty"`
+	Stage               *bool        `json:"stage,omitempty"`
+	CooldownHours       *int         `json:"cooldownHours,omitempty"`
+	BacktestDays        *int         `json:"backtestDays,omitempty"`
 }
 
 // AdRulePreviewMatch is a PubNio API object.
 type AdRulePreviewMatch struct {
 	// One of: campaign, ad_group, ad.
-	Level    string `json:"level"`
+	Level    Level  `json:"level"`
 	EntityID string `json:"entityId"`
 	Name     string `json:"name"`
 	// One of: draft, paused, activating, active, pending_review, rejected, completed, archived, unknown.
-	Status   string   `json:"status"`
-	Value    float64  `json:"value"`
-	Baseline *float64 `json:"baseline"`
+	Status   AdEntityStatus `json:"status"`
+	Value    float64        `json:"value"`
+	Baseline *float64       `json:"baseline"`
 	// One of: applies, staged, notifies, skipped.
-	Outcome string  `json:"outcome"`
-	Reason  *string `json:"reason"`
+	Outcome AdRulePreviewMatchOutcome `json:"outcome"`
+	Reason  *string                   `json:"reason"`
 	// One of: notify, pause, reactivate, decrease_budget, increase_budget.
-	Action         string    `json:"action"`
-	Budget         *AdBudget `json:"budget"`
-	PreviousBudget *AdBudget `json:"previousBudget"`
+	Action         AdRuleAction `json:"action"`
+	Budget         *AdBudget    `json:"budget"`
+	PreviousBudget *AdBudget    `json:"previousBudget"`
 }
 
 // AdRuleUpdate is a PubNio API object.
@@ -2222,7 +2223,7 @@ type AdSimulationInput struct {
 	AccountID         string                                     `json:"accountId"`
 	// Defaults to cpc, which needs 30 clicks per campaign and ranks only campaigns that report no conversions or revenue. cpa and roas require a matching stored attribution window and at least 5 reported conversions per moving campaign. ROAS also requires revenue above zero on both sides.
 	// One of: cpc, cpa, roas.
-	Metric *string `json:"metric,omitempty"`
+	Metric *AdGoalImpactMetric `json:"metric,omitempty"`
 	// Maximum share of each daily campaign budget that can move, in whole percent. Defaults to 10.
 	MaxShiftPercent *int `json:"maxShiftPercent,omitempty"`
 	// Signed daily changes in minor units for distinct eligible campaigns. Each must be nonzero and within maxShiftPercent. Balance to zero per objective. Omit to pair by the selected metric.
@@ -2265,14 +2266,14 @@ type AdStageChangesInput struct {
 	PlanID string `json:"planId"`
 	// Defaults to reductions. For increases pass nextInput from the reduction response.
 	// One of: reductions, increases.
-	Phase            *string `json:"phase,omitempty"`
+	Phase            *Phase  `json:"phase,omitempty"`
 	ReductionBatchID *string `json:"reductionBatchId,omitempty"`
 }
 
 // AdStagedChanges is a PubNio API object.
 type AdStagedChanges struct {
 	// One of: reductions, increases.
-	Phase      string               `json:"phase"`
+	Phase      Phase                `json:"phase"`
 	Changes    []AdChange           `json:"changes"`
 	NextInput  *AdStageChangesInput `json:"nextInput"`
 	NextAction string               `json:"nextAction"`
@@ -2292,11 +2293,11 @@ type AdTargeting struct {
 	// Oldest age to reach. 65 means 65 and over.
 	AgeMax *int `json:"ageMax,omitempty"`
 	// Omit to reach every gender.
-	Genders []string `json:"genders,omitzero"`
+	Genders []Genders `json:"genders,omitzero"`
 	// ISO 639-1 language codes, such as `en`.
-	Languages        []string `json:"languages,omitzero"`
-	Devices          []string `json:"devices,omitzero"`
-	OperatingSystems []string `json:"operatingSystems,omitzero"`
+	Languages        []string           `json:"languages,omitzero"`
+	Devices          []Devices          `json:"devices,omitzero"`
+	OperatingSystems []OperatingSystems `json:"operatingSystems,omitzero"`
 	// Interest ids from ads.searchTargeting with kind `interest` on the same ad account. Reaches people with any of them.
 	Interests []string `json:"interests,omitzero"`
 	// Reach people in these PubNio audiences.
@@ -2336,9 +2337,9 @@ type AdTargetingPoint struct {
 // AdTargetingSearchResult is a PubNio API object.
 type AdTargetingSearchResult struct {
 	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
-	Provider string `json:"provider"`
+	Provider AdProvider `json:"provider"`
 	// One of: location, language, interest.
-	Kind  string              `json:"kind"`
+	Kind  AdTargetingKind     `json:"kind"`
 	Items []AdTargetingOption `json:"items"`
 	// More matched than `limit`; narrow `q`.
 	Truncated bool `json:"truncated"`
@@ -2381,22 +2382,22 @@ type AdTreeNodeAds struct {
 // AdUnassessedMetric is a PubNio API object.
 type AdUnassessedMetric struct {
 	// One of: cpc, cpa, roas, spend.
-	Metric string `json:"metric"`
+	Metric Metric `json:"metric"`
 	// One of: not_comparable, no_baseline, thin_sample, attribution_mismatch, attribution_lag, attribution_window_too_long, unreported_correction, correction_pending.
-	Reason string `json:"reason"`
+	Reason AdUnassessedMetricReason `json:"reason"`
 }
 
 // Present when these dates hold a refunded, cancelled or restated sale that the network's figures do not reflect yet. No money moves on the affected results.
 type AdUnreportedCorrection struct {
 	// not_taken: the network's correction is unsupported or failed. not_sent: PubNio never sent the sale to this account. pending: the correction is still queued. awaiting_reread: the network took it and its figures are not read again yet.
 	// One of: not_taken, not_sent, pending, awaiting_reread.
-	Status string `json:"status"`
+	Status AdUnreportedCorrectionStatus `json:"status"`
 	// A cancelled sale affects conversions and revenue, so cost per conversion and ROAS. A restated value affects only revenue and ROAS.
 	// One of: conversions_and_revenue, revenue.
-	Affects string `json:"affects"`
+	Affects Affects `json:"affects"`
 	// account: PubNio cannot name the campaign that was credited, and the result depends on which one it was, so every campaign in the account carries it.
 	// One of: campaign, account.
-	Scope string `json:"scope"`
+	Scope AdUnreportedCorrectionScope `json:"scope"`
 	// Corrected sales behind this.
 	Sales int `json:"sales"`
 	// Up to five of those sales, for conversions.events.get.
@@ -2412,7 +2413,7 @@ type AdValidation struct {
 	Valid     bool   `json:"valid"`
 	AccountID string `json:"accountId"`
 	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
-	Provider         string      `json:"provider"`
+	Provider         AdProvider  `json:"provider"`
 	ActorAccountID   *string     `json:"actorAccountId"`
 	Currency         string      `json:"currency"`
 	Budget           *AdBudget   `json:"budget"`
@@ -2424,12 +2425,12 @@ type AdValidation struct {
 
 // AnalyticsAccountCapability is a PubNio API object.
 type AnalyticsAccountCapability struct {
-	AccountID string `json:"accountId"`
-	Provider  string `json:"provider"`
+	AccountID string          `json:"accountId"`
+	Provider  AccountProvider `json:"provider"`
 	// One of: social_page, social_account, social_board, social_channel, ad_account.
-	AccountKind string `json:"accountKind"`
+	AccountKind AccountKind `json:"accountKind"`
 	// One of: ready, permission_required, access_pending, reconnect_required, disabled.
-	Readiness         string            `json:"readiness"`
+	Readiness         Readiness         `json:"readiness"`
 	Capability        AccountCapability `json:"capability"`
 	MissingScopes     []string          `json:"missingScopes"`
 	ReconnectRequired bool              `json:"reconnectRequired"`
@@ -2438,10 +2439,10 @@ type AnalyticsAccountCapability struct {
 
 // AnalyticsAccountSummary is a PubNio API object.
 type AnalyticsAccountSummary struct {
-	AccountID string `json:"accountId"`
-	Provider  string `json:"provider"`
+	AccountID string          `json:"accountId"`
+	Provider  AccountProvider `json:"provider"`
 	// One of: social_page, social_account, social_board, social_channel, ad_account.
-	AccountKind string             `json:"accountKind"`
+	AccountKind AccountKind        `json:"accountKind"`
 	ProfileID   string             `json:"profileId"`
 	Name        string             `json:"name"`
 	Metrics     []MetricReading    `json:"metrics"`
@@ -2450,10 +2451,10 @@ type AnalyticsAccountSummary struct {
 
 // AnalyticsBenchmarks is a PubNio API object.
 type AnalyticsBenchmarks struct {
-	AccountID string `json:"accountId"`
-	Provider  string `json:"provider"`
+	AccountID string          `json:"accountId"`
+	Provider  AccountProvider `json:"provider"`
 	// One of: impressions, reach, views, likes, comments, shares, saves, clicks, link_clicks, profile_visits, page_views, follows, followers, follower_gained, follower_lost, watch_time_ms, avg_watch_time_ms, completion_rate, engagement, engagement_rate.
-	Metric            string                      `json:"metric"`
+	Metric            MetricKey                   `json:"metric"`
 	From              string                      `json:"from"`
 	To                string                      `json:"to"`
 	CheckedAt         string                      `json:"checkedAt"`
@@ -2473,12 +2474,12 @@ type AnalyticsBenchmarksExcluded struct {
 // AnalyticsBenchmarksGroups is a PubNio API object.
 type AnalyticsBenchmarksGroups struct {
 	// One of: feed, reel, story, carousel, video, pin.
-	Placement string `json:"placement"`
+	Placement Placement `json:"placement"`
 	// One of: under_1d, 1_to_7d, 7_to_30d, 30d_plus.
-	AgeAtObservation string `json:"ageAtObservation"`
-	SampleSize       int    `json:"sampleSize"`
+	AgeAtObservation AgeAtObservation `json:"ageAtObservation"`
+	SampleSize       int              `json:"sampleSize"`
 	// One of: available, insufficient_data.
-	Status  string                            `json:"status"`
+	Status  AnalyticsBenchmarksGroupsStatus   `json:"status"`
 	Median  *float64                          `json:"median"`
 	Highest *AnalyticsBenchmarksGroupsHighest `json:"highest"`
 }
@@ -2505,17 +2506,76 @@ type AnalyticsDateRange struct {
 	From string `json:"from"`
 	To   string `json:"to"`
 	// One of: UTC.
-	Timezone string `json:"timezone"`
+	Timezone Timezone `json:"timezone"`
 	// One of: provider_utc.
-	DayBasis string `json:"dayBasis"`
+	DayBasis DayBasis `json:"dayBasis"`
 }
 
 // AnalyticsFreshness is a PubNio API object.
 type AnalyticsFreshness struct {
 	// One of: fresh, stale, pending, partial, unavailable.
-	Status     string  `json:"status"`
-	ObservedAt *string `json:"observedAt"`
-	RetryAfter *string `json:"retryAfter,omitempty"`
+	Status     AdFreshnessStatus `json:"status"`
+	ObservedAt *string           `json:"observedAt"`
+	RetryAfter *string           `json:"retryAfter,omitempty"`
+}
+
+// AnalyticsInsights is a PubNio API object.
+type AnalyticsInsights struct {
+	Metric    MetricDefinition            `json:"metric"`
+	From      string                      `json:"from"`
+	To        string                      `json:"to"`
+	CheckedAt string                      `json:"checkedAt"`
+	Timezone  string                      `json:"timezone"`
+	Accounts  []AnalyticsInsightsAccounts `json:"accounts"`
+}
+
+// AnalyticsInsightsAccounts is a PubNio API object.
+type AnalyticsInsightsAccounts struct {
+	AccountID         string                            `json:"accountId"`
+	Provider          AccountProvider                   `json:"provider"`
+	SampledTargets    int                               `json:"sampledTargets"`
+	Truncated         bool                              `json:"truncated"`
+	MinimumSampleSize int                               `json:"minimumSampleSize"`
+	Excluded          AnalyticsBenchmarksExcluded       `json:"excluded"`
+	Groups            []AnalyticsInsightsAccountsGroups `json:"groups"`
+	Trend             []AnalyticsInsightsAccountsTrend  `json:"trend"`
+}
+
+// AnalyticsInsightsAccountsGroups is a PubNio API object.
+type AnalyticsInsightsAccountsGroups struct {
+	// One of: feed, reel, story, carousel, video, pin.
+	Placement Placement `json:"placement"`
+	// One of: under_1d, 1_to_7d, 7_to_30d, 30d_plus.
+	AgeAtObservation AgeAtObservation `json:"ageAtObservation"`
+	SampleSize       int              `json:"sampleSize"`
+	// One of: available, insufficient_data.
+	Status          AnalyticsBenchmarksGroupsStatus                 `json:"status"`
+	Median          *float64                                        `json:"median"`
+	Highest         *AnalyticsBenchmarksGroupsHighest               `json:"highest"`
+	TopPosts        []AnalyticsBenchmarksGroupsHighest              `json:"topPosts"`
+	EligibleHours   int                                             `json:"eligibleHours"`
+	SuggestedWindow *AnalyticsInsightsAccountsGroupsSuggestedWindow `json:"suggestedWindow"`
+}
+
+// AnalyticsInsightsAccountsGroupsSuggestedWindow is a PubNio API object.
+type AnalyticsInsightsAccountsGroupsSuggestedWindow struct {
+	LocalHour  int     `json:"localHour"`
+	SampleSize int     `json:"sampleSize"`
+	Median     float64 `json:"median"`
+}
+
+// AnalyticsInsightsAccountsTrend is a PubNio API object.
+type AnalyticsInsightsAccountsTrend struct {
+	Date         string                                       `json:"date"`
+	Observations []AnalyticsInsightsAccountsTrendObservations `json:"observations"`
+}
+
+// AnalyticsInsightsAccountsTrendObservations is a PubNio API object.
+type AnalyticsInsightsAccountsTrendObservations struct {
+	// One of: provider_daily, snapshot_delta, provider_lifetime, provider_total.
+	Basis      Basis   `json:"basis"`
+	SampleSize int     `json:"sampleSize"`
+	Median     float64 `json:"median"`
 }
 
 // AnalyticsPoint is a PubNio API object.
@@ -2531,32 +2591,33 @@ type AnalyticsRefresh struct {
 	SubjectKind string `json:"subjectKind"`
 	SubjectID   string `json:"subjectId"`
 	// One of: queued, running, succeeded, failed, paused, deleted, inaccessible.
-	Status        string  `json:"status"`
-	NextDueAt     *string `json:"nextDueAt"`
-	LastSuccessAt *string `json:"lastSuccessAt"`
-	ErrorKind     *string `json:"errorKind"`
-	CreatedAt     string  `json:"createdAt"`
+	Status        AnalyticsRefreshStatus `json:"status"`
+	NextDueAt     *string                `json:"nextDueAt"`
+	LastSuccessAt *string                `json:"lastSuccessAt"`
+	ErrorKind     *string                `json:"errorKind"`
+	CreatedAt     string                 `json:"createdAt"`
 }
 
 // AnalyticsRefreshRequest is a PubNio API object.
 type AnalyticsRefreshRequest struct {
-	WorkspaceID string   `json:"workspaceId"`
-	PostID      *string  `json:"postId,omitempty"`
-	TargetID    *string  `json:"targetId,omitempty"`
-	Metrics     []string `json:"metrics,omitzero"`
+	WorkspaceID string      `json:"workspaceId"`
+	PostID      *string     `json:"postId,omitempty"`
+	TargetID    *string     `json:"targetId,omitempty"`
+	Metrics     []MetricKey `json:"metrics,omitzero"`
 }
 
 // APIKey is a PubNio API object.
 type APIKey struct {
-	ID          string   `json:"id"`
-	WorkspaceID string   `json:"workspaceId"`
-	Name        string   `json:"name"`
-	Prefix      string   `json:"prefix"`
-	Scopes      []string `json:"scopes"`
-	CreatedAt   string   `json:"createdAt"`
-	UpdatedAt   string   `json:"updatedAt"`
-	ExpiresAt   *string  `json:"expiresAt"`
-	RevokedAt   *string  `json:"revokedAt"`
+	ID          string          `json:"id"`
+	WorkspaceID string          `json:"workspaceId"`
+	Name        string          `json:"name"`
+	Prefix      string          `json:"prefix"`
+	Scopes      []KeyPermission `json:"scopes"`
+	ProfileIDs  []string        `json:"profileIds"`
+	CreatedAt   string          `json:"createdAt"`
+	UpdatedAt   string          `json:"updatedAt"`
+	ExpiresAt   *string         `json:"expiresAt"`
+	RevokedAt   *string         `json:"revokedAt"`
 }
 
 // APILimits is a PubNio API object.
@@ -2587,18 +2648,18 @@ type APILimitsWait struct {
 // AuditActionCatalog is a PubNio API object.
 type AuditActionCatalog struct {
 	Actions     []AuditActionCatalogEntry   `json:"actions"`
-	TargetKinds []string                    `json:"targetKinds"`
+	TargetKinds []AuditTargetKind           `json:"targetKinds"`
 	Retention   AuditActionCatalogRetention `json:"retention"`
 }
 
 // AuditActionCatalogEntry is a PubNio API object.
 type AuditActionCatalogEntry struct {
-	Action string `json:"action"`
-	// One of: workspace, workspace_member, workspace_invite, workspace_profile, api_key, device_authorization, webhook_endpoint, webhook_delivery, integration_connection, provider_account, post, schedule_queue, schedule_queue_skip, schedule_queue_blackout, workspace_billing, ad_account, ad_campaign, ad_change, ad_native_call, ad_rule, ad_operation.
-	TargetKind  string `json:"targetKind"`
-	Description string `json:"description"`
+	Action AuditAction `json:"action"`
+	// One of: workspace, workspace_member, workspace_invite, workspace_profile, api_key, device_authorization, conversion_destination, webhook_endpoint, webhook_delivery, integration_connection, provider_account, post, schedule_queue, schedule_queue_skip, schedule_queue_blackout, workspace_billing, ad_account, ad_campaign, ad_change, ad_native_call, ad_rule, ad_operation.
+	TargetKind  AuditTargetKind `json:"targetKind"`
+	Description string          `json:"description"`
 	// One of: standard, spend.
-	Retention string `json:"retention"`
+	Retention AuditRetentionClass `json:"retention"`
 }
 
 // AuditActionCatalogRetention is a PubNio API object.
@@ -2621,39 +2682,38 @@ type Automation struct {
 	WorkspaceID string `json:"workspaceId"`
 	Name        string `json:"name"`
 	// One of: post_published, post_failed, post_takes_off, comment_received, ad_rule.
-	Trigger string `json:"trigger"`
+	Trigger AutomationTrigger `json:"trigger"`
 	// One of: disabled, enabled, paused.
-	Status       string   `json:"status"`
-	PausedReason *string  `json:"pausedReason"`
-	AccountIDs   []string `json:"accountIds"`
-	PostIDs      []string `json:"postIds"`
-	Keywords     []string `json:"keywords"`
-	Regex        *string  `json:"regex"`
+	Status       AutomationStatus `json:"status"`
+	PausedReason *string          `json:"pausedReason"`
+	AccountIDs   []string         `json:"accountIds"`
+	PostIDs      []string         `json:"postIds"`
+	Keywords     []string         `json:"keywords"`
+	Regex        *string          `json:"regex"`
 	// One of: likes, comments, shares, saves, views, impressions, reach, clicks, link_clicks, engagement.
-	Metric *string `json:"metric"`
+	Metric *AutomationMetric `json:"metric"`
 	// One of: gt, gte, lt, lte.
-	Operator            *string            `json:"operator"`
-	Threshold           *float64           `json:"threshold"`
-	WithinHours         *int               `json:"withinHours"`
-	Actions             []AutomationAction `json:"actions"`
-	CooldownSeconds     int                `json:"cooldownSeconds"`
-	MaxPerDay           int                `json:"maxPerDay"`
-	FiredToday          int                `json:"firedToday"`
-	LastFiredAt         *string            `json:"lastFiredAt"`
-	ConsecutiveFailures int                `json:"consecutiveFailures"`
-	Revision            int                `json:"revision"`
-	TemplateID          *string            `json:"templateId"`
-	CreatedAt           string             `json:"createdAt"`
-	UpdatedAt           string             `json:"updatedAt"`
-	NextAction          string             `json:"nextAction"`
+	Operator            *AutomationOperator `json:"operator"`
+	Threshold           *float64            `json:"threshold"`
+	WithinHours         *int                `json:"withinHours"`
+	Actions             []AutomationAction  `json:"actions"`
+	CooldownSeconds     int                 `json:"cooldownSeconds"`
+	MaxPerDay           int                 `json:"maxPerDay"`
+	FiredToday          int                 `json:"firedToday"`
+	LastFiredAt         *string             `json:"lastFiredAt"`
+	ConsecutiveFailures int                 `json:"consecutiveFailures"`
+	Revision            int                 `json:"revision"`
+	TemplateID          *string             `json:"templateId"`
+	CreatedAt           string              `json:"createdAt"`
+	UpdatedAt           string              `json:"updatedAt"`
+	NextAction          string              `json:"nextAction"`
 }
 
 // AutomationAction is a PubNio API object.
 type AutomationAction struct {
 	// One of: boost, reply, dm, webhook, notify.
-	Type string `json:"type"`
-	// boost: the connected ad account that pays for the boost.
-	AdAccountID *string `json:"adAccountId,omitempty"`
+	Type        AutomationActionType `json:"type"`
+	AdAccountID *string              `json:"adAccountId,omitempty"`
 	// boost: daily budget in the ad account's currency, in minor units.
 	DailyBudgetMinor *int `json:"dailyBudgetMinor,omitempty"`
 	// boost: how many days the boost runs once activated. Default 3.
@@ -2664,19 +2724,31 @@ type AutomationAction struct {
 	Text *string `json:"text,omitempty"`
 	// dm: what to do where the provider has no private reply. Default public_reply.
 	// One of: public_reply, skip.
-	Fallback *string `json:"fallback,omitempty"`
+	Fallback *Fallback `json:"fallback,omitempty"`
 	// notify: the message the event carries.
 	Message *string `json:"message,omitempty"`
 }
 
+// AutomationActionAttempt is a PubNio API object.
+type AutomationActionAttempt struct {
+	Attempt int    `json:"attempt"`
+	At      string `json:"at"`
+	// One of: started, retry, succeeded, skipped, failed, replay_queued.
+	Status  AutomationActionAttemptStatus `json:"status"`
+	Reason  *string                       `json:"reason,omitempty"`
+	RetryAt *string                       `json:"retryAt,omitempty"`
+}
+
 // AutomationActionOutcome is a PubNio API object.
 type AutomationActionOutcome struct {
+	Revision *int                      `json:"revision,omitempty"`
+	History  []AutomationActionAttempt `json:"history,omitzero"`
 	// One of: boost, reply, dm, webhook, notify.
-	Type string `json:"type"`
+	Type AutomationActionType `json:"type"`
 	// One of: pending, succeeded, failed, skipped.
-	Status string `json:"status"`
+	Status AutomationActionOutcomeStatus `json:"status"`
 	// One of: private_reply, public_reply.
-	Via        *string `json:"via,omitempty"`
+	Via        *Via    `json:"via,omitempty"`
 	Reason     *string `json:"reason,omitempty"`
 	ResultID   *string `json:"resultId,omitempty"`
 	NextAction *string `json:"nextAction,omitempty"`
@@ -2694,18 +2766,18 @@ type AutomationMatched struct {
 	Keyword *string `json:"keyword,omitempty"`
 	Regex   *bool   `json:"regex,omitempty"`
 	// One of: likes, comments, shares, saves, views, impressions, reach, clicks, link_clicks, engagement.
-	Metric *string  `json:"metric,omitempty"`
-	Value  *float64 `json:"value,omitempty"`
+	Metric *AutomationMetric `json:"metric,omitempty"`
+	Value  *float64          `json:"value,omitempty"`
 }
 
 // AutomationPlannedAction is a PubNio API object.
 type AutomationPlannedAction struct {
 	// One of: boost, reply, dm, webhook, notify.
-	Type string `json:"type"`
+	Type AutomationActionType `json:"type"`
 	// One of: would_run, would_skip.
-	Outcome string `json:"outcome"`
+	Outcome AutomationPlannedActionOutcome `json:"outcome"`
 	// One of: private_reply, public_reply.
-	Via        *string `json:"via,omitempty"`
+	Via        *Via    `json:"via,omitempty"`
 	Reason     *string `json:"reason,omitempty"`
 	NextAction *string `json:"nextAction,omitempty"`
 }
@@ -2713,8 +2785,8 @@ type AutomationPlannedAction struct {
 // AutomationPreview is a PubNio API object.
 type AutomationPreview struct {
 	AutomationID string `json:"automationId"`
-	// One of: recent, sample.
-	Source         string                  `json:"source"`
+	// One of: recent, sample, recovery.
+	Source         AutomationPreviewSource `json:"source"`
 	Evaluated      int                     `json:"evaluated"`
 	Matched        int                     `json:"matched"`
 	WouldFire      int                     `json:"wouldFire"`
@@ -2725,10 +2797,12 @@ type AutomationPreview struct {
 
 // AutomationPreviewInput is a PubNio API object.
 type AutomationPreviewInput struct {
+	// Required for recovery. Check one stored run without sending.
+	RunID *string `json:"runId,omitempty"`
 	// recent evaluates stored events from the last 7 days; sample evaluates commentText or metricValue. Default recent.
-	// One of: recent, sample.
-	Source *string `json:"source,omitempty"`
-	Limit  *int    `json:"limit,omitempty"`
+	// One of: recent, sample, recovery.
+	Source *AutomationPreviewSource `json:"source,omitempty"`
+	Limit  *int                     `json:"limit,omitempty"`
 	// sample, comment_received: the comment to test.
 	CommentText *string `json:"commentText,omitempty"`
 	// sample, post_takes_off: the metric value to test.
@@ -2749,12 +2823,13 @@ type AutomationRun struct {
 	ID           string `json:"id"`
 	AutomationID string `json:"automationId"`
 	// One of: post_published, post_failed, post_takes_off, comment_received, ad_rule.
-	Trigger string `json:"trigger"`
+	Trigger AutomationTrigger `json:"trigger"`
 	// One of: queued, running, succeeded, partial, failed, skipped.
-	Status     string                    `json:"status"`
+	Status     AutomationRunStatus       `json:"status"`
 	SkipReason *string                   `json:"skipReason"`
 	Subject    AutomationSubject         `json:"subject"`
 	Matched    AutomationMatched         `json:"matched"`
+	Attempts   int                       `json:"attempts"`
 	Outcomes   []AutomationActionOutcome `json:"outcomes"`
 	CreatedAt  string                    `json:"createdAt"`
 	FinishedAt *string                   `json:"finishedAt"`
@@ -2769,24 +2844,24 @@ type AutomationRunList struct {
 
 // AutomationSubject is a PubNio API object.
 type AutomationSubject struct {
-	AccountID string  `json:"accountId"`
-	Provider  string  `json:"provider"`
-	PostID    *string `json:"postId,omitempty"`
-	TargetID  *string `json:"targetId,omitempty"`
-	CommentID *string `json:"commentId,omitempty"`
-	AdRuleID  *string `json:"adRuleId,omitempty"`
+	AccountID string          `json:"accountId"`
+	Provider  AccountProvider `json:"provider"`
+	PostID    *string         `json:"postId,omitempty"`
+	TargetID  *string         `json:"targetId,omitempty"`
+	CommentID *string         `json:"commentId,omitempty"`
+	AdRuleID  *string         `json:"adRuleId,omitempty"`
 }
 
 // AutomationTemplate is a PubNio API object.
 type AutomationTemplate struct {
 	// One of: boost_posts_that_take_off, alert_on_failed_posts, reply_to_keyword_comments.
-	ID          string `json:"id"`
-	Name        string `json:"name"`
-	Description string `json:"description"`
+	ID          AutomationTemplateID `json:"id"`
+	Name        string               `json:"name"`
+	Description string               `json:"description"`
 	// One of: post_published, post_failed, post_takes_off, comment_received, ad_rule.
-	Trigger  string   `json:"trigger"`
-	Actions  []string `json:"actions"`
-	Requires []string `json:"requires"`
+	Trigger  AutomationTrigger      `json:"trigger"`
+	Actions  []AutomationActionType `json:"actions"`
+	Requires []string               `json:"requires"`
 }
 
 // AutomationTemplateList is a PubNio API object.
@@ -2797,17 +2872,17 @@ type AutomationTemplateList struct {
 // BillingMeterUsage is a PubNio API object.
 type BillingMeterUsage struct {
 	// One of: confirmed_publish, x_passthrough, x_read, managed_ad, inbox_reply, automation_run.
-	Meter             string `json:"meter"`
-	IncludedPerPeriod int    `json:"includedPerPeriod"`
-	Used              int    `json:"used"`
-	Billable          int    `json:"billable"`
-	CostMicros        int    `json:"costMicros"`
+	Meter             Meter `json:"meter"`
+	IncludedPerPeriod int   `json:"includedPerPeriod"`
+	Used              int   `json:"used"`
+	Billable          int   `json:"billable"`
+	CostMicros        int   `json:"costMicros"`
 }
 
 // BillingPlan is a PubNio API object.
 type BillingPlan struct {
 	// One of: payg, pro, platform, enterprise.
-	ID                  string             `json:"id"`
+	ID                  Plan               `json:"id"`
 	Name                string             `json:"name"`
 	MonthlyPrice        *Money             `json:"monthlyPrice"`
 	AnnualPrice         *Money             `json:"annualPrice"`
@@ -2835,7 +2910,7 @@ type BillingPlanList struct {
 // BillingPlanMeter is a PubNio API object.
 type BillingPlanMeter struct {
 	// One of: confirmed_publish, x_passthrough, x_read, managed_ad, inbox_reply, automation_run.
-	Meter                  string `json:"meter"`
+	Meter                  Meter  `json:"meter"`
 	IncludedPerPeriod      int    `json:"includedPerPeriod"`
 	OverageUnitPriceMicros *int   `json:"overageUnitPriceMicros"`
 	UnitLabel              string `json:"unitLabel"`
@@ -2859,12 +2934,12 @@ type BillingUsage struct {
 type BillingUsageDailyPoint struct {
 	Date string `json:"date"`
 	// One of: confirmed_publish, x_passthrough, x_read, managed_ad, inbox_reply, automation_run.
-	Meter string `json:"meter"`
+	Meter Meter `json:"meter"`
 	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
-	Provider         *string `json:"provider"`
-	Quantity         int     `json:"quantity"`
-	BillableQuantity int     `json:"billableQuantity"`
-	CostMicros       int     `json:"costMicros"`
+	Provider         *Provider `json:"provider"`
+	Quantity         int       `json:"quantity"`
+	BillableQuantity int       `json:"billableQuantity"`
+	CostMicros       int       `json:"costMicros"`
 }
 
 // BillingUsageTotals is a PubNio API object.
@@ -2876,9 +2951,12 @@ type BillingUsageTotals struct {
 
 // BlueskyFeedSettings is a PubNio API object.
 type BlueskyFeedSettings struct {
-	FirstComment *string  `json:"firstComment,omitempty"`
-	Thread       []string `json:"thread,omitzero"`
-	AltText      *string  `json:"altText,omitempty"`
+	// Ready WebVTT workspace file for the root video.
+	CaptionsMediaID  *string  `json:"captionsMediaId,omitempty"`
+	CaptionsLanguage *string  `json:"captionsLanguage,omitempty"`
+	FirstComment     *string  `json:"firstComment,omitempty"`
+	Thread           []string `json:"thread,omitzero"`
+	AltText          *string  `json:"altText,omitempty"`
 }
 
 // At most 100 posts per request. Each row runs exactly as one posts.create, and a row failure is data rather than an HTTP error.
@@ -2907,11 +2985,11 @@ type BulkPublishResultCounts struct {
 type BulkPublishResultResults struct {
 	Index int `json:"index"`
 	// One of: accepted, saved, validated, rejected.
-	Outcome    string           `json:"outcome"`
-	Accepted   *PublishAccepted `json:"accepted,omitempty"`
-	Post       *PostCreated     `json:"post,omitempty"`
-	Validation *PostValidation  `json:"validation,omitempty"`
-	Problem    *PostProblem     `json:"problem,omitempty"`
+	Outcome    BulkPublishResultResultsOutcome `json:"outcome"`
+	Accepted   *PublishAccepted                `json:"accepted,omitempty"`
+	Post       *PostCreated                    `json:"post,omitempty"`
+	Validation *PostValidation                 `json:"validation,omitempty"`
+	Problem    *PostProblem                    `json:"problem,omitempty"`
 }
 
 // CapabilityCatalog is a PubNio API object.
@@ -2921,32 +2999,34 @@ type CapabilityCatalog struct {
 
 // CapabilityCatalogEntry is a PubNio API object.
 type CapabilityCatalogEntry struct {
-	Provider string `json:"provider"`
+	Provider AccountProvider `json:"provider"`
 	// One of: live, beta, upcoming.
-	Availability string `json:"availability"`
+	Availability ProviderCapabilityAvailability `json:"availability"`
 	// One of: social_page, social_account, social_board, social_channel, ad_account.
-	AccountKind      string   `json:"accountKind"`
-	Capabilities     []string `json:"capabilities"`
-	ApprovalRequired []string `json:"approvalRequired"`
-	Limited          []string `json:"limited"`
+	AccountKind      AccountKind `json:"accountKind"`
+	Capabilities     []Limited   `json:"capabilities"`
+	ApprovalRequired []Limited   `json:"approvalRequired"`
+	Limited          []Limited   `json:"limited"`
 }
 
 // CommentCreated is a PubNio API object.
 type CommentCreated struct {
-	ActionID       string `json:"actionId"`
-	IdempotencyKey string `json:"idempotencyKey"`
-	CommentID      string `json:"commentId"`
-	Target         string `json:"target"`
-	TargetID       string `json:"targetId"`
+	// Recorded workspace key or user, including delegated access. Null when no single principal is recorded.
+	RequestedBy    *RequestedBy `json:"requestedBy"`
+	ActionID       string       `json:"actionId"`
+	IdempotencyKey string       `json:"idempotencyKey"`
+	CommentID      string       `json:"commentId"`
+	Target         string       `json:"target"`
+	TargetID       string       `json:"targetId"`
 	// One of: post, comment.
-	TargetKind string `json:"targetKind"`
-	AccountID  string `json:"accountId"`
+	TargetKind TargetKind `json:"targetKind"`
+	AccountID  string     `json:"accountId"`
 	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
-	Provider string `json:"provider"`
+	Provider Provider `json:"provider"`
 	// One of: posted.
-	Status    string  `json:"status"`
-	Permalink *string `json:"permalink,omitempty"`
-	Replayed  bool    `json:"replayed"`
+	Status    CommentCreatedStatus `json:"status"`
+	Permalink *string              `json:"permalink,omitempty"`
+	Replayed  bool                 `json:"replayed"`
 }
 
 // ConnectionLaunch is a PubNio API object.
@@ -2958,14 +3038,14 @@ type ConnectionLaunch struct {
 
 // ConnectionStatus is a PubNio API object.
 type ConnectionStatus struct {
-	AttemptID string `json:"attemptId"`
-	Provider  string `json:"provider"`
-	ProfileID string `json:"profileId"`
+	AttemptID string          `json:"attemptId"`
+	Provider  AccountProvider `json:"provider"`
+	ProfileID string          `json:"profileId"`
 	// One of: pending, denied, expired, connected, failed.
-	Status     string   `json:"status"`
-	AccountIDs []string `json:"accountIds,omitzero"`
-	// One of: provider_error, invalid_callback, account_mismatch, connection_changed, connection_failed, requester_revoked.
-	Reason *string `json:"reason,omitempty"`
+	Status     ConnectionStatusStatus `json:"status"`
+	AccountIDs []string               `json:"accountIds,omitzero"`
+	// One of: provider_error, whatsapp_pin_mismatch, invalid_callback, account_mismatch, connection_changed, connection_failed, requester_revoked.
+	Reason *ConnectionStatusReason `json:"reason,omitempty"`
 }
 
 // Agentic attribution and the last PubNio link touch. `channel`, `assistant` and `protocol` mark agent traffic: they drive forwarding rules and the agent breakdown of the attribution report, and are not sent to any network. `clickRef` and `clickedAt` drive attribution. `name` is validated and not stored.
@@ -2973,11 +3053,11 @@ type ConversionAgent struct {
 	// The agent or automation that produced the event. Validated and not stored.
 	Name *string `json:"name,omitempty"`
 	// One of: ai_assistant_referral, agent_browsing, agent_checkout.
-	Channel *string `json:"channel,omitempty"`
+	Channel *ConversionAgentChannel `json:"channel,omitempty"`
 	// One of: chatgpt, claude, perplexity, gemini, copilot, other.
-	Assistant *string `json:"assistant,omitempty"`
+	Assistant *ConversionAgentAssistant `json:"assistant,omitempty"`
 	// One of: acp, ucp, stripe_agentic, shopify_ai.
-	Protocol *string `json:"protocol,omitempty"`
+	Protocol *ConversionAgentProtocol `json:"protocol,omitempty"`
 	// The PubNio click reference: the `pnio` query parameter of the link that last brought this customer to your site. PubNio credits the conversion to the post target or ad that owns it. Omit it when `url` already carries `?pnio=`.
 	ClickRef  *string `json:"clickRef,omitempty"`
 	ClickedAt *string `json:"clickedAt,omitempty"`
@@ -2986,30 +3066,30 @@ type ConversionAgent struct {
 // The agent channel, assistant and protocol PubNio resolved for the event, from what you sent and what it detected. Absent for ordinary traffic.
 type ConversionAgentSignal struct {
 	// One of: ai_assistant_referral, agent_browsing, agent_checkout.
-	Channel string `json:"channel"`
+	Channel ConversionAgentChannel `json:"channel"`
 	// One of: chatgpt, claude, perplexity, gemini, copilot, other.
-	Assistant *string `json:"assistant,omitempty"`
+	Assistant *ConversionAgentAssistant `json:"assistant,omitempty"`
 	// One of: acp, ucp, stripe_agentic, shopify_ai.
-	Protocol *string `json:"protocol,omitempty"`
+	Protocol *ConversionAgentProtocol `json:"protocol,omitempty"`
 }
 
 // attributed: credited to the post target or ad in `id`. no_reference: the event carried no `pnio` reference. unresolved: the reference names nothing this workspace owns or the entity was not live at the event time. expired: the touch is older than the window.
 type ConversionAttribution struct {
 	// One of: attributed, no_reference, unresolved, expired.
-	Outcome string `json:"outcome"`
+	Outcome ConversionAttributionOutcome `json:"outcome"`
 	// One of: post_target, ad.
-	Kind *string `json:"kind,omitempty"`
-	ID   *string `json:"id,omitempty"`
+	Kind *ConversionAttributionKind `json:"kind,omitempty"`
+	ID   *string                    `json:"id,omitempty"`
 }
 
 // ConversionAttributionAgent is a PubNio API object.
 type ConversionAttributionAgent struct {
 	// One of: ai_assistant_referral, agent_browsing, agent_checkout.
-	Channel string `json:"channel"`
+	Channel ConversionAgentChannel `json:"channel"`
 	// One of: chatgpt, claude, perplexity, gemini, copilot, other.
-	Assistant   *string           `json:"assistant,omitempty"`
-	Conversions int               `json:"conversions"`
-	Value       []ConversionValue `json:"value"`
+	Assistant   *ConversionAgentAssistant `json:"assistant,omitempty"`
+	Conversions int                       `json:"conversions"`
+	Value       []ConversionValue         `json:"value"`
 }
 
 // ConversionAttributionDay is a PubNio API object.
@@ -3023,15 +3103,15 @@ type ConversionAttributionDay struct {
 // ConversionAttributionEntity is a PubNio API object.
 type ConversionAttributionEntity struct {
 	// One of: post_target, ad.
-	Kind        string            `json:"kind"`
-	ID          string            `json:"id"`
-	Conversions int               `json:"conversions"`
-	Value       []ConversionValue `json:"value"`
-	PostID      *string           `json:"postId,omitempty"`
-	AccountID   *string           `json:"accountId,omitempty"`
-	Provider    *string           `json:"provider,omitempty"`
-	Placement   *string           `json:"placement,omitempty"`
-	TextPreview *string           `json:"textPreview,omitempty"`
+	Kind        ConversionAttributionKind `json:"kind"`
+	ID          string                    `json:"id"`
+	Conversions int                       `json:"conversions"`
+	Value       []ConversionValue         `json:"value"`
+	PostID      *string                   `json:"postId,omitempty"`
+	AccountID   *string                   `json:"accountId,omitempty"`
+	Provider    *string                   `json:"provider,omitempty"`
+	Placement   *string                   `json:"placement,omitempty"`
+	TextPreview *string                   `json:"textPreview,omitempty"`
 	// Boosts of this post. Their clicks reach the site through the same tagged link as organic ones, so paid and organic conversions on a boosted post are not split.
 	BoostIDs []string `json:"boostIds,omitzero"`
 	// Ads that run this creative.
@@ -3041,12 +3121,12 @@ type ConversionAttributionEntity struct {
 // Conversions credited to the last PubNio link the customer's site recorded before the conversion. Totals count every conversion PubNio accepted in the range, so `unattributed` shows how many carried no usable reference.
 type ConversionAttributionReport struct {
 	// One of: last_touch.
-	Model      string `json:"model"`
+	Model      Model  `json:"model"`
 	WindowDays int    `json:"windowDays"`
 	From       string `json:"from"`
 	To         string `json:"to"`
 	// One of: entity, day, agent.
-	GroupBy  string                        `json:"groupBy"`
+	GroupBy  GroupBy                       `json:"groupBy"`
 	Totals   ConversionAttributionTotals   `json:"totals"`
 	Entities []ConversionAttributionEntity `json:"entities"`
 	Days     []ConversionAttributionDay    `json:"days"`
@@ -3093,9 +3173,9 @@ type ConversionCapabilitiesLimits struct {
 // Reserved for the consent bridge. adUserData denied rejects the event with consent_denied; it is neither stored nor sent.
 type ConversionConsent struct {
 	// One of: granted, denied.
-	AdUserData *string `json:"adUserData,omitempty"`
+	AdUserData *AdUserData `json:"adUserData,omitempty"`
 	// One of: granted, denied.
-	AdPersonalization *string `json:"adPersonalization,omitempty"`
+	AdPersonalization *AdUserData `json:"adPersonalization,omitempty"`
 }
 
 // ConversionContent is a PubNio API object.
@@ -3112,10 +3192,10 @@ type ConversionCorrection struct {
 	OccurredAt string  `json:"occurredAt"`
 	ReceivedAt string  `json:"receivedAt"`
 	// One of: api, stripe, shopify, woocommerce, hubspot, salesforce.
-	Source string `json:"source"`
+	Source ConversionCorrectionSource `json:"source"`
 	// applied: it changed the conversion. stale: a newer change was already applied, so this one changed nothing.
 	// One of: applied, stale.
-	Outcome string `json:"outcome"`
+	Outcome ConversionCorrectionOutcome `json:"outcome"`
 }
 
 // ConversionCorrectionDelivery is a PubNio API object.
@@ -3123,10 +3203,10 @@ type ConversionCorrectionDelivery struct {
 	DestinationID string `json:"destinationId"`
 	Provider      string `json:"provider"`
 	// One of: queued, applied, unsupported, failed.
-	Status        string  `json:"status"`
-	Attempts      int     `json:"attempts"`
-	NextAttemptAt *string `json:"nextAttemptAt,omitempty"`
-	AppliedAt     *string `json:"appliedAt,omitempty"`
+	Status        ConversionCorrectionDeliveryStatus `json:"status"`
+	Attempts      int                                `json:"attempts"`
+	NextAttemptAt *string                            `json:"nextAttemptAt,omitempty"`
+	AppliedAt     *string                            `json:"appliedAt,omitempty"`
 	// Why nothing had to be sent, such as a destination that never received the original.
 	Note  *string                            `json:"note,omitempty"`
 	Error *ConversionCorrectionDeliveryError `json:"error,omitempty"`
@@ -3143,9 +3223,9 @@ type ConversionCorrectionDeliveryError struct {
 type ConversionCorrectionResult struct {
 	// applied: the conversion changed. duplicate: it already has this value; failed destinations are retried. stale: a newer change was already applied. validated: a dry run of a change that would apply; nothing was changed.
 	// One of: applied, duplicate, stale, validated.
-	Outcome    string                `json:"outcome"`
-	Event      ConversionEventRecord `json:"event"`
-	Deliveries []ConversionDelivery  `json:"deliveries"`
+	Outcome    ConversionCorrectionResultOutcome `json:"outcome"`
+	Event      ConversionEventRecord             `json:"event"`
+	Deliveries []ConversionDelivery              `json:"deliveries"`
 	// Every correction received, oldest first.
 	Corrections []ConversionCorrection `json:"corrections"`
 	// How the latest correction fared at each destination that was sent the event.
@@ -3157,9 +3237,9 @@ type ConversionCorrectionResult struct {
 // ConversionCorrectionState is a PubNio API object.
 type ConversionCorrectionState struct {
 	// One of: restated, retracted.
-	Status        string   `json:"status"`
-	OriginalValue *float64 `json:"originalValue,omitempty"`
-	OccurredAt    string   `json:"occurredAt"`
+	Status        ConversionCorrectionStateStatus `json:"status"`
+	OriginalValue *float64                        `json:"originalValue,omitempty"`
+	OccurredAt    string                          `json:"occurredAt"`
 }
 
 // ConversionCustom is a PubNio API object.
@@ -3177,9 +3257,9 @@ type ConversionCustom struct {
 type ConversionDelivery struct {
 	DestinationID string `json:"destinationId"`
 	// One of: meta_ads, google_ads, tiktok_ads, linkedin_ads, snapchat_ads, pinterest_ads, reddit_ads, ga4, klaviyo, openai_capi, microsoft_capi, amazon_capi, x_capi.
-	Provider string `json:"provider"`
+	Provider ConversionProvider `json:"provider"`
 	// One of: queued, sent, failed, deduplicated.
-	Status        string                   `json:"status"`
+	Status        ConversionDeliveryStatus `json:"status"`
 	Attempts      int                      `json:"attempts"`
 	NextAttemptAt *string                  `json:"nextAttemptAt,omitempty"`
 	SentAt        *string                  `json:"sentAt,omitempty"`
@@ -3196,21 +3276,21 @@ type ConversionDeliveryError struct {
 // Suggested read operation and conditional replay scope. A candidate still requires preview and source verification. No payload is returned.
 type ConversionDeliveryRecovery struct {
 	// One of: sent, pending, expired, unavailable, repair, candidate.
-	Status string `json:"status"`
+	Status ConversionDeliveryRecoveryStatus `json:"status"`
 	// One of: conversions.events.get, conversions.preview.
-	Operation  *string                `json:"operation"`
-	NextAction string                 `json:"nextAction"`
-	Replay     *ConversionReplayScope `json:"replay"`
+	Operation  *ConversionDeliveryRecoveryOperation `json:"operation"`
+	NextAction string                               `json:"nextAction"`
+	Replay     *ConversionReplayScope               `json:"replay"`
 }
 
 // ConversionDestination is a PubNio API object.
 type ConversionDestination struct {
 	ID string `json:"id"`
 	// One of: meta_ads, google_ads, tiktok_ads, linkedin_ads, snapchat_ads, pinterest_ads, reddit_ads, ga4, klaviyo, openai_capi, microsoft_capi, amazon_capi, x_capi.
-	Provider string `json:"provider"`
+	Provider ConversionProvider `json:"provider"`
 	// ad_account: uses a connected ad account's grant. credential: holds its own sealed credential (GA4, Klaviyo, OpenAI, Microsoft, Amazon, X); the secret is never returned.
 	// One of: ad_account, credential.
-	Connection string           `json:"connection"`
+	Connection Connection       `json:"connection"`
 	AccountID  *string          `json:"accountId"`
 	Ref        string           `json:"ref"`
 	Name       *string          `json:"name"`
@@ -3219,7 +3299,7 @@ type ConversionDestination struct {
 	TestMode   bool             `json:"testMode"`
 	Enabled    bool             `json:"enabled"`
 	// One of: codegen, fixture, connectable, live.
-	State     string                       `json:"state"`
+	State     ConversionDestinationState   `json:"state"`
 	Health    ConversionDestinationHealth1 `json:"health"`
 	CreatedAt string                       `json:"createdAt"`
 	UpdatedAt string                       `json:"updatedAt"`
@@ -3229,17 +3309,17 @@ type ConversionDestination struct {
 type ConversionDestinationHealth struct {
 	DestinationID string `json:"destinationId"`
 	// One of: meta_ads, google_ads, tiktok_ads, linkedin_ads, snapchat_ads, pinterest_ads, reddit_ads, ga4, klaviyo, openai_capi, microsoft_capi, amazon_capi, x_capi.
-	Provider string `json:"provider"`
-	Enabled  bool   `json:"enabled"`
-	TestMode bool   `json:"testMode"`
-	Sent     int    `json:"sent"`
-	Failed   int    `json:"failed"`
-	Queued   int    `json:"queued"`
+	Provider ConversionProvider `json:"provider"`
+	Enabled  bool               `json:"enabled"`
+	TestMode bool               `json:"testMode"`
+	Sent     int                `json:"sent"`
+	Failed   int                `json:"failed"`
+	Queued   int                `json:"queued"`
 	// Queued deliveries with a recorded error. Included in queued.
 	Retrying int `json:"retrying"`
 	// Sent divided by sent plus failed, from 0 to 1. Null when no deliveries have settled.
 	SettledSuccessRate *float64                                 `json:"settledSuccessRate"`
-	Issues             []string                                 `json:"issues"`
+	Issues             []Issues                                 `json:"issues"`
 	QualityCheck       *ConversionDestinationHealthQualityCheck `json:"qualityCheck,omitempty"`
 	NextAction         string                                   `json:"nextAction"`
 }
@@ -3254,10 +3334,10 @@ type ConversionDestinationHealth1 struct {
 // ConversionDestinationHealthQualityCheck is a PubNio API object.
 type ConversionDestinationHealthQualityCheck struct {
 	// One of: ads.getEventQuality.
-	Operation string `json:"operation"`
+	Operation ConversionDestinationHealthQualityCheckOperation `json:"operation"`
 	// One of: ads.native.
-	Permission string              `json:"permission"`
-	Input      AdEventQualityInput `json:"input"`
+	Permission ConversionDestinationHealthQualityCheckPermission `json:"permission"`
+	Input      AdEventQualityInput                               `json:"input"`
 }
 
 // ConversionDestinationList is a PubNio API object.
@@ -3288,7 +3368,7 @@ type ConversionEvent struct {
 	Name      string  `json:"name"`
 	EventTime *string `json:"eventTime,omitempty"`
 	// One of: website, app, email, phone_call, chat, physical_store, system_generated, other.
-	ActionSource *string `json:"actionSource,omitempty"`
+	ActionSource *ConversionActionSource `json:"actionSource,omitempty"`
 	// The page URL where the conversion happened. Networks require it for website events; send it when you have it.
 	URL     *string            `json:"url,omitempty"`
 	User    ConversionUser     `json:"user"`
@@ -3320,7 +3400,7 @@ type ConversionEventList struct {
 type ConversionEventOutcome struct {
 	EventID string `json:"eventId"`
 	// One of: accepted, duplicate, rejected, validated.
-	Outcome     string                         `json:"outcome"`
+	Outcome     ConversionEventOutcomeKind     `json:"outcome"`
 	Deliveries  []ConversionDelivery           `json:"deliveries"`
 	Planned     []ConversionPlannedDelivery    `json:"planned,omitzero"`
 	Attribution *ConversionAttribution         `json:"attribution,omitempty"`
@@ -3339,9 +3419,9 @@ type ConversionEventRecord struct {
 	Correction *ConversionCorrectionState `json:"correction,omitempty"`
 	EventTime  string                     `json:"eventTime"`
 	// One of: website, app, email, phone_call, chat, physical_store, system_generated, other.
-	ActionSource string `json:"actionSource"`
+	ActionSource ConversionActionSource `json:"actionSource"`
 	// One of: queued, sent, partial, failed, no_destinations.
-	Status        string                 `json:"status"`
+	Status        ConversionEventStatus  `json:"status"`
 	DeliveryCount int                    `json:"deliveryCount"`
 	ReceivedAt    string                 `json:"receivedAt"`
 	Attribution   *ConversionAttribution `json:"attribution,omitempty"`
@@ -3350,20 +3430,20 @@ type ConversionEventRecord struct {
 // ConversionFinding is a PubNio API object.
 type ConversionFinding struct {
 	// One of: disconnected_destination, missing_tag, rejected_event, delayed_reporting.
-	Cause         string  `json:"cause"`
-	DestinationID *string `json:"destinationId,omitempty"`
-	AccountID     *string `json:"accountId,omitempty"`
-	TagID         *string `json:"tagId,omitempty"`
-	SourceID      *string `json:"sourceId,omitempty"`
-	Hostname      *string `json:"hostname,omitempty"`
-	ErrorCode     *string `json:"errorCode,omitempty"`
+	Cause         ConversionFindingCause `json:"cause"`
+	DestinationID *string                `json:"destinationId,omitempty"`
+	AccountID     *string                `json:"accountId,omitempty"`
+	TagID         *string                `json:"tagId,omitempty"`
+	SourceID      *string                `json:"sourceId,omitempty"`
+	Hostname      *string                `json:"hostname,omitempty"`
+	ErrorCode     *string                `json:"errorCode,omitempty"`
 	// Deliveries affected.
 	Count *int `json:"count,omitempty"`
 	// The latest affected event, to inspect or send again.
 	EventID *string `json:"eventId,omitempty"`
 	Fix     string  `json:"fix"`
 	// One of: ads.listInsights, ads.performance, conversions.diagnose, conversions.events.get, conversions.preview, conversions.sources.get, conversions.tags.get.
-	VerifyWith string `json:"verifyWith"`
+	VerifyWith VerifyWith `json:"verifyWith"`
 	// What verifyWith shows once recovered.
 	Verify string `json:"verify"`
 	// Checking before this time proves nothing.
@@ -3382,13 +3462,13 @@ type ConversionIssue struct {
 type ConversionPlannedDelivery struct {
 	DestinationID string `json:"destinationId"`
 	// One of: meta_ads, google_ads, tiktok_ads, linkedin_ads, snapchat_ads, pinterest_ads, reddit_ads, ga4, klaviyo, openai_capi, microsoft_capi, amazon_capi, x_capi.
-	Provider string `json:"provider"`
+	Provider ConversionProvider `json:"provider"`
 	// One of: queued, failed.
-	Status            string  `json:"status"`
-	ProviderEventName *string `json:"providerEventName,omitempty"`
+	Status            ConversionPlannedDeliveryStatus `json:"status"`
+	ProviderEventName *string                         `json:"providerEventName,omitempty"`
 	// Zero-based index of the forwarding rule that matched. Omitted when the destination has no rules.
-	Rule      *int     `json:"rule,omitempty"`
-	MatchKeys []string `json:"matchKeys"`
+	Rule      *int        `json:"rule,omitempty"`
+	MatchKeys []MatchKeys `json:"matchKeys"`
 	// Local identifier mapping only. No provider contact or match score.
 	MatchReadiness ConversionPlannedDeliveryMatchReadiness `json:"matchReadiness"`
 	Warnings       []ConversionIssue                       `json:"warnings"`
@@ -3398,16 +3478,16 @@ type ConversionPlannedDelivery struct {
 // ConversionPlannedDeliveryMatchReadiness is a PubNio API object.
 type ConversionPlannedDeliveryMatchReadiness struct {
 	// One of: blocked, review, mapped.
-	Status     string `json:"status"`
-	NextAction string `json:"nextAction"`
+	Status     ConversionPlannedDeliveryMatchReadinessStatus `json:"status"`
+	NextAction string                                        `json:"nextAction"`
 }
 
 // ConversionPropertyCondition is a PubNio API object.
 type ConversionPropertyCondition struct {
 	// One of: orderId, numItems, url, contentId.
-	Property string   `json:"property"`
-	Equals   *string  `json:"equals,omitempty"`
-	In       []string `json:"in,omitzero"`
+	Property ConversionRuleProperty `json:"property"`
+	Equals   *string                `json:"equals,omitempty"`
+	In       []string               `json:"in,omitzero"`
 	// true matches when the property is present; false when it is absent.
 	Exists *bool `json:"exists,omitempty"`
 }
@@ -3415,29 +3495,30 @@ type ConversionPropertyCondition struct {
 // ConversionProviderInfo is a PubNio API object.
 type ConversionProviderInfo struct {
 	// One of: meta_ads, google_ads, tiktok_ads, linkedin_ads, snapchat_ads, pinterest_ads, reddit_ads, ga4, klaviyo, openai_capi, microsoft_capi, amazon_capi, x_capi.
-	Provider string `json:"provider"`
-	Label    string `json:"label"`
+	Provider ConversionProvider `json:"provider"`
+	Label    string             `json:"label"`
 	// One of: codegen, fixture, connectable, live.
-	State          string `json:"state"`
-	RefLabel       string `json:"refLabel"`
-	RefExample     string `json:"refExample"`
-	RefFromAccount bool   `json:"refFromAccount"`
+	State          ConversionDestinationState `json:"state"`
+	RefLabel       string                     `json:"refLabel"`
+	RefExample     string                     `json:"refExample"`
+	RefFromAccount bool                       `json:"refFromAccount"`
 	// One of: ad_account, credential.
-	Connection             string   `json:"connection"`
-	SecretLabel            *string  `json:"secretLabel"`
-	MaxBatch               int      `json:"maxBatch"`
-	MaxEventAgeDays        int      `json:"maxEventAgeDays"`
-	MaxOfflineEventAgeDays int      `json:"maxOfflineEventAgeDays"`
-	UserDetails            []string `json:"userDetails"`
-	RequiredScopes         []string `json:"requiredScopes"`
+	Connection                   Connection    `json:"connection"`
+	SecretLabel                  *string       `json:"secretLabel"`
+	MaxBatch                     int           `json:"maxBatch"`
+	MaxEventAgeDays              int           `json:"maxEventAgeDays"`
+	MaxOfflineEventAgeDays       int           `json:"maxOfflineEventAgeDays"`
+	MaxPhysicalStoreEventAgeDays int           `json:"maxPhysicalStoreEventAgeDays"`
+	UserDetails                  []UserDetails `json:"userDetails"`
+	RequiredScopes               []string      `json:"requiredScopes"`
 	// One of: named, destination.
-	EventNameMode string             `json:"eventNameMode"`
+	EventNameMode EventNameMode      `json:"eventNameMode"`
 	EventNames    map[string]*string `json:"eventNames"`
 	// One of: passthrough, generic, unsupported, destination.
-	CustomEvents string  `json:"customEvents"`
-	TestCode     *string `json:"testCode"`
+	CustomEvents CustomEvents `json:"customEvents"`
+	TestCode     *string      `json:"testCode"`
 	// One of: restate_and_retract, retract, none.
-	Corrections string `json:"corrections"`
+	Corrections ConversionCorrectionSupport `json:"corrections"`
 }
 
 // ConversionReconciliation is a PubNio API object.
@@ -3458,8 +3539,8 @@ type ConversionReconciliationInput struct {
 // Restrict both preview and send to this one destination. Supply the unchanged original event from the source. Sending requires ads.manage.
 type ConversionReplayScope struct {
 	// One of: conversions.events.send.
-	Operation    string   `json:"operation"`
-	Destinations []string `json:"destinations"`
+	Operation    ConversionReplayScopeOperation `json:"operation"`
+	Destinations []string                       `json:"destinations"`
 }
 
 // ConversionRule is a PubNio API object.
@@ -3467,7 +3548,7 @@ type ConversionRule struct {
 	// Match any of these event names.
 	EventNames []string `json:"eventNames,omitzero"`
 	// Match any of these action sources.
-	ActionSources []string `json:"actionSources,omitzero"`
+	ActionSources []ConversionActionSource `json:"actionSources,omitzero"`
 	// Match events whose value is at least this, in the event's currency. An event without a value does not match.
 	MinValue *float64 `json:"minValue,omitempty"`
 	// Match events whose value is at most this. An event without a value does not match.
@@ -3478,11 +3559,11 @@ type ConversionRule struct {
 	Where []ConversionPropertyCondition `json:"where,omitzero"`
 	// only: match agent traffic (an event with an agent channel). exclude: match everything else, so agent orders are not sent. Omit it to match both.
 	// One of: only, exclude.
-	Agent *string `json:"agent,omitempty"`
+	Agent *Agent `json:"agent,omitempty"`
 	// Match agent events on any of these channels. Implies agent traffic.
-	AgentChannels []string `json:"agentChannels,omitzero"`
+	AgentChannels []ConversionAgentChannel `json:"agentChannels,omitzero"`
 	// Match agent events from any of these assistants. Implies agent traffic.
-	AgentAssistants []string `json:"agentAssistants,omitzero"`
+	AgentAssistants []ConversionAgentAssistant `json:"agentAssistants,omitzero"`
 	// Rename the event for this destination. A standard name (see conversions.capabilities.get) becomes that network's own name for it; a custom name is accepted where the network takes custom events. Not available for Google Ads, LinkedIn and X, which attribute every event to one conversion action, rule or event.
 	SendAs *string `json:"sendAs,omitempty"`
 }
@@ -3490,21 +3571,21 @@ type ConversionRule struct {
 // Stored setup only. Choose the relevant options and review access before acting. No provider checks or writes.
 type ConversionSetupPlan struct {
 	// One of: unavailable, choose_destination, review, verify.
-	Status  string                `json:"status"`
-	Steps   []ConversionSetupStep `json:"steps"`
-	Caveats []string              `json:"caveats"`
+	Status  ConversionSetupPlanStatus `json:"status"`
+	Steps   []ConversionSetupStep     `json:"steps"`
+	Caveats []string                  `json:"caveats"`
 }
 
 // ConversionSetupStep is a PubNio API object.
 type ConversionSetupStep struct {
 	// One of: option, review, verify.
-	Kind      string `json:"kind"`
-	Operation string `json:"operation"`
+	Kind      ConversionSetupStepKind `json:"kind"`
+	Operation string                  `json:"operation"`
 	// One of: ads.read, ads.manage, account.connect.
-	Permission string `json:"permission"`
-	OwnerOnly  bool   `json:"ownerOnly"`
+	Permission ConversionSetupStepPermission `json:"permission"`
+	OwnerOnly  bool                          `json:"ownerOnly"`
 	// One of: meta_ads, google_ads, tiktok_ads, linkedin_ads, snapchat_ads, pinterest_ads, reddit_ads, ga4, klaviyo, openai_capi, microsoft_capi, amazon_capi, x_capi.
-	Provider          *string              `json:"provider,omitempty"`
+	Provider          *ConversionProvider  `json:"provider,omitempty"`
 	ResourceID        *string              `json:"resourceId,omitempty"`
 	NativeOperationID *string              `json:"nativeOperationId,omitempty"`
 	CreateTag         *CreateConversionTag `json:"createTag,omitempty"`
@@ -3517,34 +3598,34 @@ type ConversionSetupTag struct {
 	TagID    string `json:"tagId"`
 	Hostname string `json:"hostname"`
 	// One of: pending, active, failed.
-	Status  string `json:"status"`
-	Enabled bool   `json:"enabled"`
+	Status  ConversionTagStatus `json:"status"`
+	Enabled bool                `json:"enabled"`
 	// One of: required, none.
-	Consent     string   `json:"consent"`
-	SiteDomains []string `json:"siteDomains"`
+	Consent     ConversionTagConsent `json:"consent"`
+	SiteDomains []string             `json:"siteDomains"`
 	// One of: review_disabled, verify_dns, repair_dns, inspect_error, review_consent, install, verify.
-	Action  string  `json:"action"`
-	Snippet *string `json:"snippet,omitempty"`
+	Action  ConversionSetupTagAction `json:"action"`
+	Snippet *string                  `json:"snippet,omitempty"`
 }
 
 // ConversionSkippedDestination is a PubNio API object.
 type ConversionSkippedDestination struct {
 	DestinationID string `json:"destinationId"`
 	// One of: meta_ads, google_ads, tiktok_ads, linkedin_ads, snapchat_ads, pinterest_ads, reddit_ads, ga4, klaviyo, openai_capi, microsoft_capi, amazon_capi, x_capi.
-	Provider string `json:"provider"`
+	Provider ConversionProvider `json:"provider"`
 	// One of: event_name_not_allowed, rules_not_matched, lead_source_network.
-	Code    string `json:"code"`
-	Message string `json:"message"`
+	Code    ConversionSkippedDestinationCode `json:"code"`
+	Message string                           `json:"message"`
 }
 
 // ConversionSource is a PubNio API object.
 type ConversionSource struct {
 	ID string `json:"id"`
 	// One of: stripe, shopify, woocommerce, hubspot, salesforce.
-	Kind    string  `json:"kind"`
-	Name    string  `json:"name"`
-	Store   *string `json:"store"`
-	Enabled bool    `json:"enabled"`
+	Kind    ConversionSourceKind `json:"kind"`
+	Name    string               `json:"name"`
+	Store   *string              `json:"store"`
+	Enabled bool                 `json:"enabled"`
 	// Paste this URL into the platform as the webhook's delivery URL.
 	WebhookURL string `json:"webhookUrl"`
 	// The events or topics to subscribe the platform's webhook to. Others are acknowledged and ignored.
@@ -3572,10 +3653,10 @@ type ConversionTag struct {
 	ID       string `json:"id"`
 	Hostname string `json:"hostname"`
 	// One of: pending, active, failed.
-	Status string `json:"status"`
+	Status ConversionTagStatus `json:"status"`
 	// One of: required, none.
-	Consent string `json:"consent"`
-	Enabled bool   `json:"enabled"`
+	Consent ConversionTagConsent `json:"consent"`
+	Enabled bool                 `json:"enabled"`
 	// Sites allowed to send events through this tag: a page on one of these domains or their subdomains. Defaults to the hostname's parent domain.
 	SiteDomains []string `json:"siteDomains"`
 	// Records to add at your DNS provider. The CNAME makes the hostname first-party; a TXT record appears only when the hostname's ownership needs it.
@@ -3599,9 +3680,9 @@ type ConversionTagDeleted struct {
 // ConversionTagDnsRecord is a PubNio API object.
 type ConversionTagDnsRecord struct {
 	// One of: CNAME, TXT.
-	Type  string `json:"type"`
-	Name  string `json:"name"`
-	Value string `json:"value"`
+	Type  ConversionTagDnsRecordType `json:"type"`
+	Name  string                     `json:"name"`
+	Value string                     `json:"value"`
 }
 
 // ConversionTagHealth is a PubNio API object.
@@ -3620,7 +3701,7 @@ type ConversionTagList struct {
 type ConversionUser struct {
 	// Raw email. PubNio trims, lowercases, and SHA-256 hashes it before storing or sending; the raw value is never kept.
 	Email *string `json:"email,omitempty"`
-	// Email already normalized as the network requires (trimmed, lowercase) and SHA-256 hashed as 64 hex characters. Send either email or emailSha256.
+	// Email already normalized as the network requires (for Reddit remove local-part dots and the plus suffix before hashing) and SHA-256 hashed as 64 hex characters. Send either email or emailSha256.
 	EmailSha256 *string `json:"emailSha256,omitempty"`
 	// Raw phone number in international format with the country code, for example +14155550100. Hashed before storing or sending.
 	Phone *string `json:"phone,omitempty"`
@@ -3638,9 +3719,9 @@ type ConversionUser struct {
 	City *string `json:"city,omitempty"`
 	// State or region. Send the two-letter code for US states, for example CA. Hashed like firstName.
 	State *string `json:"state,omitempty"`
-	// Postal or ZIP code. Hashed like firstName; US codes are cut to five digits.
+	// Postal or ZIP code. Hashed for matching. US ZIP+4 uses the first five digits. Amazon only receives five-digit ZIP hashes.
 	PostalCode *string `json:"postalCode,omitempty"`
-	// Two-letter ISO 3166-1 alpha-2 country code, for example US. Hashed like firstName.
+	// Two-letter ISO 3166-1 alpha-2 country code, for example US. Hashed for matching. Amazon also uses the country code for consent.
 	Country *string `json:"country,omitempty"`
 	// Date of birth as YYYY-MM-DD. Hashed like firstName.
 	DateOfBirth *string `json:"dateOfBirth,omitempty"`
@@ -3709,7 +3790,7 @@ type CorrectConversionEvent struct {
 type CreateAutomation struct {
 	Name string `json:"name"`
 	// One of: post_published, post_failed, post_takes_off, comment_received, ad_rule.
-	Trigger string             `json:"trigger"`
+	Trigger AutomationTrigger  `json:"trigger"`
 	Actions []AutomationAction `json:"actions"`
 	// Only these accounts. Empty or omitted means every account.
 	AccountIDs []string `json:"accountIds,omitzero"`
@@ -3720,9 +3801,9 @@ type CreateAutomation struct {
 	// comment_received: match this pattern (at most 100 characters, no nested quantifiers).
 	Regex *string `json:"regex,omitempty"`
 	// One of: likes, comments, shares, saves, views, impressions, reach, clicks, link_clicks, engagement.
-	Metric *string `json:"metric,omitempty"`
+	Metric *AutomationMetric `json:"metric,omitempty"`
 	// One of: gt, gte, lt, lte.
-	Operator *string `json:"operator,omitempty"`
+	Operator *AutomationOperator `json:"operator,omitempty"`
 	// post_takes_off: the value to reach.
 	Threshold *float64 `json:"threshold,omitempty"`
 	// post_takes_off: only posts published this recently. Default 48.
@@ -3735,15 +3816,14 @@ type CreateAutomation struct {
 
 // CreateComment is a PubNio API object.
 type CreateComment struct {
-	// Account that comments; derived when unambiguous.
 	AccountID *string `json:"accountId,omitempty"`
 	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
-	Provider *string `json:"provider,omitempty"`
+	Provider *Provider `json:"provider,omitempty"`
 	// Provider ID or permalink.
 	Target string `json:"target"`
 	// One of: post, comment.
-	TargetKind *string `json:"targetKind,omitempty"`
-	Text       string  `json:"text"`
+	TargetKind *TargetKind `json:"targetKind,omitempty"`
+	Text       string      `json:"text"`
 }
 
 // The same hostname again returns the existing tag. To change its settings, call conversions.tags.update.
@@ -3751,15 +3831,15 @@ type CreateConversionTag struct {
 	// A subdomain of your own site that will serve the tag, for example t.example.com. Lowercase; not an apex domain and not a PubNio domain.
 	Hostname string `json:"hostname"`
 	// One of: required, none.
-	Consent     *string  `json:"consent,omitempty"`
-	SiteDomains []string `json:"siteDomains,omitzero"`
+	Consent     *ConversionTagConsent `json:"consent,omitempty"`
+	SiteDomains []string              `json:"siteDomains,omitzero"`
 }
 
 // CreateFeedback is a PubNio API object.
 type CreateFeedback struct {
 	// One of: bug, feature_request, other.
-	Kind    string `json:"kind"`
-	Summary string `json:"summary"`
+	Kind    FeedbackKind `json:"kind"`
+	Summary string       `json:"summary"`
 	// What you did, what you expected, and what happened. Leave out secrets and API keys.
 	Details   *string `json:"details,omitempty"`
 	PostID    *string `json:"postId,omitempty"`
@@ -3773,10 +3853,11 @@ type CreateFeedback struct {
 
 // Send one selector: platforms, accounts, or targets. scheduledAt is the default time; targets[].scheduledAt overrides it per destination. isDraft saves the same body without submitting.
 type CreatePost struct {
+	ProfileID *string `json:"profileId,omitempty"`
 	// At most 128000 characters after trimming.
 	Text *string `json:"text,omitempty"`
 	// Publish to the workspace's one ready account for each selected platform. Use accounts or targets for an exact choice. An ambiguous platform returns candidate account IDs.
-	Platforms []string `json:"platforms,omitzero"`
+	Platforms []Provider `json:"platforms,omitzero"`
 	// Connected account IDs that receive the post, each at its provider's default placement.
 	Accounts []string `json:"accounts,omitzero"`
 	// Exact destinations. Each takes accountId plus optional text, media, scheduledAt, queueId, provider, placement, and per-provider settings.
@@ -3800,9 +3881,9 @@ type CreatePost struct {
 type CreatePostTarget struct {
 	AccountID string `json:"accountId"`
 	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
-	Provider *string `json:"provider,omitempty"`
+	Provider *Provider `json:"provider,omitempty"`
 	// One of: feed, reel, story, carousel, video, pin.
-	Placement *string `json:"placement,omitempty"`
+	Placement *Placement `json:"placement,omitempty"`
 	// Replace the post text for this destination. Omit to use the post text.
 	Text   *string  `json:"text,omitempty"`
 	Thread []string `json:"thread,omitzero"`
@@ -3817,6 +3898,10 @@ type CreatePostTarget struct {
 
 // CreatePostTargetSettings is a PubNio API object.
 type CreatePostTargetSettings struct {
+	// Ready WebVTT workspace file for the root video.
+	CaptionsMediaID *string `json:"captionsMediaId,omitempty"`
+	// Facebook caption locale, e.g. en-US (default) or pt-BR. Requires captionsMediaId.
+	CaptionsLanguage   *string  `json:"captionsLanguage,omitempty"`
 	FirstComment       *string  `json:"firstComment,omitempty"`
 	Thread             []string `json:"thread,omitzero"`
 	AltText            *string  `json:"altText,omitempty"`
@@ -3825,6 +3910,8 @@ type CreatePostTargetSettings struct {
 	Link               *string  `json:"link,omitempty"`
 	TextFormatPresetID *string  `json:"textFormatPresetId,omitempty"`
 	AlbumID            *string  `json:"albumId,omitempty"`
+	// Ready JPEG or PNG workspace image for the video cover.
+	ThumbnailMediaID *string `json:"thumbnailMediaId,omitempty"`
 	// The post title. Omit it when the text starts with a '# ' heading, which becomes the title and is removed from the body.
 	Title                  *string                                     `json:"title,omitempty"`
 	IsAiGenerated          *bool                                       `json:"isAiGenerated,omitempty"`
@@ -3847,22 +3934,21 @@ type CreatePostTargetSettings struct {
 	// Organic LinkedIn poll. Include post text and omit media, altText, and documentTitle.
 	Poll *CreatePostTargetSettingsPoll3 `json:"poll,omitempty"`
 	// One of: PUBLIC, CONNECTIONS.
-	Visibility       *string `json:"visibility,omitempty"`
-	DocumentTitle    *string `json:"documentTitle,omitempty"`
-	Subreddit        *string `json:"subreddit,omitempty"`
-	FlairID          *string `json:"flairId,omitempty"`
-	FlairText        *string `json:"flairText,omitempty"`
-	Nsfw             *bool   `json:"nsfw,omitempty"`
-	Spoiler          *bool   `json:"spoiler,omitempty"`
-	SendReplies      *bool   `json:"sendReplies,omitempty"`
-	ThumbnailMediaID *string `json:"thumbnailMediaId,omitempty"`
+	Visibility    *Visibility `json:"visibility,omitempty"`
+	DocumentTitle *string     `json:"documentTitle,omitempty"`
+	Subreddit     *string     `json:"subreddit,omitempty"`
+	FlairID       *string     `json:"flairId,omitempty"`
+	FlairText     *string     `json:"flairText,omitempty"`
+	Nsfw          *bool       `json:"nsfw,omitempty"`
+	Spoiler       *bool       `json:"spoiler,omitempty"`
+	SendReplies   *bool       `json:"sendReplies,omitempty"`
 	// One of: story, saved_story, spotlight.
-	ContentType *string `json:"contentType,omitempty"`
-	Description *string `json:"description,omitempty"`
-	Locale      *string `json:"locale,omitempty"`
+	ContentType *ContentType `json:"contentType,omitempty"`
+	Description *string      `json:"description,omitempty"`
+	Locale      *string      `json:"locale,omitempty"`
 	// Who may reply to the root X post. Omit for the provider default.
 	// One of: following, mentionedUsers, subscribers, verified.
-	ReplySettings *string `json:"replySettings,omitempty"`
+	ReplySettings *ReplySettings `json:"replySettings,omitempty"`
 	// Native quotes require an X Enterprise app. With PubNio's current app, omit this field and put the X post URL in the text.
 	QuotePostID *string `json:"quotePostId,omitempty"`
 	// X user ID strings to tag on root post photos (JPEG, PNG, or WebP).
@@ -3870,54 +3956,50 @@ type CreatePostTargetSettings struct {
 	PlaceID            *string                `json:"placeId,omitempty"`
 	Article            *XArticleDraftSettings `json:"article,omitempty"`
 	// One of: public, unlisted, private.
-	PrivacyStatus *string `json:"privacyStatus,omitempty"`
+	PrivacyStatus *PrivacyStatus `json:"privacyStatus,omitempty"`
 	// Tag names.
 	Tags                   []string `json:"tags,omitzero"`
 	CategoryID             *string  `json:"categoryId,omitempty"`
 	MadeForKids            *bool    `json:"madeForKids,omitempty"`
 	ContainsSyntheticMedia *bool    `json:"containsSyntheticMedia,omitempty"`
-	// A ready SRT or WebVTT workspace file PubNio uploads as a caption track after the video is created. A caption failure never fails the post; the delivery reports `captions`.
-	CaptionsMediaID *string `json:"captionsMediaId,omitempty"`
-	// The BCP-47 language of the caption track (default en). Requires captionsMediaId.
-	CaptionsLanguage  *string `json:"captionsLanguage,omitempty"`
-	NotifySubscribers *bool   `json:"notifySubscribers,omitempty"`
+	NotifySubscribers      *bool    `json:"notifySubscribers,omitempty"`
 	// One of: youtube, creativeCommon.
-	License             *string `json:"license,omitempty"`
-	Embeddable          *bool   `json:"embeddable,omitempty"`
-	PublicStatsViewable *bool   `json:"publicStatsViewable,omitempty"`
+	License             *License `json:"license,omitempty"`
+	Embeddable          *bool    `json:"embeddable,omitempty"`
+	PublicStatsViewable *bool    `json:"publicStatsViewable,omitempty"`
 	// One of: PUBLIC_TO_EVERYONE, MUTUAL_FOLLOW_FRIENDS, FOLLOWER_OF_CREATOR, SELF_ONLY.
-	Privacy *string `json:"privacy,omitempty"`
+	Privacy *Privacy `json:"privacy,omitempty"`
 	// One of: none, own_brand, paid_partnership.
-	CommercialDisclosure *string `json:"commercialDisclosure,omitempty"`
-	DisableComment       *bool   `json:"disableComment,omitempty"`
+	CommercialDisclosure *CommercialDisclosure `json:"commercialDisclosure,omitempty"`
+	DisableComment       *bool                 `json:"disableComment,omitempty"`
 	// One of: video, photo.
-	Format        *string `json:"format,omitempty"`
-	DisableDuet   *bool   `json:"disableDuet,omitempty"`
-	DisableStitch *bool   `json:"disableStitch,omitempty"`
-	CoverIndex    *int    `json:"coverIndex,omitempty"`
-	AutoAddMusic  *bool   `json:"autoAddMusic,omitempty"`
+	Format        *CreatePostTargetSettingsFormat `json:"format,omitempty"`
+	DisableDuet   *bool                           `json:"disableDuet,omitempty"`
+	DisableStitch *bool                           `json:"disableStitch,omitempty"`
+	CoverIndex    *int                            `json:"coverIndex,omitempty"`
+	AutoAddMusic  *bool                           `json:"autoAddMusic,omitempty"`
 	// One of: standard, event, offer.
-	TopicType  *string `json:"topicType,omitempty"`
-	StartsAt   *string `json:"startsAt,omitempty"`
-	EndsAt     *string `json:"endsAt,omitempty"`
-	CouponCode *string `json:"couponCode,omitempty"`
-	RedeemURL  *string `json:"redeemUrl,omitempty"`
-	Terms      *string `json:"terms,omitempty"`
+	TopicType  *TopicType `json:"topicType,omitempty"`
+	StartsAt   *string    `json:"startsAt,omitempty"`
+	EndsAt     *string    `json:"endsAt,omitempty"`
+	CouponCode *string    `json:"couponCode,omitempty"`
+	RedeemURL  *string    `json:"redeemUrl,omitempty"`
+	Terms      *string    `json:"terms,omitempty"`
 	// One of: book, order, shop, learn_more, sign_up, call.
-	CallToAction    *string `json:"callToAction,omitempty"`
-	CallToActionURL *string `json:"callToActionUrl,omitempty"`
+	CallToAction    *CallToAction `json:"callToAction,omitempty"`
+	CallToActionURL *string       `json:"callToActionUrl,omitempty"`
 	// A short summary. Omit it and WordPress derives one.
 	Excerpt *string `json:"excerpt,omitempty"`
 	// The URL slug. Omit it and WordPress picks one.
 	Slug *string `json:"slug,omitempty"`
 	// publish (the default), draft, or pending review. A user who cannot publish needs pending.
 	// One of: publish, draft, pending.
-	Status *string `json:"status,omitempty"`
-	// Category names. A name matches an existing category exactly, ignoring case.
+	Status *WordPressFeedSettingsStatus `json:"status,omitempty"`
+	// Category names. Match by exact name ignoring case, then by slug.
 	Categories []string `json:"categories,omitzero"`
 	// Which missing terms to create: none, tags (the default), or all.
 	// One of: none, tags, all.
-	CreateTerms *string `json:"createTerms,omitempty"`
+	CreateTerms *CreateTerms `json:"createTerms,omitempty"`
 }
 
 // CreatePostTargetSettingsAudioConfiguration is a PubNio API object.
@@ -3932,7 +4014,7 @@ type CreatePostTargetSettingsPoll struct {
 	Question string   `json:"question"`
 	Options  []string `json:"options"`
 	// One of: ONE_DAY, THREE_DAYS, SEVEN_DAYS, FOURTEEN_DAYS.
-	Duration string `json:"duration"`
+	Duration Duration `json:"duration"`
 }
 
 // CreatePostTargetSettingsPoll2 is a PubNio API object.
@@ -3946,8 +4028,8 @@ type CreatePostTargetSettingsPoll3 struct {
 	Question *string  `json:"question,omitempty"`
 	Options  []string `json:"options"`
 	// One of: ONE_DAY, THREE_DAYS, SEVEN_DAYS, FOURTEEN_DAYS.
-	Duration        *string `json:"duration,omitempty"`
-	DurationMinutes *int    `json:"durationMinutes,omitempty"`
+	Duration        *Duration `json:"duration,omitempty"`
+	DurationMinutes *int      `json:"durationMinutes,omitempty"`
 }
 
 // CreatePostTargetSettingsSlides is a PubNio API object.
@@ -3959,7 +4041,7 @@ type CreatePostTargetSettingsSlides struct {
 // CreatePostTargetSettingsTrial is a PubNio API object.
 type CreatePostTargetSettingsTrial struct {
 	// One of: MANUAL, SS_PERFORMANCE.
-	GraduationStrategy string `json:"graduationStrategy"`
+	GraduationStrategy GraduationStrategy `json:"graduationStrategy"`
 }
 
 // CreatePostTargetSettingsUserTags is a PubNio API object.
@@ -4002,15 +4084,17 @@ type CreateQueueBlackout struct {
 type CredentialInfo struct {
 	// api_key for a workspace API key, user for a signed-in person or an OAuth session.
 	// One of: api_key, user.
-	Actor string              `json:"actor"`
+	Actor Actor               `json:"actor"`
 	User  *CredentialInfoUser `json:"user"`
 	Key   *CredentialInfoKey  `json:"key"`
 	// The workspace the permissions apply to: a key's own, or a signed-in person's only workspace. Null for a person with several; read them with workspaces.list.
 	Workspace *CredentialInfoWorkspace `json:"workspace"`
 	// Every permission the credential holds in that workspace.
-	Permissions []string `json:"permissions"`
+	Permissions []Permission `json:"permissions"`
 	// The workspace plan and this period's publish use, so an agent can tell whether a publish will be billed or blocked.
 	Billing *CredentialInfoBilling `json:"billing"`
+	// Operations unavailable to a profile-scoped key regardless of permissions.
+	ScopeUnsupported []string `json:"scopeUnsupported"`
 	// Operation IDs this credential can never call because they need a signed-in person. Empty for a person. Hand these to a person with the link in the human_actor_required problem.
 	HumanOnly []string `json:"humanOnly"`
 	// Operations this credential could call with a permission or the owner role it lacks, grouped by the permission. Ask a workspace owner for a key or role that holds it.
@@ -4021,32 +4105,34 @@ type CredentialInfo struct {
 // CredentialInfoBilling is a PubNio API object.
 type CredentialInfoBilling struct {
 	// One of: payg, pro, platform, enterprise.
-	Plan string `json:"plan"`
+	Plan Plan `json:"plan"`
 	// One of: active, trialing, past_due, canceled, incomplete, unpaid.
-	Status string `json:"status"`
+	Status WebhookEventDataStatus `json:"status"`
 	// One of: ok, payment_required, insufficient_credit, spend_cap_reached.
-	PaymentStatus     string `json:"paymentStatus"`
-	IncludedPublishes int    `json:"includedPublishes"`
-	UsedPublishes     int    `json:"usedPublishes"`
-	CreditBalance     Money  `json:"creditBalance"`
-	PeriodEnd         string `json:"periodEnd"`
+	PaymentStatus     PaymentStatus `json:"paymentStatus"`
+	IncludedPublishes int           `json:"includedPublishes"`
+	UsedPublishes     int           `json:"usedPublishes"`
+	CreditBalance     Money         `json:"creditBalance"`
+	PeriodEnd         string        `json:"periodEnd"`
 }
 
 // CredentialInfoKey is a PubNio API object.
 type CredentialInfoKey struct {
-	ID        string   `json:"id"`
-	Name      string   `json:"name"`
-	Prefix    string   `json:"prefix"`
-	Scopes    []string `json:"scopes"`
-	CreatedAt string   `json:"createdAt"`
-	ExpiresAt *string  `json:"expiresAt"`
+	ID     string          `json:"id"`
+	Name   string          `json:"name"`
+	Prefix string          `json:"prefix"`
+	Scopes []KeyPermission `json:"scopes"`
+	// Active profile grants. Null means workspace-wide; an empty list grants no profiles.
+	ProfileIDs []string `json:"profileIds"`
+	CreatedAt  string   `json:"createdAt"`
+	ExpiresAt  *string  `json:"expiresAt"`
 }
 
 // CredentialInfoMissingPermissions is a PubNio API object.
 type CredentialInfoMissingPermissions struct {
 	// One of: workspace.read, post.draft, post.publish, post.approve, inbox.engage, ads.read, ads.manage, ads.native, ads.spend, account.connect, members.manage, keys.manage, workspace.manage, billing.manage.
-	Permission string   `json:"permission"`
-	Operations []string `json:"operations"`
+	Permission Permission `json:"permission"`
+	Operations []string   `json:"operations"`
 }
 
 // CredentialInfoUser is a PubNio API object.
@@ -4061,7 +4147,53 @@ type CredentialInfoWorkspace struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
 	// One of: owner, editor, contributor.
-	Role *string `json:"role"`
+	Role *WorkspaceRole `json:"role"`
+	// When set, this bundle replaces all fixed contributor permissions.
+	CustomRole Nullable[string] `json:"customRole,omitzero"`
+	// Null is workspace-wide. An empty array grants no accounts. Omitted fields retain their current value on update.
+	AccountIDs Nullable[[]string] `json:"accountIds,omitzero"`
+}
+
+// DecodedError is a PubNio API object.
+type DecodedError struct {
+	// One of: none, ambiguous, exact.
+	Match         DecodedErrorMatch    `json:"match"`
+	Providers     []string             `json:"providers,omitzero"`
+	Provider      *string              `json:"provider,omitempty"`
+	Code          *string              `json:"code,omitempty"`
+	Subcode       *string              `json:"subcode,omitempty"`
+	Name          *string              `json:"name,omitempty"`
+	HTTPStatus    *string              `json:"httpStatus,omitempty"`
+	Meaning       *DecodedErrorMeaning `json:"meaning,omitempty"`
+	Cause         *string              `json:"cause,omitempty"`
+	Fix           *string              `json:"fix,omitempty"`
+	RetrySafety   *string              `json:"retrySafety,omitempty"`
+	Outcome       *string              `json:"outcome,omitempty"`
+	Docs          *string              `json:"docs,omitempty"`
+	ReferenceOnly *bool                `json:"referenceOnly,omitempty"`
+}
+
+// DecodedErrorMeaning is a PubNio API object.
+type DecodedErrorMeaning struct {
+	Value      string                    `json:"value"`
+	VerifiedAt string                    `json:"verifiedAt"`
+	Source     DecodedErrorMeaningSource `json:"source"`
+}
+
+// DecodedErrorMeaningSource is a PubNio API object.
+type DecodedErrorMeaningSource struct {
+	URL   string  `json:"url"`
+	Title string  `json:"title"`
+	Quote *string `json:"quote,omitempty"`
+}
+
+// DecodeProviderErrorRequest is a PubNio API object.
+type DecodeProviderErrorRequest struct {
+	Provider *string `json:"provider,omitempty"`
+	// Exact code, including a subcode as code/subcode when present.
+	Code any `json:"code,omitzero"`
+	// Redacted provider response as a JSON object or JSON text. Remove credentials first.
+	Body any `json:"body,omitzero"`
 }
 
 // DeliveryAttemptSelection is a PubNio API object.
@@ -4106,15 +4238,15 @@ type DeliveryStatus struct {
 	Timezone       *string `json:"timezone,omitempty"`
 	Revision       int     `json:"revision"`
 	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
-	Provider string `json:"provider"`
+	Provider Provider `json:"provider"`
 	// One of: feed, reel, story, carousel, video, pin.
-	Placement string `json:"placement"`
+	Placement Placement `json:"placement"`
 	// One of: scheduled, queued, submitting, confirming, published, provider_draft, failed, unresolved, cancelled, removed.
-	Status      string               `json:"status"`
+	Status      DeliveryStatusStatus `json:"status"`
 	ProviderRef *DeliveryProviderRef `json:"providerRef,omitempty"`
 	URL         *string              `json:"url,omitempty"`
-	// One of: authorization_changed, account_not_ready, credential_unavailable, media_preparation_failed, video_compression_failed, audio_unavailable, provider_rejected, post_rejected, tiktok_settings_unavailable, tiktok_settings_not_allowed, tiktok_processing_failed, submission_uncertain, confirmation_unavailable, billing_inactive, spend_cap_reached, insufficient_credit, provider_rate_limited, provider_unavailable, permission_missing, term_ambiguous, category_not_found, tag_not_found.
-	Issue *string `json:"issue,omitempty"`
+	Issue       *Issue               `json:"issue,omitempty"`
+	Candidates  []string             `json:"candidates,omitzero"`
 	// Seconds remaining in the provider-requested wait on a failed attempt. Zero means that wait elapsed. Omitted if no wait was specified.
 	RetryAfterSeconds *int    `json:"retryAfterSeconds,omitempty"`
 	CanRetry          bool    `json:"canRetry"`
@@ -4122,10 +4254,10 @@ type DeliveryStatus struct {
 	NextAction        *string `json:"nextAction,omitempty"`
 	// Progress of the follow-up comments after the post publishes: the first comment, or the thread of a Facebook, LinkedIn, or Threads post. Omitted when none was requested. pending and sending are in progress, posted means every comment went out, failed means a comment was rejected, and unresolved means the provider did not confirm.
 	// One of: pending, sending, posted, failed, unresolved.
-	FirstComment *string `json:"firstComment,omitempty"`
+	FirstComment *FirstComment `json:"firstComment,omitempty"`
 	// Outcome of the caption track requested with captionsMediaId. Omitted when none was requested. uploaded means YouTube accepted the track, failed means it rejected or did not confirm the upload, and permission_required means the connected channel has not granted the captions scope. The video is published in every case, and PubNio does not retry the caption upload.
 	// One of: uploaded, failed, permission_required.
-	Captions       *string                       `json:"captions,omitempty"`
+	Captions       *Captions                     `json:"captions,omitempty"`
 	LastChange     *LastChange                   `json:"lastChange,omitempty"`
 	AutomaticRetry *DeliveryStatusAutomaticRetry `json:"automaticRetry,omitempty"`
 }
@@ -4141,7 +4273,7 @@ type DestinationSelection struct {
 	AccountID string `json:"accountId"`
 	// Omit to select the draft's only destination for this account.
 	// One of: feed, reel, story, carousel, video, pin.
-	Placement   *string          `json:"placement,omitempty"`
+	Placement   *Placement       `json:"placement,omitempty"`
 	ScheduledAt Nullable[string] `json:"scheduledAt,omitzero"`
 	QueueID     *string          `json:"queueId,omitempty"`
 }
@@ -4157,9 +4289,9 @@ type DeviceAuthorization struct {
 	// Seconds until the codes stop working.
 	ExpiresIn int `json:"expiresIn"`
 	// The least seconds between polls when you send waitSeconds: 0. A poll with waitSeconds at or above this needs no pause.
-	Interval   int      `json:"interval"`
-	Scopes     []string `json:"scopes"`
-	NextAction string   `json:"nextAction"`
+	Interval   int             `json:"interval"`
+	Scopes     []KeyPermission `json:"scopes"`
+	NextAction string          `json:"nextAction"`
 }
 
 // DeviceToken is a PubNio API object.
@@ -4200,11 +4332,11 @@ type Explanation struct {
 // ExplanationAction is a PubNio API object.
 type ExplanationAction struct {
 	// One of: api, human, wait.
-	Kind        string  `json:"kind"`
-	Summary     string  `json:"summary"`
-	OperationID *string `json:"operationId,omitempty"`
+	Kind        ExplanationActionKind `json:"kind"`
+	Summary     string                `json:"summary"`
+	OperationID *string               `json:"operationId,omitempty"`
 	// One of: GET, POST, PATCH, DELETE.
-	Method *string `json:"method,omitempty"`
+	Method *Method `json:"method,omitempty"`
 	// The request path with every ID filled in, query included.
 	Path *string        `json:"path,omitempty"`
 	Body map[string]any `json:"body,omitzero"`
@@ -4222,7 +4354,7 @@ type ExplanationCause struct {
 	Summary string `json:"summary"`
 	// Who can fix it: you (the caller), a signed-in person, the provider (wait), PubNio, or none when nothing is wrong.
 	// One of: you, person, provider, pubnio, none.
-	Owner string `json:"owner"`
+	Owner Owner `json:"owner"`
 	// The docs page of the matching problem type, when one exists.
 	ProblemType *string `json:"problemType,omitempty"`
 }
@@ -4236,19 +4368,43 @@ type ExplanationEvidence struct {
 // ExplanationSubject is a PubNio API object.
 type ExplanationSubject struct {
 	// One of: post_target, account.
-	Kind      string  `json:"kind"`
-	AccountID string  `json:"accountId"`
-	Provider  string  `json:"provider"`
-	PostID    *string `json:"postId,omitempty"`
-	TargetID  *string `json:"targetId,omitempty"`
-	AttemptID *string `json:"attemptId,omitempty"`
-	Revision  *int    `json:"revision,omitempty"`
+	Kind      ExplanationSubjectKind `json:"kind"`
+	AccountID string                 `json:"accountId"`
+	Provider  AccountProvider        `json:"provider"`
+	PostID    *string                `json:"postId,omitempty"`
+	TargetID  *string                `json:"targetId,omitempty"`
+	AttemptID *string                `json:"attemptId,omitempty"`
+	Revision  *int                   `json:"revision,omitempty"`
 	// One of: scheduled, queued, submitting, confirming, published, provider_draft, failed, unresolved, cancelled, removed.
-	Status *string `json:"status,omitempty"`
+	Status *DeliveryStatusStatus `json:"status,omitempty"`
+}
+
+// ExternalPost is a PubNio API object.
+type ExternalPost struct {
+	// One of: provider.
+	Source ExternalPostSource `json:"source"`
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	Provider       Provider `json:"provider"`
+	AccountID      string   `json:"accountId"`
+	ProviderPostID string   `json:"providerPostId"`
+	PublishedAt    *string  `json:"publishedAt"`
+	Text           *string  `json:"text"`
+	Permalink      *string  `json:"permalink"`
+}
+
+// ExternalPostList is a PubNio API object.
+type ExternalPostList struct {
+	Data       []ExternalPost `json:"data"`
+	HasMore    bool           `json:"hasMore"`
+	NextCursor *string        `json:"nextCursor,omitempty"`
 }
 
 // FacebookFeedSettings is a PubNio API object.
 type FacebookFeedSettings struct {
+	// Ready SRT workspace file to upload before publishing the video.
+	CaptionsMediaID *string `json:"captionsMediaId,omitempty"`
+	// Facebook caption locale, e.g. en-US (default) or pt-BR. Requires captionsMediaId.
+	CaptionsLanguage   *string  `json:"captionsLanguage,omitempty"`
 	FirstComment       *string  `json:"firstComment,omitempty"`
 	Thread             []string `json:"thread,omitzero"`
 	NativeDraft        *bool    `json:"nativeDraft,omitempty"`
@@ -4260,6 +4416,12 @@ type FacebookFeedSettings struct {
 
 // FacebookReelSettings is a PubNio API object.
 type FacebookReelSettings struct {
+	// Ready JPEG or PNG workspace image for the video cover.
+	ThumbnailMediaID *string `json:"thumbnailMediaId,omitempty"`
+	// Ready SRT workspace file to upload before publishing the video.
+	CaptionsMediaID *string `json:"captionsMediaId,omitempty"`
+	// Facebook caption locale, e.g. en-US (default) or pt-BR. Requires captionsMediaId.
+	CaptionsLanguage    *string  `json:"captionsLanguage,omitempty"`
 	FirstComment        *string  `json:"firstComment,omitempty"`
 	Thread              []string `json:"thread,omitzero"`
 	NativeDraft         *bool    `json:"nativeDraft,omitempty"`
@@ -4278,33 +4440,33 @@ type FacebookStorySettings struct {
 type FeedbackReceipt struct {
 	ID string `json:"id"`
 	// One of: received.
-	Status         string `json:"status"`
-	IdempotencyKey string `json:"idempotencyKey"`
-	CreatedAt      string `json:"createdAt"`
+	Status         FeedbackReceiptStatus `json:"status"`
+	IdempotencyKey string                `json:"idempotencyKey"`
+	CreatedAt      string                `json:"createdAt"`
 }
 
 // GoogleBusinessFeedSettings is a PubNio API object.
 type GoogleBusinessFeedSettings struct {
 	// One of: standard, event, offer.
-	TopicType  *string `json:"topicType,omitempty"`
-	Title      *string `json:"title,omitempty"`
-	StartsAt   *string `json:"startsAt,omitempty"`
-	EndsAt     *string `json:"endsAt,omitempty"`
-	CouponCode *string `json:"couponCode,omitempty"`
-	RedeemURL  *string `json:"redeemUrl,omitempty"`
-	Terms      *string `json:"terms,omitempty"`
+	TopicType  *TopicType `json:"topicType,omitempty"`
+	Title      *string    `json:"title,omitempty"`
+	StartsAt   *string    `json:"startsAt,omitempty"`
+	EndsAt     *string    `json:"endsAt,omitempty"`
+	CouponCode *string    `json:"couponCode,omitempty"`
+	RedeemURL  *string    `json:"redeemUrl,omitempty"`
+	Terms      *string    `json:"terms,omitempty"`
 	// One of: book, order, shop, learn_more, sign_up, call.
-	CallToAction    *string `json:"callToAction,omitempty"`
-	CallToActionURL *string `json:"callToActionUrl,omitempty"`
+	CallToAction    *CallToAction `json:"callToAction,omitempty"`
+	CallToActionURL *string       `json:"callToActionUrl,omitempty"`
 }
 
 // InboxAccountCapabilities is a PubNio API object.
 type InboxAccountCapabilities struct {
-	AccountID string `json:"accountId"`
-	ProfileID string `json:"profileId"`
-	Provider  string `json:"provider"`
+	AccountID string          `json:"accountId"`
+	ProfileID string          `json:"profileId"`
+	Provider  AccountProvider `json:"provider"`
 	// One of: social_page, social_account, social_board, social_channel, ad_account.
-	AccountKind         string                               `json:"accountKind"`
+	AccountKind         AccountKind                          `json:"accountKind"`
 	Enabled             bool                                 `json:"enabled"`
 	PublishingReadiness AccountReadiness                     `json:"publishingReadiness"`
 	AccountCapabilities []AccountCapability                  `json:"accountCapabilities"`
@@ -4324,34 +4486,34 @@ type InboxAccountCapabilitiesDeliveryGap struct {
 	From string `json:"from"`
 	To   string `json:"to"`
 	// One of: review_on_x.
-	Action string `json:"action"`
+	Action InboxAccountCapabilitiesDeliveryGapAction `json:"action"`
 }
 
 // InboxActionItem is a PubNio API object.
 type InboxActionItem struct {
 	// One of: conversation, comment, mention, review.
-	Kind        string            `json:"kind"`
-	TargetID    string            `json:"targetId"`
-	ThreadID    *string           `json:"threadId"`
-	AccountID   string            `json:"accountId"`
-	Provider    string            `json:"provider"`
-	ReceivedAt  string            `json:"receivedAt"`
-	Preview     *string           `json:"preview"`
-	ReplyWindow *InboxReplyWindow `json:"replyWindow"`
+	Kind        InboxActionItemKind `json:"kind"`
+	TargetID    string              `json:"targetId"`
+	ThreadID    *string             `json:"threadId"`
+	AccountID   string              `json:"accountId"`
+	Provider    AccountProvider     `json:"provider"`
+	ReceivedAt  string              `json:"receivedAt"`
+	Preview     *string             `json:"preview"`
+	ReplyWindow *InboxReplyWindow   `json:"replyWindow"`
 	// One of: window_closing, negative_review, awaiting_reply, template_required, window_closed, unreachable, capability_unavailable, permission_required.
-	Reason string `json:"reason"`
+	Reason InboxActionItemReason `json:"reason"`
 	// One of: inbox.messages.send, inbox.comments.reply, inbox.mentions.reply, inbox.reviews.reply, inbox.templates.list, inbox.capabilities.get.
-	NextOperation *string `json:"nextOperation"`
+	NextOperation *NextOperation `json:"nextOperation"`
 }
 
 // InboxActionItems is a PubNio API object.
 type InboxActionItems struct {
 	CheckedAt string `json:"checkedAt"`
 	// One of: inbox.engage.
-	RequiredReplyPermission string            `json:"requiredReplyPermission"`
-	HasReplyPermission      bool              `json:"hasReplyPermission"`
-	Truncated               bool              `json:"truncated"`
-	Data                    []InboxActionItem `json:"data"`
+	RequiredReplyPermission RequiredReplyPermission `json:"requiredReplyPermission"`
+	HasReplyPermission      bool                    `json:"hasReplyPermission"`
+	Truncated               bool                    `json:"truncated"`
+	Data                    []InboxActionItem       `json:"data"`
 }
 
 // InboxAttachment is a PubNio API object.
@@ -4359,12 +4521,12 @@ type InboxAttachment struct {
 	ID        string `json:"id"`
 	MessageID string `json:"messageId"`
 	// One of: image, video, audio, file, unknown.
-	Kind            string   `json:"kind"`
-	MimeType        *string  `json:"mimeType"`
-	SizeBytes       *int     `json:"sizeBytes"`
-	Width           *int     `json:"width"`
-	Height          *int     `json:"height"`
-	DurationSeconds *float64 `json:"durationSeconds"`
+	Kind            InboxAttachmentKind `json:"kind"`
+	MimeType        *string             `json:"mimeType"`
+	SizeBytes       *int                `json:"sizeBytes"`
+	Width           *int                `json:"width"`
+	Height          *int                `json:"height"`
+	DurationSeconds *float64            `json:"durationSeconds"`
 	// Workspace-scoped PubNio attachment URL. It never contains a provider URL or token.
 	URL       string `json:"url"`
 	CreatedAt string `json:"createdAt"`
@@ -4378,17 +4540,17 @@ type InboxCapabilities struct {
 // InboxChannelCapability is a PubNio API object.
 type InboxChannelCapability struct {
 	// One of: conversation, message, comment_thread, comment, mention.
-	Resource     string   `json:"resource"`
-	Supported    bool     `json:"supported"`
-	Operations   []string `json:"operations"`
-	Attachments  bool     `json:"attachments"`
-	QuickReplies bool     `json:"quickReplies"`
-	Buttons      bool     `json:"buttons"`
-	ReadReceipts bool     `json:"readReceipts"`
-	Moderation   bool     `json:"moderation"`
+	Resource     Resource     `json:"resource"`
+	Supported    bool         `json:"supported"`
+	Operations   []Operations `json:"operations"`
+	Attachments  bool         `json:"attachments"`
+	QuickReplies bool         `json:"quickReplies"`
+	Buttons      bool         `json:"buttons"`
+	ReadReceipts bool         `json:"readReceipts"`
+	Moderation   bool         `json:"moderation"`
 	// One of: webhook, polling, webhook_with_reconciliation.
-	SyncMode     string `json:"syncMode"`
-	BackfillDays int    `json:"backfillDays"`
+	SyncMode     SyncMode `json:"syncMode"`
+	BackfillDays int      `json:"backfillDays"`
 	// The most characters one text reply carries. A longer one is refused before it is sent.
 	MaxTextLength *int                               `json:"maxTextLength,omitempty"`
 	MissingScopes []string                           `json:"missingScopes"`
@@ -4399,9 +4561,9 @@ type InboxChannelCapability struct {
 // InboxChannelCapabilityUnavailable is a PubNio API object.
 type InboxChannelCapabilityUnavailable struct {
 	// One of: provider_subscription_limit, quality_low, number_restricted, missing_scopes, needs_reconnect, webhook_invalid, subscription_pending, plan_required, insufficient_credit, spend_cap_reached.
-	Reason string `json:"reason"`
+	Reason ReplyUnavailable `json:"reason"`
 	// One of: contact_pubnio, reconnect_account, wait_for_repair, upgrade_plan, add_credit, raise_spend_cap, review_in_meta.
-	Action string `json:"action"`
+	Action InboxChannelCapabilityUnavailableAction `json:"action"`
 }
 
 // InboxComment is a PubNio API object.
@@ -4409,7 +4571,7 @@ type InboxComment struct {
 	ID                string           `json:"id"`
 	ThreadID          string           `json:"threadId"`
 	AccountID         string           `json:"accountId"`
-	Provider          string           `json:"provider"`
+	Provider          AccountProvider  `json:"provider"`
 	ParentCommentID   *string          `json:"parentCommentId"`
 	Author            InboxParticipant `json:"author"`
 	Text              *string          `json:"text"`
@@ -4429,22 +4591,49 @@ type InboxComment struct {
 	CreatedAt         string           `json:"createdAt"`
 }
 
+// InboxCommentResult is a PubNio API object.
+type InboxCommentResult struct {
+	ID                string           `json:"id"`
+	ThreadID          string           `json:"threadId"`
+	AccountID         string           `json:"accountId"`
+	Provider          AccountProvider  `json:"provider"`
+	ParentCommentID   *string          `json:"parentCommentId"`
+	Author            InboxParticipant `json:"author"`
+	Text              *string          `json:"text"`
+	LikeCount         int              `json:"likeCount"`
+	ReplyCount        int              `json:"replyCount"`
+	LikedByAccount    bool             `json:"likedByAccount"`
+	Hidden            bool             `json:"hidden"`
+	CanReply          bool             `json:"canReply"`
+	CanHide           bool             `json:"canHide"`
+	CanLike           bool             `json:"canLike"`
+	CanDelete         bool             `json:"canDelete"`
+	Permalink         *string          `json:"permalink"`
+	ActionID          *string          `json:"actionId"`
+	ProviderCreatedAt string           `json:"providerCreatedAt"`
+	ProviderUpdatedAt *string          `json:"providerUpdatedAt"`
+	DeletedAt         *string          `json:"deletedAt"`
+	CreatedAt         string           `json:"createdAt"`
+	// Recorded workspace key or user, including delegated access. Null when no single principal is recorded.
+	RequestedBy *RequestedBy `json:"requestedBy"`
+}
+
 // InboxCommentThread is a PubNio API object.
 type InboxCommentThread struct {
-	ID             string         `json:"id"`
-	WorkspaceID    string         `json:"workspaceId"`
-	AccountID      string         `json:"accountId"`
-	Provider       string         `json:"provider"`
-	ProviderPostID string         `json:"providerPostId"`
-	PostID         *string        `json:"postId"`
-	Permalink      *string        `json:"permalink"`
-	Caption        *string        `json:"caption"`
-	CommentCount   int            `json:"commentCount"`
-	UnreadCount    int            `json:"unreadCount"`
-	LastCommentAt  *string        `json:"lastCommentAt"`
-	LastReadAt     *string        `json:"lastReadAt"`
-	Freshness      InboxFreshness `json:"freshness"`
-	CreatedAt      string         `json:"createdAt"`
+	ID             string          `json:"id"`
+	WorkspaceID    string          `json:"workspaceId"`
+	AccountID      string          `json:"accountId"`
+	Provider       AccountProvider `json:"provider"`
+	ProviderPostID string          `json:"providerPostId"`
+	PostID         *string         `json:"postId"`
+	Permalink      *string         `json:"permalink"`
+	Caption        *string         `json:"caption"`
+	CommentCount   int             `json:"commentCount"`
+	UnreadCount    int             `json:"unreadCount"`
+	LastCommentAt  *string         `json:"lastCommentAt"`
+	LastReadAt     *string         `json:"lastReadAt"`
+	Freshness      InboxFreshness  `json:"freshness"`
+	CreatedAt      string          `json:"createdAt"`
 }
 
 // InboxCommentThreadDetail is a PubNio API object.
@@ -4467,21 +4656,27 @@ type InboxConversation struct {
 	ID          string           `json:"id"`
 	WorkspaceID string           `json:"workspaceId"`
 	AccountID   string           `json:"accountId"`
-	Provider    string           `json:"provider"`
+	Provider    AccountProvider  `json:"provider"`
 	Participant InboxParticipant `json:"participant"`
 	// One of: inbox, message_request, spam, other.
-	Folder string `json:"folder"`
+	Folder Folder `json:"folder"`
 	// One of: active, archived.
-	Status             string           `json:"status"`
-	UnreadCount        int              `json:"unreadCount"`
-	LastMessageAt      *string          `json:"lastMessageAt"`
-	LastInboundAt      *string          `json:"lastInboundAt"`
-	LastOutboundAt     *string          `json:"lastOutboundAt"`
-	LastMessagePreview *string          `json:"lastMessagePreview"`
-	ProviderURL        *string          `json:"providerUrl"`
-	LastReadAt         *string          `json:"lastReadAt"`
-	ArchivedAt         *string          `json:"archivedAt"`
-	ReplyWindow        InboxReplyWindow `json:"replyWindow"`
+	Status     InboxConversationStatus `json:"status"`
+	AssigneeID *string                 `json:"assigneeId"`
+	Labels     []string                `json:"labels"`
+	// Seconds from first inbound to first confirmed outbound at or after it, or null without a pair.
+	FirstResponseSeconds *int `json:"firstResponseSeconds"`
+	// Shared account drafts, on conversation detail only.
+	SavedReplies       []InboxConversationSavedReplies `json:"savedReplies,omitzero"`
+	UnreadCount        int                             `json:"unreadCount"`
+	LastMessageAt      *string                         `json:"lastMessageAt"`
+	LastInboundAt      *string                         `json:"lastInboundAt"`
+	LastOutboundAt     *string                         `json:"lastOutboundAt"`
+	LastMessagePreview *string                         `json:"lastMessagePreview"`
+	ProviderURL        *string                         `json:"providerUrl"`
+	LastReadAt         *string                         `json:"lastReadAt"`
+	ArchivedAt         *string                         `json:"archivedAt"`
+	ReplyWindow        InboxReplyWindow                `json:"replyWindow"`
 	// False after the network reports that this person blocked the account or can no longer receive from it. True again when they write or unblock.
 	Reachable bool           `json:"reachable"`
 	Freshness InboxFreshness `json:"freshness"`
@@ -4495,29 +4690,37 @@ type InboxConversationList struct {
 	NextCursor *string             `json:"nextCursor,omitempty"`
 }
 
+// InboxConversationSavedReplies is a PubNio API object.
+type InboxConversationSavedReplies struct {
+	Name string `json:"name"`
+	Text string `json:"text"`
+}
+
 // InboxDeleted is a PubNio API object.
 type InboxDeleted struct {
-	Deleted  float64 `json:"deleted"`
-	ActionID *string `json:"actionId,omitempty"`
+	// Recorded workspace key or user, including delegated access. Null when no single principal is recorded.
+	RequestedBy *RequestedBy `json:"requestedBy"`
+	Deleted     float64      `json:"deleted"`
+	ActionID    *string      `json:"actionId,omitempty"`
 }
 
 // InboxFreshness is a PubNio API object.
 type InboxFreshness struct {
 	// One of: fresh, stale, pending, failed.
-	Status     string  `json:"status"`
-	ObservedAt *string `json:"observedAt"`
-	NextDueAt  *string `json:"nextDueAt"`
-	SyncRunID  *string `json:"syncRunId"`
+	Status     InboxFreshnessStatus `json:"status"`
+	ObservedAt *string              `json:"observedAt"`
+	NextDueAt  *string              `json:"nextDueAt"`
+	SyncRunID  *string              `json:"syncRunId"`
 }
 
 // InboxMention is a PubNio API object.
 type InboxMention struct {
-	ID          string `json:"id"`
-	WorkspaceID string `json:"workspaceId"`
-	AccountID   string `json:"accountId"`
-	Provider    string `json:"provider"`
+	ID          string          `json:"id"`
+	WorkspaceID string          `json:"workspaceId"`
+	AccountID   string          `json:"accountId"`
+	Provider    AccountProvider `json:"provider"`
 	// One of: post, comment, story, other.
-	Kind              string           `json:"kind"`
+	Kind              InboxMentionKind `json:"kind"`
 	Author            InboxParticipant `json:"author"`
 	Text              *string          `json:"text"`
 	Permalink         *string          `json:"permalink"`
@@ -4538,30 +4741,32 @@ type InboxMentionList struct {
 
 // InboxMentionReply is a PubNio API object.
 type InboxMentionReply struct {
-	MentionID string `json:"mentionId"`
-	ActionID  string `json:"actionId"`
+	// Recorded workspace key or user, including delegated access. Null when no single principal is recorded.
+	RequestedBy *RequestedBy `json:"requestedBy"`
+	MentionID   string       `json:"mentionId"`
+	ActionID    string       `json:"actionId"`
 	// One of: pending, succeeded, failed, unresolved.
-	Status           string  `json:"status"`
-	ProviderResultID *string `json:"providerResultId"`
+	Status           InboxMentionReplyStatus `json:"status"`
+	ProviderResultID *string                 `json:"providerResultId"`
 }
 
 // InboxMessage is a PubNio API object.
 type InboxMessage struct {
-	ID             string `json:"id"`
-	ConversationID string `json:"conversationId"`
-	AccountID      string `json:"accountId"`
-	Provider       string `json:"provider"`
+	ID             string          `json:"id"`
+	ConversationID string          `json:"conversationId"`
+	AccountID      string          `json:"accountId"`
+	Provider       AccountProvider `json:"provider"`
 	// One of: inbound, outbound.
-	Direction string `json:"direction"`
+	Direction Direction `json:"direction"`
 	// One of: received, pending, sending, sent, delivered, failed, unresolved, deleted.
-	State string `json:"state"`
+	State InboxMessageState `json:"state"`
 	// One of: text, media, template, interactive, system, unknown.
-	Kind             string            `json:"kind"`
-	Text             *string           `json:"text"`
-	Sender           InboxParticipant  `json:"sender"`
-	ReplyToMessageID *string           `json:"replyToMessageId"`
-	Attachments      []InboxAttachment `json:"attachments"`
-	ActionID         *string           `json:"actionId"`
+	Kind             WebhookEventDataKind `json:"kind"`
+	Text             *string              `json:"text"`
+	Sender           InboxParticipant     `json:"sender"`
+	ReplyToMessageID *string              `json:"replyToMessageId"`
+	Attachments      []InboxAttachment    `json:"attachments"`
+	ActionID         *string              `json:"actionId"`
 	// Set while state is failed or unresolved, with what to do next. Null otherwise.
 	Issue             *InboxMessageIssue `json:"issue"`
 	ProviderCreatedAt string             `json:"providerCreatedAt"`
@@ -4585,6 +4790,34 @@ type InboxMessageList struct {
 	NextCursor *string        `json:"nextCursor,omitempty"`
 }
 
+// InboxMessageResult is a PubNio API object.
+type InboxMessageResult struct {
+	ID             string          `json:"id"`
+	ConversationID string          `json:"conversationId"`
+	AccountID      string          `json:"accountId"`
+	Provider       AccountProvider `json:"provider"`
+	// One of: inbound, outbound.
+	Direction Direction `json:"direction"`
+	// One of: received, pending, sending, sent, delivered, failed, unresolved, deleted.
+	State InboxMessageState `json:"state"`
+	// One of: text, media, template, interactive, system, unknown.
+	Kind             WebhookEventDataKind `json:"kind"`
+	Text             *string              `json:"text"`
+	Sender           InboxParticipant     `json:"sender"`
+	ReplyToMessageID *string              `json:"replyToMessageId"`
+	Attachments      []InboxAttachment    `json:"attachments"`
+	ActionID         *string              `json:"actionId"`
+	// Set while state is failed or unresolved, with what to do next. Null otherwise.
+	Issue             *InboxMessageIssue `json:"issue"`
+	ProviderCreatedAt string             `json:"providerCreatedAt"`
+	ProviderUpdatedAt *string            `json:"providerUpdatedAt"`
+	ReadAt            *string            `json:"readAt"`
+	DeletedAt         *string            `json:"deletedAt"`
+	CreatedAt         string             `json:"createdAt"`
+	// Recorded workspace key or user, including delegated access. Null when no single principal is recorded.
+	RequestedBy *RequestedBy `json:"requestedBy"`
+}
+
 // InboxParticipant is a PubNio API object.
 type InboxParticipant struct {
 	ExternalID string  `json:"externalId"`
@@ -4596,7 +4829,7 @@ type InboxParticipant struct {
 type InboxReplyWindow struct {
 	Open bool `json:"open"`
 	// One of: none, 24_hours, x_dm_30_days, private_reply_7_days.
-	Policy string  `json:"policy"`
+	Policy Policy  `json:"policy"`
 	EndsAt *string `json:"endsAt"`
 }
 
@@ -4605,21 +4838,21 @@ type InboxReview struct {
 	ID                 string           `json:"id"`
 	WorkspaceID        string           `json:"workspaceId"`
 	AccountID          string           `json:"accountId"`
-	Provider           string           `json:"provider"`
+	Provider           AccountProvider  `json:"provider"`
 	LocationExternalID *string          `json:"locationExternalId"`
 	Author             InboxParticipant `json:"author"`
 	Rating             *int             `json:"rating"`
 	// One of: positive, negative.
-	Recommendation    *string `json:"recommendation"`
-	Text              *string `json:"text"`
-	Permalink         *string `json:"permalink"`
-	ProviderCreatedAt string  `json:"providerCreatedAt"`
-	ProviderUpdatedAt *string `json:"providerUpdatedAt"`
-	RepliedAt         *string `json:"repliedAt"`
-	ReplyText         *string `json:"replyText"`
-	CanReply          bool    `json:"canReply"`
-	DeletedAt         *string `json:"deletedAt"`
-	CreatedAt         string  `json:"createdAt"`
+	Recommendation    *Recommendation `json:"recommendation"`
+	Text              *string         `json:"text"`
+	Permalink         *string         `json:"permalink"`
+	ProviderCreatedAt string          `json:"providerCreatedAt"`
+	ProviderUpdatedAt *string         `json:"providerUpdatedAt"`
+	RepliedAt         *string         `json:"repliedAt"`
+	ReplyText         *string         `json:"replyText"`
+	CanReply          bool            `json:"canReply"`
+	DeletedAt         *string         `json:"deletedAt"`
+	CreatedAt         string          `json:"createdAt"`
 }
 
 // InboxReviewList is a PubNio API object.
@@ -4629,11 +4862,35 @@ type InboxReviewList struct {
 	NextCursor *string       `json:"nextCursor,omitempty"`
 }
 
+// InboxReviewResult is a PubNio API object.
+type InboxReviewResult struct {
+	ID                 string           `json:"id"`
+	WorkspaceID        string           `json:"workspaceId"`
+	AccountID          string           `json:"accountId"`
+	Provider           AccountProvider  `json:"provider"`
+	LocationExternalID *string          `json:"locationExternalId"`
+	Author             InboxParticipant `json:"author"`
+	Rating             *int             `json:"rating"`
+	// One of: positive, negative.
+	Recommendation    *Recommendation `json:"recommendation"`
+	Text              *string         `json:"text"`
+	Permalink         *string         `json:"permalink"`
+	ProviderCreatedAt string          `json:"providerCreatedAt"`
+	ProviderUpdatedAt *string         `json:"providerUpdatedAt"`
+	RepliedAt         *string         `json:"repliedAt"`
+	ReplyText         *string         `json:"replyText"`
+	CanReply          bool            `json:"canReply"`
+	DeletedAt         *string         `json:"deletedAt"`
+	CreatedAt         string          `json:"createdAt"`
+	// Recorded workspace key or user, including delegated access. Null when no single principal is recorded.
+	RequestedBy *RequestedBy `json:"requestedBy"`
+}
+
 // InboxSyncAccepted is a PubNio API object.
 type InboxSyncAccepted struct {
 	SyncRunID string `json:"syncRunId"`
 	// One of: queued, running, succeeded, partial, failed, cancelled.
-	Status string `json:"status"`
+	Status SyncRunStatus `json:"status"`
 }
 
 // InboxSyncRequest is a PubNio API object.
@@ -4661,8 +4918,11 @@ type InboxSyncStatusCounts struct {
 type InboxTelegramCapabilities struct {
 	CanReply    bool   `json:"canReply"`
 	BotUsername string `json:"botUsername"`
-	// True while PubNio holds a live webhook registration for the bot; false once the token is rejected and the account needs reconnecting.
+	// True when Telegram confirms this bot’s webhook and required updates without a delivery backlog after an error.
 	WebhookHealthy bool `json:"webhookHealthy"`
+	// Reconnect for webhook_stale. For webhook_unverified, retry capabilities for this account alone.
+	// One of: webhook_stale, webhook_unverified.
+	WebhookWarning *WebhookWarning `json:"webhookWarning,omitempty"`
 }
 
 // InboxTemplate is a PubNio API object.
@@ -4693,24 +4953,24 @@ type InboxWhatsAppCapabilities struct {
 	TemplateRequiredOutsideWindow bool `json:"templateRequiredOutsideWindow"`
 	// Why replies are off: plan_required, quality_low, or number_restricted. Null while canReply is true.
 	// One of: provider_subscription_limit, quality_low, number_restricted, missing_scopes, needs_reconnect, webhook_invalid, subscription_pending, plan_required, insufficient_credit, spend_cap_reached.
-	ReplyUnavailable *string `json:"replyUnavailable"`
+	ReplyUnavailable *ReplyUnavailable `json:"replyUnavailable"`
 	// One of: green, yellow, red, unknown.
-	QualityRating      string  `json:"qualityRating"`
-	MessagingLimitTier *string `json:"messagingLimitTier"`
+	QualityRating      QualityRating `json:"qualityRating"`
+	MessagingLimitTier *string       `json:"messagingLimitTier"`
 }
 
 // InstagramAudio is a PubNio API object.
 type InstagramAudio struct {
 	AudioID string `json:"audioId"`
 	// One of: music, original_sound.
-	AudioType           string  `json:"audioType"`
-	Title               string  `json:"title"`
-	DurationMs          *int    `json:"durationMs,omitempty"`
-	Artist              *string `json:"artist,omitempty"`
-	Creator             *string `json:"creator,omitempty"`
-	PreviewURL          *string `json:"previewUrl,omitempty"`
-	CoverURL            *string `json:"coverUrl,omitempty"`
-	InstagramPreviewURL *string `json:"instagramPreviewUrl,omitempty"`
+	AudioType           AudioType `json:"audioType"`
+	Title               string    `json:"title"`
+	DurationMs          *int      `json:"durationMs,omitempty"`
+	Artist              *string   `json:"artist,omitempty"`
+	Creator             *string   `json:"creator,omitempty"`
+	PreviewURL          *string   `json:"previewUrl,omitempty"`
+	CoverURL            *string   `json:"coverUrl,omitempty"`
+	InstagramPreviewURL *string   `json:"instagramPreviewUrl,omitempty"`
 }
 
 // InstagramAudioSearch is a PubNio API object.
@@ -4779,8 +5039,7 @@ type InstagramStorySettings struct {
 
 // InstallAutomationTemplate is a PubNio API object.
 type InstallAutomationTemplate struct {
-	Name *string `json:"name,omitempty"`
-	// boost: the connected ad account that pays for the boost.
+	Name        *string `json:"name,omitempty"`
 	AdAccountID *string `json:"adAccountId,omitempty"`
 	// boost: daily budget in the ad account's currency, in minor units.
 	DailyBudgetMinor *int `json:"dailyBudgetMinor,omitempty"`
@@ -4799,9 +5058,9 @@ type InstallAutomationTemplate struct {
 	// comment_received: match this pattern (at most 100 characters, no nested quantifiers).
 	Regex *string `json:"regex,omitempty"`
 	// One of: likes, comments, shares, saves, views, impressions, reach, clicks, link_clicks, engagement.
-	Metric *string `json:"metric,omitempty"`
+	Metric *AutomationMetric `json:"metric,omitempty"`
 	// One of: gt, gte, lt, lte.
-	Operator *string `json:"operator,omitempty"`
+	Operator *AutomationOperator `json:"operator,omitempty"`
 	// post_takes_off: the value to reach.
 	Threshold *float64 `json:"threshold,omitempty"`
 	// post_takes_off: only posts published this recently. Default 48.
@@ -4817,50 +5076,58 @@ type InstallAutomationTemplate struct {
 // The newest removal or live edit asked of this destination. pending and submitting are in progress, succeeded means a read of the network confirmed it, failed means it was refused and the post is as it was (unless issue is post_rejected: the network rejected the post itself), and unresolved means PubNio could not prove either: call posts.reconcile.
 type LastChange struct {
 	// One of: remove, edit.
-	Kind string `json:"kind"`
+	Kind LastChangeKind `json:"kind"`
 	// One of: pending, submitting, succeeded, failed, unresolved.
-	Status string `json:"status"`
-	// One of: authorization_changed, account_not_ready, credential_unavailable, media_preparation_failed, video_compression_failed, audio_unavailable, provider_rejected, post_rejected, tiktok_settings_unavailable, tiktok_settings_not_allowed, tiktok_processing_failed, submission_uncertain, confirmation_unavailable, billing_inactive, spend_cap_reached, insufficient_credit, provider_rate_limited, provider_unavailable, permission_missing, term_ambiguous, category_not_found, tag_not_found.
-	Issue      *string `json:"issue,omitempty"`
-	NextAction *string `json:"nextAction,omitempty"`
-	At         string  `json:"at"`
+	Status     LastChangeStatus `json:"status"`
+	Issue      *Issue           `json:"issue,omitempty"`
+	NextAction *string          `json:"nextAction,omitempty"`
+	At         string           `json:"at"`
 }
 
 // LinkedInFeedSettings is a PubNio API object.
 type LinkedInFeedSettings struct {
+	// Ready JPEG or PNG workspace image for the video cover.
+	ThumbnailMediaID *string `json:"thumbnailMediaId,omitempty"`
+	// Ready SRT workspace file to upload before publishing the video.
+	CaptionsMediaID *string `json:"captionsMediaId,omitempty"`
+	// LinkedIn accepts English SRT only. Requires captionsMediaId.
+	// One of: en, en-US.
+	CaptionsLanguage *CaptionsLanguage `json:"captionsLanguage,omitempty"`
 	// Organic LinkedIn poll. Include post text and omit media, altText, and documentTitle.
 	Poll         *CreatePostTargetSettingsPoll `json:"poll,omitempty"`
 	FirstComment *string                       `json:"firstComment,omitempty"`
 	Thread       []string                      `json:"thread,omitzero"`
 	// One of: PUBLIC, CONNECTIONS.
-	Visibility    *string `json:"visibility,omitempty"`
-	AltText       *string `json:"altText,omitempty"`
-	DocumentTitle *string `json:"documentTitle,omitempty"`
+	Visibility    *Visibility `json:"visibility,omitempty"`
+	AltText       *string     `json:"altText,omitempty"`
+	DocumentTitle *string     `json:"documentTitle,omitempty"`
 }
 
 // MediaAsset is a PubNio API object.
 type MediaAsset struct {
 	MediaID string `json:"mediaId"`
 	// One of: image, video, document, caption.
-	Type string `json:"type"`
+	Type Types `json:"type"`
 	// One of: image/jpeg, image/png, image/gif, image/webp, video/mp4, video/quicktime, video/webm, application/pdf, application/x-subrip, text/vtt.
-	MimeType  string `json:"mimeType"`
-	SizeBytes int    `json:"sizeBytes"`
-	CreatedAt string `json:"createdAt"`
+	MimeType  MimeType `json:"mimeType"`
+	SizeBytes int      `json:"sizeBytes"`
+	CreatedAt string   `json:"createdAt"`
 }
 
 // MediaImport is a PubNio API object.
 type MediaImport struct {
-	URL string `json:"url"`
+	ProfileID *string `json:"profileId,omitempty"`
+	URL       string  `json:"url"`
 }
 
 // MediaInlineUpload is a PubNio API object.
 type MediaInlineUpload struct {
+	ProfileID *string `json:"profileId,omitempty"`
 	// Base64-encoded file bytes. Maximum 8 MiB after decoding.
 	Data string `json:"data"`
 	// One of: image/jpeg, image/png, image/gif, image/webp, video/mp4, video/quicktime, video/webm, application/pdf, application/x-subrip, text/vtt.
-	MimeType string  `json:"mimeType"`
-	Filename *string `json:"filename,omitempty"`
+	MimeType MimeType `json:"mimeType"`
+	Filename *string  `json:"filename,omitempty"`
 }
 
 // MediaInput is a PubNio API object.
@@ -4873,7 +5140,7 @@ type MediaInput struct {
 type MediaIntake struct {
 	MediaID string `json:"mediaId"`
 	// One of: awaiting_upload, processing, ready, failed.
-	Status            string               `json:"status"`
+	Status            MediaIntakeStatus    `json:"status"`
 	Asset             *MediaAsset          `json:"asset,omitempty"`
 	Issue             *MediaIntakeIssue    `json:"issue,omitempty"`
 	Upload            *MediaUploadProgress `json:"upload,omitempty"`
@@ -4884,18 +5151,18 @@ type MediaIntake struct {
 // MediaIntakeIssue is a PubNio API object.
 type MediaIntakeIssue struct {
 	// One of: media_source_unavailable, media_storage_unavailable, media_too_large, unsupported_media, upload_expired.
-	Code     string `json:"code"`
-	MaxBytes *int   `json:"maxBytes,omitempty"`
+	Code     MediaIntakeIssueCode `json:"code"`
+	MaxBytes *int                 `json:"maxBytes,omitempty"`
 }
 
 // MediaLimits is a PubNio API object.
 type MediaLimits struct {
-	UploadMaxBytes  int      `json:"uploadMaxBytes"`
-	AssetMaxBytes   int      `json:"assetMaxBytes"`
-	CaptionMaxBytes int      `json:"captionMaxBytes"`
-	VideoMaxBytes   int      `json:"videoMaxBytes"`
-	PartMaxBytes    int      `json:"partMaxBytes"`
-	Types           []string `json:"types"`
+	UploadMaxBytes  int     `json:"uploadMaxBytes"`
+	AssetMaxBytes   int     `json:"assetMaxBytes"`
+	CaptionMaxBytes int     `json:"captionMaxBytes"`
+	VideoMaxBytes   int     `json:"videoMaxBytes"`
+	PartMaxBytes    int     `json:"partMaxBytes"`
+	Types           []Types `json:"types"`
 }
 
 // MediaList is a PubNio API object.
@@ -4919,14 +5186,14 @@ type MediaPreparation struct {
 // MediaPreparationTarget is a PubNio API object.
 type MediaPreparationTarget struct {
 	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
-	Provider string `json:"provider"`
+	Provider Provider `json:"provider"`
 	// One of: feed, reel, story, carousel, video, pin.
-	Placement string `json:"placement"`
+	Placement Placement `json:"placement"`
 	// One of: reuse, convert_on_delivery, manual_edit, blocked.
-	Action  string                 `json:"action"`
-	Issues  []PostIssue            `json:"issues"`
-	Reasons []string               `json:"reasons,omitzero"`
-	Profile *VideoRenditionProfile `json:"profile,omitempty"`
+	Action  MediaPreparationTargetAction `json:"action"`
+	Issues  []PostIssue                  `json:"issues"`
+	Reasons []Reasons                    `json:"reasons,omitzero"`
+	Profile *VideoRenditionProfile       `json:"profile,omitempty"`
 }
 
 // MediaPrepare is a PubNio API object.
@@ -4938,10 +5205,10 @@ type MediaPrepare struct {
 // MediaPrepareTargets is a PubNio API object.
 type MediaPrepareTargets struct {
 	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
-	Provider string `json:"provider"`
+	Provider Provider `json:"provider"`
 	// Defaults to the network's standard publishing placement.
 	// One of: feed, reel, story, carousel, video, pin.
-	Placement *string `json:"placement,omitempty"`
+	Placement *Placement `json:"placement,omitempty"`
 }
 
 // MediaUploadProgress is a PubNio API object.
@@ -4960,7 +5227,8 @@ type MediaUploadSession struct {
 
 // MediaUploadStart is a PubNio API object.
 type MediaUploadStart struct {
-	SizeBytes int `json:"sizeBytes"`
+	ProfileID *string `json:"profileId,omitempty"`
+	SizeBytes int     `json:"sizeBytes"`
 }
 
 // MediaWait is a PubNio API object.
@@ -4973,48 +5241,48 @@ type MediaWait struct {
 // MetricCapability is a PubNio API object.
 type MetricCapability struct {
 	// One of: impressions, reach, views, likes, comments, shares, saves, clicks, link_clicks, profile_visits, page_views, follows, followers, follower_gained, follower_lost, watch_time_ms, avg_watch_time_ms, completion_rate, engagement, engagement_rate.
-	Key string `json:"key"`
+	Key MetricKey `json:"key"`
 	// One of: post, account.
-	Scope string `json:"scope"`
-	// One of: total, day.
-	Granularity string `json:"granularity"`
+	Scope Scope `json:"scope"`
+	// One of: day, total.
+	Granularity Granularity `json:"granularity"`
 	// One of: count, milliseconds, ratio.
-	Unit string `json:"unit"`
+	Unit Unit `json:"unit"`
 	// One of: sum, unique, latest, weighted, ratio.
-	Aggregation string `json:"aggregation"`
+	Aggregation Aggregation `json:"aggregation"`
 	// One of: available, pending, unsupported, deprecated, renamed, permission_missing, access_pending, stale, deleted, private, not_applicable.
-	Availability string  `json:"availability"`
-	Supported    bool    `json:"supported"`
-	Reason       *string `json:"reason,omitempty"`
-	RenamedFrom  *string `json:"renamedFrom,omitempty"`
+	Availability MetricReadingAvailability `json:"availability"`
+	Supported    bool                      `json:"supported"`
+	Reason       *string                   `json:"reason,omitempty"`
+	RenamedFrom  *string                   `json:"renamedFrom,omitempty"`
 	// One of: impressions, reach, views, likes, comments, shares, saves, clicks, link_clicks, profile_visits, page_views, follows, followers, follower_gained, follower_lost, watch_time_ms, avg_watch_time_ms, completion_rate, engagement, engagement_rate.
-	ReplacedBy *string `json:"replacedBy,omitempty"`
+	ReplacedBy *MetricKey `json:"replacedBy,omitempty"`
 }
 
 // MetricDefinition is a PubNio API object.
 type MetricDefinition struct {
 	// One of: impressions, reach, views, likes, comments, shares, saves, clicks, link_clicks, profile_visits, page_views, follows, followers, follower_gained, follower_lost, watch_time_ms, avg_watch_time_ms, completion_rate, engagement, engagement_rate.
-	Key    string   `json:"key"`
-	Scopes []string `json:"scopes"`
+	Key    MetricKey `json:"key"`
+	Scopes []Scope   `json:"scopes"`
 	// One of: count, milliseconds, ratio.
-	Unit string `json:"unit"`
+	Unit Unit `json:"unit"`
 	// One of: sum, unique, latest, weighted, ratio.
-	Aggregation string `json:"aggregation"`
-	Definition  string `json:"definition"`
+	Aggregation Aggregation `json:"aggregation"`
+	Definition  string      `json:"definition"`
 }
 
 // MetricReading is a PubNio API object.
 type MetricReading struct {
 	// One of: impressions, reach, views, likes, comments, shares, saves, clicks, link_clicks, profile_visits, page_views, follows, followers, follower_gained, follower_lost, watch_time_ms, avg_watch_time_ms, completion_rate, engagement, engagement_rate.
-	Key   string   `json:"key"`
-	Value *float64 `json:"value"`
+	Key   MetricKey `json:"key"`
+	Value *float64  `json:"value"`
 	// One of: available, pending, unsupported, deprecated, renamed, permission_missing, access_pending, stale, deleted, private, not_applicable.
-	Availability string  `json:"availability"`
-	Reason       *string `json:"reason,omitempty"`
+	Availability MetricReadingAvailability `json:"availability"`
+	Reason       *string                   `json:"reason,omitempty"`
 	// One of: impressions, reach, views, likes, comments, shares, saves, clicks, link_clicks, profile_visits, page_views, follows, followers, follower_gained, follower_lost, watch_time_ms, avg_watch_time_ms, completion_rate, engagement, engagement_rate.
-	ReplacedBy *string `json:"replacedBy,omitempty"`
+	ReplacedBy *MetricKey `json:"replacedBy,omitempty"`
 	// One of: impressions, reach, views, likes, comments, shares, saves, clicks, link_clicks, profile_visits, page_views, follows, followers, follower_gained, follower_lost, watch_time_ms, avg_watch_time_ms, completion_rate, engagement, engagement_rate.
-	RenamedTo         *string            `json:"renamedTo,omitempty"`
+	RenamedTo         *MetricKey         `json:"renamedTo,omitempty"`
 	MissingScopes     []string           `json:"missingScopes,omitzero"`
 	ReconnectRequired *bool              `json:"reconnectRequired,omitempty"`
 	RetryAfter        *string            `json:"retryAfter,omitempty"`
@@ -5053,11 +5321,11 @@ type NativeCallResult struct {
 // NativeOperation is a PubNio API object.
 type NativeOperation struct {
 	OperationID string `json:"operationId"`
-	// One of: meta_ads, google_ads, tiktok_ads, linkedin_ads, pinterest_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, reddit_ads, apple_ads.
-	Provider string `json:"provider"`
-	Summary  string `json:"summary"`
+	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
+	Provider AdProvider `json:"provider"`
+	Summary  string     `json:"summary"`
 	// One of: GET, POST, PUT, PATCH, DELETE.
-	Method           string            `json:"method"`
+	Method           NativeMethod      `json:"method"`
 	Host             string            `json:"host"`
 	Path             string            `json:"path"`
 	AccountParameter *string           `json:"accountParameter,omitempty"`
@@ -5077,14 +5345,14 @@ type NativeOperationRow struct {
 	OperationID string `json:"operationId"`
 	Summary     string `json:"summary"`
 	// One of: GET, POST, PUT, PATCH, DELETE.
-	Method string `json:"method"`
+	Method NativeMethod `json:"method"`
 }
 
 // NativeParameter is a PubNio API object.
 type NativeParameter struct {
 	Name string `json:"name"`
 	// One of: path, query, body, header.
-	In       string               `json:"in"`
+	In       In                   `json:"in"`
 	Type     string               `json:"type"`
 	Required bool                 `json:"required"`
 	Shape    *string              `json:"shape,omitempty"`
@@ -5108,26 +5376,37 @@ type PinterestPinSettings struct {
 
 // PlacementCapability is a PubNio API object.
 type PlacementCapability struct {
-	Settings *PlacementCapabilitySettings `json:"settings,omitempty"`
+	// Snapchat settings.contentType determines confirmation and removal. An ordinary Story has only a media receipt.
+	ContentTypes []PlacementCapabilityContentTypes `json:"contentTypes,omitzero"`
+	Settings     *PlacementCapabilitySettings      `json:"settings,omitempty"`
 	// One of: feed, reel, story, carousel, video, pin.
-	Placement         string   `json:"placement"`
-	Default           bool     `json:"default"`
-	MediaTypes        []string `json:"mediaTypes"`
-	MaxMedia          int      `json:"maxMedia"`
-	CaptionCharacters int      `json:"captionCharacters"`
-	// Whether posts.unpublish can ask the network to remove a published post of this placement. The network may still refuse. Instagram needs an account connected with Facebook Login and LinkedIn an organization Page; read the account's unpublish capability.
+	Placement         Placement    `json:"placement"`
+	Default           bool         `json:"default"`
+	MediaTypes        []MediaTypes `json:"mediaTypes"`
+	MaxMedia          int          `json:"maxMedia"`
+	CaptionCharacters int          `json:"captionCharacters"`
+	// Whether posts.unpublish can ask the network to remove a published post of this placement. The network may still refuse. Instagram needs an account connected with Facebook Login and LinkedIn an organization Page; read the account's unpublish capability. On Snapchat check contentTypes; only Spotlights and Saved Stories can be removed.
 	Unpublish bool `json:"unpublish"`
 	// beta while removal on this placement rests on the network's API documentation and has not been confirmed on a live account.
 	// One of: beta.
-	UnpublishStage *string `json:"unpublishStage,omitempty"`
+	UnpublishStage *UnpublishStage `json:"unpublishStage,omitempty"`
 	// The fields posts.update can change on a published post of this placement, named as the request takes them. Empty when the network has no in-place edit. LinkedIn needs an organization Page, and Reddit edits a text post's body only; read the account's edit_published capability.
 	EditPublished []string `json:"editPublished"`
+}
+
+// PlacementCapabilityContentTypes is a PubNio API object.
+type PlacementCapabilityContentTypes struct {
+	// One of: story, saved_story, spotlight.
+	ContentType ContentType `json:"contentType"`
+	// One of: none, provider_review, list_read_back.
+	Confirmation PlacementCapabilityContentTypesConfirmation `json:"confirmation"`
+	Unpublish    bool                                        `json:"unpublish"`
 }
 
 // PlacementCapabilitySettings is a PubNio API object.
 type PlacementCapabilitySettings struct {
 	Poll          PlacementCapabilitySettingsPoll `json:"poll"`
-	ReplySettings []string                        `json:"replySettings,omitzero"`
+	ReplySettings []ReplySettings                 `json:"replySettings,omitzero"`
 	MaxMediaTags  *int                            `json:"maxMediaTags,omitempty"`
 	PlaceID       *bool                           `json:"placeId,omitempty"`
 	QuotePostID   *bool                           `json:"quotePostId,omitempty"`
@@ -5135,20 +5414,23 @@ type PlacementCapabilitySettings struct {
 
 // PlacementCapabilitySettingsPoll is a PubNio API object.
 type PlacementCapabilitySettingsPoll struct {
-	MinOptions         int      `json:"minOptions"`
-	MaxOptions         int      `json:"maxOptions"`
-	OptionCharacters   int      `json:"optionCharacters"`
-	MinDurationMinutes *int     `json:"minDurationMinutes,omitempty"`
-	MaxDurationMinutes *int     `json:"maxDurationMinutes,omitempty"`
-	QuestionCharacters *int     `json:"questionCharacters,omitempty"`
-	Durations          []string `json:"durations,omitzero"`
+	MinOptions         int        `json:"minOptions"`
+	MaxOptions         int        `json:"maxOptions"`
+	OptionCharacters   int        `json:"optionCharacters"`
+	MinDurationMinutes *int       `json:"minDurationMinutes,omitempty"`
+	MaxDurationMinutes *int       `json:"maxDurationMinutes,omitempty"`
+	QuestionCharacters *int       `json:"questionCharacters,omitempty"`
+	Durations          []Duration `json:"durations,omitzero"`
 }
 
 // Post is a PubNio API object.
 type Post struct {
-	PostID   string `json:"postId"`
-	IsDraft  bool   `json:"isDraft"`
-	Revision int    `json:"revision"`
+	// Recorded workspace key or user, including delegated access. Null when no single principal is recorded.
+	RequestedBy *RequestedBy `json:"requestedBy"`
+	ProfileID   *string      `json:"profileId,omitempty"`
+	PostID      string       `json:"postId"`
+	IsDraft     bool         `json:"isDraft"`
+	Revision    int          `json:"revision"`
 	// At most 128000 characters after trimming.
 	Text    string          `json:"text"`
 	Media   []MediaInput    `json:"media"`
@@ -5159,7 +5441,7 @@ type Post struct {
 	// On posts.get, instructions for failed or unresolved deliveries and live changes. Omitted when none need recovery.
 	Recovery []PostRecoveryTarget `json:"recovery,omitzero"`
 	// One of: draft, pending_approval, scheduled, queued, submitting, confirming, published, provider_draft, failed, unresolved, cancelled, removed.
-	Status string `json:"status"`
+	Status PostState `json:"status"`
 	// The latest approval request, or null when none was made.
 	Approval  *PostApproval `json:"approval"`
 	CreatedAt string        `json:"createdAt"`
@@ -5177,28 +5459,28 @@ type PostAnalytics struct {
 
 // PostAnalyticsTarget is a PubNio API object.
 type PostAnalyticsTarget struct {
-	TargetID  string  `json:"targetId"`
-	AttemptID *string `json:"attemptId"`
-	AccountID string  `json:"accountId"`
-	Provider  string  `json:"provider"`
+	TargetID  string          `json:"targetId"`
+	AttemptID *string         `json:"attemptId"`
+	AccountID string          `json:"accountId"`
+	Provider  AccountProvider `json:"provider"`
 	// One of: feed, reel, story, carousel, video, pin.
-	Placement      string  `json:"placement"`
-	ProviderPostID *string `json:"providerPostId"`
-	PublishedAt    *string `json:"publishedAt"`
+	Placement      Placement `json:"placement"`
+	ProviderPostID *string   `json:"providerPostId"`
+	PublishedAt    *string   `json:"publishedAt"`
 	// One of: available, pending, unavailable.
-	State     string             `json:"state"`
-	Metrics   []MetricReading    `json:"metrics"`
-	Series    []AnalyticsPoint   `json:"series,omitzero"`
-	Freshness AnalyticsFreshness `json:"freshness"`
+	State     PostAnalyticsTargetState `json:"state"`
+	Metrics   []MetricReading          `json:"metrics"`
+	Series    []AnalyticsPoint         `json:"series,omitzero"`
+	Freshness AnalyticsFreshness       `json:"freshness"`
 }
 
 // PostApproval is a PubNio API object.
 type PostApproval struct {
 	ApprovalID string `json:"approvalId"`
 	// One of: pending, approved, rejected, withdrawn.
-	Status string `json:"status"`
+	Status ApprovalStatus `json:"status"`
 	// One of: edited, archived, published.
-	Reason *string `json:"reason,omitempty"`
+	Reason *ApprovalWithdrawnReason `json:"reason,omitempty"`
 	// The saved revision under review. Approve and reject must send it.
 	Revision     int                     `json:"revision"`
 	RequestedBy  PostApprovalRequestedBy `json:"requestedBy"`
@@ -5214,14 +5496,14 @@ type PostApproval struct {
 // PostApprovalDecidedBy is a PubNio API object.
 type PostApprovalDecidedBy struct {
 	// One of: user.
-	Type string `json:"type"`
-	ID   string `json:"id"`
+	Type WebhookEventDataDecidedByType `json:"type"`
+	ID   string                        `json:"id"`
 }
 
 // PostApprovalRequestedBy is a PubNio API object.
 type PostApprovalRequestedBy struct {
-	// One of: user, api_key.
-	Type string `json:"type"`
+	// One of: api_key, user.
+	Type Actor  `json:"type"`
 	ID   string `json:"id"`
 }
 
@@ -5243,24 +5525,24 @@ type PostBillingEstimate struct {
 // PostBillingEstimateBlocked is a PubNio API object.
 type PostBillingEstimateBlocked struct {
 	// One of: insufficient_credit, spend_cap_reached, billing_inactive.
-	Code       string `json:"code"`
-	NextAction string `json:"nextAction"`
+	Code       PostBillingEstimateBlockedCode `json:"code"`
+	NextAction string                         `json:"nextAction"`
 }
 
 // PostCardBody is a PubNio API object.
 type PostCardBody struct {
 	// Card style: `reddit_post` renders a post card, `tiktok_comment` renders a comment bubble, `tweet` renders a post in the style of X, and `code_snippet` renders source code in a window. The first three are mockups, not real posts.
 	// One of: reddit_post, tiktok_comment, tweet, code_snippet.
-	Style string `json:"style"`
+	Style Style `json:"style"`
 	// Color theme. `light` or `dark` for every style; `tweet` also has `dim`. Defaults to `light`, and to `dark` for `code_snippet`, where it picks the default `syntax`.
 	// One of: light, dim, dark.
-	Theme *string `json:"theme,omitempty"`
+	Theme *Theme `json:"theme,omitempty"`
 	// Canvas shape. `auto` (default) is the card's own size. `1:1`, `4:5`, `16:9`, or `9:16` is a canvas of that shape, as wide as `scale` says, with the card centered and scaled down to fit, never cropped.
 	// One of: auto, 1:1, 4:5, 16:9, 9:16.
-	Ratio *string `json:"ratio,omitempty"`
+	Ratio *Ratio `json:"ratio,omitempty"`
 	// `opaque` (default) fills the canvas with a neutral page color; `transparent` leaves it clear, for placing the card over footage. `mist`, `sand`, `sky`, `blush`, and `ink` fill it with a soft gradient.
 	// One of: opaque, transparent, mist, sand, sky, blush, ink.
-	Background *string `json:"background,omitempty"`
+	Background *Background `json:"background,omitempty"`
 	// `reddit_post`: required, the post title. `code_snippet`: a file name shown in the window bar, up to 40 characters. Up to 200 characters.
 	Title *string `json:"title,omitempty"`
 	// `reddit_post` only. The post text. A new line starts a paragraph. Defaults to empty. Up to 400 characters.
@@ -5275,22 +5557,22 @@ type PostCardBody struct {
 	Name *string `json:"name,omitempty"`
 	// `tweet` only. The badge beside the name: `none` (default), `blue`, `gold`, or `grey`.
 	// One of: none, blue, gold, grey.
-	Verified *string `json:"verified,omitempty"`
+	Verified *Verified `json:"verified,omitempty"`
 	// `tweet` only. The post time as ISO-8601, like `2026-12-09T15:42:00Z` or `2026-12-09T15:42:00-05:00`. The clock time written in the value is the one shown, so an offset is the viewer's zone and no `Z` or offset reads as UTC. Defaults to a fixed time derived from the text, so the same call always renders the same image. Up to 25 characters.
 	Time *string `json:"time,omitempty"`
 	// `code_snippet` only, required. The source text, with its indentation. At most 60 lines of 100 columns; 1,500 characters in a query, 6,000 in a POST body.
 	Code *string `json:"code,omitempty"`
 	// `code_snippet` only. The language to color. `auto` (default) reads the extension of `title`, then a shebang line, then the code itself, and falls back to `text`. The `X-Code-Language` response header names the one used.
-	Lang *string `json:"lang,omitempty"`
+	Lang *Lang `json:"lang,omitempty"`
 	// `code_snippet` only. The syntax theme. Defaults to `one-dark-pro`, or `github-light` when `theme` is `light`.
 	// One of: github-light, github-dark, one-dark-pro, dracula, nord, tokyo-night.
-	Syntax *string `json:"syntax,omitempty"`
+	Syntax *Syntax `json:"syntax,omitempty"`
 	// `code_snippet` only. The window bar: `macos` (default) with three dots, `minimal` with the title alone, or `none`.
 	// One of: macos, minimal, none.
-	Window *string `json:"window,omitempty"`
+	Window *Window `json:"window,omitempty"`
 	// `code_snippet` only. The monospace font: `jetbrains_mono` (default) or `open_mono`.
 	// One of: jetbrains_mono, open_mono.
-	Font *string `json:"font,omitempty"`
+	Font *Font `json:"font,omitempty"`
 	// Pixel density, 1, 2, or 3. Defaults to 1. A mockup, and a code image with a fixed `ratio`, is 1000, 2000, or 3000 pixels wide; a code image on `auto` is as wide as its window. An image over 12,000,000 pixels returns `output_too_large`.
 	Scale *int `json:"scale,omitempty"`
 	// `code_snippet` only. The margin around the window in CSS pixels: 0, 16, 32, 64 (default), or 128. A minimum when `ratio` is not `auto`.
@@ -5319,21 +5601,23 @@ type PostCardBody struct {
 type PostChange struct {
 	TargetID string `json:"targetId"`
 	// One of: replaced, edited, removed, cancelled, unchanged, skipped, unsupported, failed, unresolved.
-	Result string `json:"result"`
+	Result PostChangeResult `json:"result"`
 	// Why a destination is unchanged: edit_unsupported, field_not_editable, no_change, already_published, in_progress, delivery_unresolved, or not_published.
 	Reason *string `json:"reason,omitempty"`
 	// For field_not_editable, the fields that cannot change on this published placement.
-	Fields []string `json:"fields,omitzero"`
-	// One of: authorization_changed, account_not_ready, credential_unavailable, media_preparation_failed, video_compression_failed, audio_unavailable, provider_rejected, post_rejected, tiktok_settings_unavailable, tiktok_settings_not_allowed, tiktok_processing_failed, submission_uncertain, confirmation_unavailable, billing_inactive, spend_cap_reached, insufficient_credit, provider_rate_limited, provider_unavailable, permission_missing, term_ambiguous, category_not_found, tag_not_found.
-	Issue      *string `json:"issue,omitempty"`
-	NextAction *string `json:"nextAction,omitempty"`
+	Fields     []string `json:"fields,omitzero"`
+	Issue      *Issue   `json:"issue,omitempty"`
+	NextAction *string  `json:"nextAction,omitempty"`
 }
 
 // PostCreated is a PubNio API object.
 type PostCreated struct {
-	PostID   string `json:"postId"`
-	IsDraft  bool   `json:"isDraft"`
-	Revision int    `json:"revision"`
+	// Recorded workspace key or user, including delegated access. Null when no single principal is recorded.
+	RequestedBy *RequestedBy `json:"requestedBy"`
+	ProfileID   *string      `json:"profileId,omitempty"`
+	PostID      string       `json:"postId"`
+	IsDraft     bool         `json:"isDraft"`
+	Revision    int          `json:"revision"`
 	// At most 128000 characters after trimming.
 	Text    string          `json:"text"`
 	Media   []MediaInput    `json:"media"`
@@ -5344,7 +5628,7 @@ type PostCreated struct {
 	// On posts.get, instructions for failed or unresolved deliveries and live changes. Omitted when none need recovery.
 	Recovery []PostRecoveryTarget `json:"recovery,omitzero"`
 	// One of: draft, pending_approval, scheduled, queued, submitting, confirming, published, provider_draft, failed, unresolved, cancelled, removed.
-	Status string `json:"status"`
+	Status PostState `json:"status"`
 	// The latest approval request, or null when none was made.
 	Approval       *PostApproval `json:"approval"`
 	CreatedAt      string        `json:"createdAt"`
@@ -5354,9 +5638,12 @@ type PostCreated struct {
 
 // PostEdit is a PubNio API object.
 type PostEdit struct {
-	PostID   string `json:"postId"`
-	IsDraft  bool   `json:"isDraft"`
-	Revision int    `json:"revision"`
+	// Recorded workspace key or user, including delegated access. Null when no single principal is recorded.
+	RequestedBy *RequestedBy `json:"requestedBy"`
+	ProfileID   *string      `json:"profileId,omitempty"`
+	PostID      string       `json:"postId"`
+	IsDraft     bool         `json:"isDraft"`
+	Revision    int          `json:"revision"`
 	// At most 128000 characters after trimming.
 	Text    string          `json:"text"`
 	Media   []MediaInput    `json:"media"`
@@ -5367,7 +5654,7 @@ type PostEdit struct {
 	// On posts.get, instructions for failed or unresolved deliveries and live changes. Omitted when none need recovery.
 	Recovery []PostRecoveryTarget `json:"recovery,omitzero"`
 	// One of: draft, pending_approval, scheduled, queued, submitting, confirming, published, provider_draft, failed, unresolved, cancelled, removed.
-	Status string `json:"status"`
+	Status PostState `json:"status"`
 	// The latest approval request, or null when none was made.
 	Approval       *PostApproval `json:"approval"`
 	CreatedAt      string        `json:"createdAt"`
@@ -5378,13 +5665,12 @@ type PostEdit struct {
 
 // PostIssue is a PubNio API object.
 type PostIssue struct {
-	Code    string `json:"code"`
-	Path    []any  `json:"path"`
-	Message string `json:"message"`
-	// The destination account this issue belongs to.
-	AccountID *string `json:"accountId,omitempty"`
+	Code      PostIssueCode `json:"code"`
+	Path      []any         `json:"path"`
+	Message   string        `json:"message"`
+	AccountID *string       `json:"accountId,omitempty"`
 	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
-	Provider *string `json:"provider,omitempty"`
+	Provider *Provider `json:"provider,omitempty"`
 	// The destination capability the connected user lacks, such as publish_posts.
 	RequiredCapability *string `json:"requiredCapability,omitempty"`
 	// The bound that was crossed: a count, a size in bytes, or a width-to-height ratio.
@@ -5409,26 +5695,26 @@ type PostList struct {
 
 // PostProblem is a PubNio API object.
 type PostProblem struct {
-	Detail     *string `json:"detail,omitempty"`
-	Instance   *string `json:"instance,omitempty"`
-	Param      *string `json:"param,omitempty"`
-	NextAction *string `json:"nextAction,omitempty"`
-	Type       string  `json:"type"`
-	Status     *int    `json:"status,omitempty"`
-	Title      *string `json:"title,omitempty"`
+	Detail     *string           `json:"detail,omitempty"`
+	Instance   *string           `json:"instance,omitempty"`
+	Param      *string           `json:"param,omitempty"`
+	NextAction *string           `json:"nextAction,omitempty"`
+	Type       PostProblemType   `json:"type"`
+	Status     *int              `json:"status,omitempty"`
+	Title      *PostProblemTitle `json:"title,omitempty"`
 	// One of: invalid_cursor, unsupported_api_version, queue_default_required, insufficient_credit, spend_cap_reached, billing_inactive, invalid_publication, duplicate_content, idempotency_conflict, approval_required.
-	Code              *string  `json:"code,omitempty"`
-	SupportedVersions []string `json:"supportedVersions,omitzero"`
-	Provider          *string  `json:"provider,omitempty"`
-	MissingScopes     []string `json:"missingScopes,omitzero"`
-	MissingRoles      []string `json:"missingRoles,omitzero"`
-	Reason            *string  `json:"reason,omitempty"`
-	ReconnectRequired *bool    `json:"reconnectRequired,omitempty"`
-	RetryAfterSeconds *int     `json:"retryAfterSeconds,omitempty"`
+	Code              *PostProblemCode            `json:"code,omitempty"`
+	SupportedVersions []WebhookEndpointAPIVersion `json:"supportedVersions,omitzero"`
+	Provider          *AccountProvider            `json:"provider,omitempty"`
+	MissingScopes     []string                    `json:"missingScopes,omitzero"`
+	MissingRoles      []string                    `json:"missingRoles,omitzero"`
+	Reason            *string                     `json:"reason,omitempty"`
+	ReconnectRequired *bool                       `json:"reconnectRequired,omitempty"`
+	RetryAfterSeconds *int                        `json:"retryAfterSeconds,omitempty"`
 	// One of: publish, read_insights, manage_comments, send_messages, ads_read, ads_native, ads_write, ads_spend, unpublish, edit_published.
-	Capability *string `json:"capability,omitempty"`
+	Capability *Limited `json:"capability,omitempty"`
 	// One of: social_page, social_account, social_board, social_channel, ad_account.
-	AccountKind       *string             `json:"accountKind,omitempty"`
+	AccountKind       *AccountKind        `json:"accountKind,omitempty"`
 	AccountID         *string             `json:"accountId,omitempty"`
 	CurrentVersion    *int                `json:"currentVersion,omitempty"`
 	HorizonEndsAt     *string             `json:"horizonEndsAt,omitempty"`
@@ -5444,35 +5730,34 @@ type PostProblem struct {
 	PeriodSpendMicros *int                `json:"periodSpendMicros,omitempty"`
 	EstimatedMicros   *int                `json:"estimatedMicros,omitempty"`
 	// One of: active, trialing, past_due, canceled, incomplete, unpaid.
-	SubscriptionStatus *string                 `json:"subscriptionStatus,omitempty"`
+	SubscriptionStatus *WebhookEventDataStatus `json:"subscriptionStatus,omitempty"`
 	Candidates         []ProblemCandidate      `json:"candidates,omitzero"`
 	ExistingPostID     *string                 `json:"existingPostId,omitempty"`
 	Duplicates         []PostProblemDuplicates `json:"duplicates,omitzero"`
 	CurrentRevision    *int                    `json:"currentRevision,omitempty"`
 	// One of: post.publish.
-	RequiredPermission *string `json:"requiredPermission,omitempty"`
+	RequiredPermission *PostProblemRequiredPermission `json:"requiredPermission,omitempty"`
 }
 
 // PostProblemDuplicates is a PubNio API object.
 type PostProblemDuplicates struct {
 	AccountID string `json:"accountId"`
 	// One of: feed, reel, story, carousel, video, pin.
-	Placement string `json:"placement"`
-	PostID    string `json:"postId"`
-	TargetID  string `json:"targetId"`
+	Placement Placement `json:"placement"`
+	PostID    string    `json:"postId"`
+	TargetID  string    `json:"targetId"`
 	// One of: scheduled, queued, submitting, confirming, published, provider_draft, failed, unresolved, cancelled, removed.
-	Status string `json:"status"`
+	Status DeliveryStatusStatus `json:"status"`
 }
 
 // PostProblemIssues is a PubNio API object.
 type PostProblemIssues struct {
-	Code    string `json:"code"`
-	Path    []any  `json:"path"`
-	Message string `json:"message"`
-	// The destination account this issue belongs to.
-	AccountID *string `json:"accountId,omitempty"`
+	Code      PostProblemIssuesCode `json:"code"`
+	Path      []any                 `json:"path"`
+	Message   string                `json:"message"`
+	AccountID *string               `json:"accountId,omitempty"`
 	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
-	Provider *string `json:"provider,omitempty"`
+	Provider *Provider `json:"provider,omitempty"`
 	// The destination capability the connected user lacks, such as publish_posts.
 	RequiredCapability *string `json:"requiredCapability,omitempty"`
 	// The bound that was crossed: a count, a size in bytes, or a width-to-height ratio.
@@ -5486,8 +5771,8 @@ type PostProblemIssues struct {
 type PostRecoveryPlan struct {
 	PostID string `json:"postId"`
 	// One of: draft, pending_approval, scheduled, queued, submitting, confirming, published, provider_draft, failed, unresolved, cancelled, removed.
-	Status    string `json:"status"`
-	CheckedAt string `json:"checkedAt"`
+	Status    PostState `json:"status"`
+	CheckedAt string    `json:"checkedAt"`
 	// One decision per current delivery. Drafts have no deliveries.
 	Targets []PostRecoveryTarget `json:"targets"`
 }
@@ -5498,14 +5783,14 @@ type PostRecoveryTarget struct {
 	AttemptID string `json:"attemptId"`
 	AccountID string `json:"accountId"`
 	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
-	Provider string `json:"provider"`
+	Provider Provider `json:"provider"`
 	// One of: scheduled, queued, submitting, confirming, published, provider_draft, failed, unresolved, cancelled, removed.
-	Status string `json:"status"`
+	Status DeliveryStatusStatus `json:"status"`
 	// The next step for this delivery. Completed means no delivery recovery is needed, including cancellation and handoff to a provider draft inbox.
 	// One of: retry, reconcile, wait, fix, completed.
-	Action      string              `json:"action"`
-	Cause       ExplanationCause    `json:"cause"`
-	NextActions []ExplanationAction `json:"nextActions"`
+	Action      PostRecoveryTargetAction `json:"action"`
+	Cause       ExplanationCause         `json:"cause"`
+	NextActions []ExplanationAction      `json:"nextActions"`
 	// An explicit call requiring post.publish for this attempt only. Null when a prerequisite, a wait, or no further action applies.
 	Handoff *PostRecoveryTargetHandoff `json:"handoff"`
 }
@@ -5513,8 +5798,8 @@ type PostRecoveryTarget struct {
 // PostRecoveryTargetHandoff is a PubNio API object.
 type PostRecoveryTargetHandoff struct {
 	// One of: posts.retry, posts.reconcile.
-	Operation string                         `json:"operation"`
-	Input     PostRecoveryTargetHandoffInput `json:"input"`
+	Operation PostRecoveryTargetHandoffOperation `json:"operation"`
+	Input     PostRecoveryTargetHandoffInput     `json:"input"`
 }
 
 // PostRecoveryTargetHandoffInput is a PubNio API object.
@@ -5525,75 +5810,22 @@ type PostRecoveryTargetHandoffInput struct {
 	ExpectedAttemptID string `json:"expectedAttemptId"`
 }
 
-// PostsCreateResponse is a PubNio API object.
-type PostsCreateResponse struct {
-	PostID   string `json:"postId"`
-	IsDraft  *bool  `json:"isDraft,omitempty"`
-	Revision *int   `json:"revision,omitempty"`
-	// At most 128000 characters after trimming.
-	Text    *string                      `json:"text,omitempty"`
-	Media   []MediaInput                 `json:"media,omitzero"`
-	Targets []PostsCreateResponseTargets `json:"targets"`
-	// The default time for targets without their own scheduledAt. null publishes them when submitted.
-	ScheduledAt Nullable[string] `json:"scheduledAt,omitzero"`
-	Deliveries  []DeliveryStatus `json:"deliveries,omitzero"`
-	// On posts.get, instructions for failed or unresolved deliveries and live changes. Omitted when none need recovery.
-	Recovery []PostRecoveryTarget `json:"recovery,omitzero"`
-	// One of: draft, pending_approval, scheduled, queued, submitting, confirming, published, provider_draft, failed, unresolved, cancelled, removed.
-	Status *string `json:"status,omitempty"`
-	// The latest approval request, or null when none was made.
-	Approval       Nullable[PostApproval] `json:"approval,omitzero"`
-	CreatedAt      *string                `json:"createdAt,omitempty"`
-	UpdatedAt      *string                `json:"updatedAt,omitempty"`
-	IdempotencyKey *string                `json:"idempotencyKey,omitempty"`
-	Warnings       []PostIssue            `json:"warnings,omitzero"`
-	Billing        *PostBillingEstimate   `json:"billing,omitempty"`
-}
-
-// PostsCreateResponseTargets is a PubNio API object.
-type PostsCreateResponseTargets struct {
-	AccountID string `json:"accountId"`
-	// One of: bluesky, facebook, instagram, linkedin, threads, x, youtube, pinterest, reddit, snapchat, tiktok, google_business, wordpress.
-	Provider string `json:"provider"`
-	// One of: feed, reel, story, carousel, video, pin.
-	Placement   string           `json:"placement"`
-	Text        *string          `json:"text,omitempty"`
-	Media       []MediaInput     `json:"media,omitzero"`
-	ScheduledAt Nullable[string] `json:"scheduledAt,omitzero"`
-	// Assign this destination to its connected account's schedule queue.
-	QueueID   *string                `json:"queueId,omitempty"`
-	Settings  *PublishTargetSettings `json:"settings,omitempty"`
-	TargetID  *string                `json:"targetId,omitempty"`
-	AttemptID *string                `json:"attemptId,omitempty"`
-	// One of: scheduled, queued, submitting, confirming, published, provider_draft, failed, unresolved, cancelled, removed.
-	Status         *string          `json:"status,omitempty"`
-	URL            Nullable[string] `json:"url,omitzero"`
-	Issue          Nullable[string] `json:"issue,omitzero"`
-	CanRetry       *bool            `json:"canRetry,omitempty"`
-	CanReconcile   *bool            `json:"canReconcile,omitempty"`
-	SlotID         *string          `json:"slotId,omitempty"`
-	AssignmentID   *string          `json:"assignmentId,omitempty"`
-	OccurrenceDate *string          `json:"occurrenceDate,omitempty"`
-	LocalDate      *string          `json:"localDate,omitempty"`
-	LocalTime      *string          `json:"localTime,omitempty"`
-	Timezone       *string          `json:"timezone,omitempty"`
-}
-
 // PostSummary is a PubNio API object.
 type PostSummary struct {
-	PostID  string `json:"postId"`
-	IsDraft bool   `json:"isDraft"`
+	ProfileID *string `json:"profileId,omitempty"`
+	PostID    string  `json:"postId"`
+	IsDraft   bool    `json:"isDraft"`
 	// One of: draft, pending_approval, scheduled, queued, submitting, confirming, published, provider_draft, failed, unresolved, cancelled, removed.
-	Status string `json:"status"`
+	Status PostState `json:"status"`
 	// The latest approval request's status, or null when none was made.
 	// One of: pending, approved, rejected, withdrawn.
-	ApprovalStatus *string `json:"approvalStatus"`
-	TextPreview    string  `json:"textPreview"`
-	TargetCount    int     `json:"targetCount"`
-	MediaCount     int     `json:"mediaCount"`
-	Revision       int     `json:"revision"`
-	CreatedAt      string  `json:"createdAt"`
-	UpdatedAt      string  `json:"updatedAt"`
+	ApprovalStatus *ApprovalStatus `json:"approvalStatus"`
+	TextPreview    string          `json:"textPreview"`
+	TargetCount    int             `json:"targetCount"`
+	MediaCount     int             `json:"mediaCount"`
+	Revision       int             `json:"revision"`
+	CreatedAt      string          `json:"createdAt"`
+	UpdatedAt      string          `json:"updatedAt"`
 }
 
 // PostValidation is a PubNio API object.
@@ -5607,11 +5839,12 @@ type PostValidation struct {
 
 // PostValidationTargets is a PubNio API object.
 type PostValidationTargets struct {
-	AccountID string `json:"accountId"`
+	QueuePreview *QueueOccurrence1 `json:"queuePreview,omitempty"`
+	AccountID    string            `json:"accountId"`
 	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
-	Provider string `json:"provider"`
+	Provider Provider `json:"provider"`
 	// One of: feed, reel, story, carousel, video, pin.
-	Placement  string                       `json:"placement"`
+	Placement  Placement                    `json:"placement"`
 	CanPublish bool                         `json:"canPublish"`
 	Caption    PostValidationTargetsCaption `json:"caption"`
 	Errors     []PostIssue                  `json:"errors"`
@@ -5651,37 +5884,41 @@ type ProfileList struct {
 
 // ProviderAccount is a PubNio API object.
 type ProviderAccount struct {
-	ID           string `json:"id"`
-	ProfileID    string `json:"profileId"`
-	ConnectionID string `json:"connectionId"`
-	Provider     string `json:"provider"`
+	ID           string          `json:"id"`
+	ProfileID    string          `json:"profileId"`
+	ConnectionID string          `json:"connectionId"`
+	Provider     AccountProvider `json:"provider"`
 	// One of: social_page, social_account, social_board, social_channel, ad_account.
-	AccountKind     string                 `json:"accountKind"`
-	ParentAccountID *string                `json:"parentAccountId"`
-	Name            string                 `json:"name"`
-	PlatformUserID  string                 `json:"platformUserId"`
-	AvatarURL       *string                `json:"avatarUrl"`
-	Enabled         bool                   `json:"enabled"`
-	Available       bool                   `json:"available"`
-	Details         ProviderAccountDetails `json:"details"`
-	Readiness       AccountReadiness       `json:"readiness"`
-	Capabilities    []AccountCapability    `json:"capabilities"`
+	AccountKind     AccountKind `json:"accountKind"`
+	ParentAccountID *string     `json:"parentAccountId"`
+	Name            string      `json:"name"`
+	PlatformUserID  string      `json:"platformUserId"`
+	AvatarURL       *string     `json:"avatarUrl"`
+	Enabled         bool        `json:"enabled"`
+	Available       bool        `json:"available"`
+	// Stored access-token expiry in UTC, or null when unknown.
+	ExpiresAt *string `json:"expiresAt"`
+	// The credential is due for renewal, expired, or needs reconnect. See readiness for required action.
+	NeedsRefresh bool                   `json:"needsRefresh"`
+	Details      ProviderAccountDetails `json:"details"`
+	Readiness    AccountReadiness       `json:"readiness"`
+	Capabilities []AccountCapability    `json:"capabilities"`
 }
 
 // ProviderAccountDetails is a PubNio API object.
 type ProviderAccountDetails struct {
-	Provider string `json:"provider"`
+	Provider AccountProvider `json:"provider"`
 	// One of: account, page, professional_account, member, organization, board, public_profile, channel, location, phone_number, bot, ad_account.
-	Kind     string   `json:"kind"`
-	Handle   *string  `json:"handle,omitempty"`
-	Did      *string  `json:"did,omitempty"`
-	Service  *string  `json:"service,omitempty"`
-	Tasks    []string `json:"tasks,omitzero"`
-	Username *string  `json:"username,omitempty"`
+	Kind     ProviderAccountDetailsKind `json:"kind"`
+	Handle   *string                    `json:"handle,omitempty"`
+	Did      *string                    `json:"did,omitempty"`
+	Service  *string                    `json:"service,omitempty"`
+	Tasks    []string                   `json:"tasks,omitzero"`
+	Username *string                    `json:"username,omitempty"`
 	// One of: instagram_login, facebook_login, unified_login.
-	LoginMethod *string `json:"loginMethod,omitempty"`
+	LoginMethod *LoginMethod `json:"loginMethod,omitempty"`
 	// One of: business, creator.
-	AccountType        *string                `json:"accountType,omitempty"`
+	AccountType        *AccountType           `json:"accountType,omitempty"`
 	PageID             *string                `json:"pageId,omitempty"`
 	ClientBusinessID   *string                `json:"clientBusinessId,omitempty"`
 	ConfigID           *string                `json:"configId,omitempty"`
@@ -5695,20 +5932,20 @@ type ProviderAccountDetails struct {
 	DisplayPhoneNumber *string                `json:"displayPhoneNumber,omitempty"`
 	VerifiedName       *string                `json:"verifiedName,omitempty"`
 	// One of: green, yellow, red, unknown.
-	QualityRating      *string `json:"qualityRating,omitempty"`
-	MessagingLimitTier *string `json:"messagingLimitTier,omitempty"`
-	Restricted         *bool   `json:"restricted,omitempty"`
-	BotID              *string `json:"botId,omitempty"`
-	ExternalID         *string `json:"externalId,omitempty"`
-	Currency           *string `json:"currency,omitempty"`
-	Timezone           *string `json:"timezone,omitempty"`
+	QualityRating      *QualityRating `json:"qualityRating,omitempty"`
+	MessagingLimitTier *string        `json:"messagingLimitTier,omitempty"`
+	Restricted         *bool          `json:"restricted,omitempty"`
+	BotID              *string        `json:"botId,omitempty"`
+	ExternalID         *string        `json:"externalId,omitempty"`
+	Currency           *string        `json:"currency,omitempty"`
+	Timezone           *string        `json:"timezone,omitempty"`
 	// One of: active, disabled, pending, closed, unknown.
-	Status          *string `json:"status,omitempty"`
+	Status          *Status `json:"status,omitempty"`
 	BusinessID      *string `json:"businessId,omitempty"`
 	ManagerID       *string `json:"managerId,omitempty"`
 	LoginCustomerID *string `json:"loginCustomerId,omitempty"`
 	// One of: na, eu, fe.
-	Region *string `json:"region,omitempty"`
+	Region *Region `json:"region,omitempty"`
 }
 
 // ProviderAccountList is a PubNio API object.
@@ -5718,9 +5955,9 @@ type ProviderAccountList struct {
 
 // ProviderCapabilities is a PubNio API object.
 type ProviderCapabilities struct {
-	Provider                   string             `json:"provider"`
-	AccountKinds               []string           `json:"accountKinds"`
-	Placements                 []string           `json:"placements"`
+	Provider                   AccountProvider    `json:"provider"`
+	AccountKinds               []AccountKind      `json:"accountKinds"`
+	Placements                 []Placement        `json:"placements"`
 	Metrics                    []MetricCapability `json:"metrics"`
 	HistoryDays                int                `json:"historyDays"`
 	LatencySeconds             int                `json:"latencySeconds"`
@@ -5732,13 +5969,13 @@ type ProviderCapabilities struct {
 // ProviderCapability is a PubNio API object.
 type ProviderCapability struct {
 	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
-	Provider string `json:"provider"`
-	Label    string `json:"label"`
+	Provider Provider `json:"provider"`
+	Label    string   `json:"label"`
 	// One of: live, beta, upcoming.
-	Availability   string                `json:"availability"`
-	AccountKinds   []string              `json:"accountKinds"`
-	Placements     []PlacementCapability `json:"placements"`
-	RequiredScopes []string              `json:"requiredScopes"`
+	Availability   ProviderCapabilityAvailability `json:"availability"`
+	AccountKinds   []AccountKind                  `json:"accountKinds"`
+	Placements     []PlacementCapability          `json:"placements"`
+	RequiredScopes []string                       `json:"requiredScopes"`
 }
 
 // PublishAccepted is a PubNio API object.
@@ -5756,29 +5993,29 @@ type PublishAcceptedTarget struct {
 	AttemptID string `json:"attemptId"`
 	AccountID string `json:"accountId"`
 	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
-	Provider string `json:"provider"`
+	Provider Provider `json:"provider"`
 	// One of: feed, reel, story, carousel, video, pin.
-	Placement string `json:"placement"`
+	Placement Placement `json:"placement"`
 	// One of: scheduled, queued, submitting, confirming, published, provider_draft, failed, unresolved, cancelled, removed.
-	Status         string  `json:"status"`
-	ScheduledAt    *string `json:"scheduledAt"`
-	URL            *string `json:"url"`
-	Issue          *string `json:"issue"`
-	CanRetry       bool    `json:"canRetry"`
-	CanReconcile   bool    `json:"canReconcile"`
-	QueueID        *string `json:"queueId,omitempty"`
-	SlotID         *string `json:"slotId,omitempty"`
-	AssignmentID   *string `json:"assignmentId,omitempty"`
-	OccurrenceDate *string `json:"occurrenceDate,omitempty"`
-	LocalDate      *string `json:"localDate,omitempty"`
-	LocalTime      *string `json:"localTime,omitempty"`
-	Timezone       *string `json:"timezone,omitempty"`
+	Status         DeliveryStatusStatus `json:"status"`
+	ScheduledAt    *string              `json:"scheduledAt"`
+	URL            *string              `json:"url"`
+	Issue          *string              `json:"issue"`
+	CanRetry       bool                 `json:"canRetry"`
+	CanReconcile   bool                 `json:"canReconcile"`
+	QueueID        *string              `json:"queueId,omitempty"`
+	SlotID         *string              `json:"slotId,omitempty"`
+	AssignmentID   *string              `json:"assignmentId,omitempty"`
+	OccurrenceDate *string              `json:"occurrenceDate,omitempty"`
+	LocalDate      *string              `json:"localDate,omitempty"`
+	LocalTime      *string              `json:"localTime,omitempty"`
+	Timezone       *string              `json:"timezone,omitempty"`
 }
 
 // PublishCapabilities is a PubNio API object.
 type PublishCapabilities struct {
 	Providers    []ProviderCapability `json:"providers"`
-	AccountKinds []string             `json:"accountKinds"`
+	AccountKinds []AccountKind        `json:"accountKinds"`
 	Media        MediaLimits          `json:"media"`
 	Limits       APILimits            `json:"limits"`
 }
@@ -5792,7 +6029,7 @@ type PublishingReadiness struct {
 // PublishingReadinessGroups is a PubNio API object.
 type PublishingReadinessGroups struct {
 	// One of: ready, enable, reconnect, wait, review.
-	Action   string                              `json:"action"`
+	Action   PublishingReadinessGroupsAction     `json:"action"`
 	Accounts []PublishingReadinessGroupsAccounts `json:"accounts"`
 }
 
@@ -5818,9 +6055,10 @@ type PublishInput struct {
 
 // PublishStatus is a PubNio API object.
 type PublishStatus struct {
-	PostID string `json:"postId"`
+	ProfileID *string `json:"profileId,omitempty"`
+	PostID    string  `json:"postId"`
 	// One of: draft, pending_approval, scheduled, queued, submitting, confirming, published, provider_draft, failed, unresolved, cancelled, removed.
-	Status  string           `json:"status"`
+	Status  PostState        `json:"status"`
 	Targets []DeliveryStatus `json:"targets"`
 	// The latest approval request, or null when none was made.
 	Approval *PostApproval `json:"approval"`
@@ -5829,10 +6067,10 @@ type PublishStatus struct {
 // PublishTarget is a PubNio API object.
 type PublishTarget struct {
 	AccountID string `json:"accountId"`
-	// One of: bluesky, facebook, instagram, linkedin, threads, x, youtube, pinterest, reddit, snapchat, tiktok, google_business, wordpress.
-	Provider string `json:"provider"`
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	Provider Provider `json:"provider"`
 	// One of: feed, reel, story, carousel, video, pin.
-	Placement   string           `json:"placement"`
+	Placement   Placement        `json:"placement"`
 	Text        *string          `json:"text,omitempty"`
 	Media       []MediaInput     `json:"media,omitzero"`
 	ScheduledAt Nullable[string] `json:"scheduledAt,omitzero"`
@@ -5843,6 +6081,10 @@ type PublishTarget struct {
 
 // PublishTargetSettings is a PubNio API object.
 type PublishTargetSettings struct {
+	// Ready WebVTT workspace file for the root video.
+	CaptionsMediaID *string `json:"captionsMediaId,omitempty"`
+	// Facebook caption locale, e.g. en-US (default) or pt-BR. Requires captionsMediaId.
+	CaptionsLanguage   *string  `json:"captionsLanguage,omitempty"`
 	FirstComment       *string  `json:"firstComment,omitempty"`
 	Thread             []string `json:"thread,omitzero"`
 	AltText            *string  `json:"altText,omitempty"`
@@ -5851,6 +6093,8 @@ type PublishTargetSettings struct {
 	Link               *string  `json:"link,omitempty"`
 	TextFormatPresetID *string  `json:"textFormatPresetId,omitempty"`
 	AlbumID            *string  `json:"albumId,omitempty"`
+	// Ready JPEG or PNG workspace image for the video cover.
+	ThumbnailMediaID *string `json:"thumbnailMediaId,omitempty"`
 	// The post title. Omit it when the text starts with a '# ' heading, which becomes the title and is removed from the body.
 	Title                  *string                                     `json:"title,omitempty"`
 	IsAiGenerated          *bool                                       `json:"isAiGenerated,omitempty"`
@@ -5873,11 +6117,11 @@ type PublishTargetSettings struct {
 	// Organic LinkedIn poll. Include post text and omit media, altText, and documentTitle.
 	Poll *CreatePostTargetSettingsPoll3 `json:"poll,omitempty"`
 	// One of: PUBLIC, CONNECTIONS.
-	Visibility    *string `json:"visibility,omitempty"`
-	DocumentTitle *string `json:"documentTitle,omitempty"`
+	Visibility    *Visibility `json:"visibility,omitempty"`
+	DocumentTitle *string     `json:"documentTitle,omitempty"`
 	// Who may reply to the root X post. Omit for the provider default.
 	// One of: following, mentionedUsers, subscribers, verified.
-	ReplySettings *string `json:"replySettings,omitempty"`
+	ReplySettings *ReplySettings `json:"replySettings,omitempty"`
 	// Native quotes require an X Enterprise app. With PubNio's current app, omit this field and put the X post URL in the text.
 	QuotePostID *string `json:"quotePostId,omitempty"`
 	// X user ID strings to tag on root post photos (JPEG, PNG, or WebP).
@@ -5886,64 +6130,59 @@ type PublishTargetSettings struct {
 	Article            *XArticleDraftSettings `json:"article,omitempty"`
 	Description        *string                `json:"description,omitempty"`
 	// One of: public, unlisted, private.
-	PrivacyStatus *string `json:"privacyStatus,omitempty"`
+	PrivacyStatus *PrivacyStatus `json:"privacyStatus,omitempty"`
 	// Tag names.
 	Tags                   []string `json:"tags,omitzero"`
 	CategoryID             *string  `json:"categoryId,omitempty"`
 	MadeForKids            *bool    `json:"madeForKids,omitempty"`
 	ContainsSyntheticMedia *bool    `json:"containsSyntheticMedia,omitempty"`
-	ThumbnailMediaID       *string  `json:"thumbnailMediaId,omitempty"`
-	// A ready SRT or WebVTT workspace file PubNio uploads as a caption track after the video is created. A caption failure never fails the post; the delivery reports `captions`.
-	CaptionsMediaID *string `json:"captionsMediaId,omitempty"`
-	// The BCP-47 language of the caption track (default en). Requires captionsMediaId.
-	CaptionsLanguage  *string `json:"captionsLanguage,omitempty"`
-	NotifySubscribers *bool   `json:"notifySubscribers,omitempty"`
+	NotifySubscribers      *bool    `json:"notifySubscribers,omitempty"`
 	// One of: youtube, creativeCommon.
-	License             *string `json:"license,omitempty"`
-	Embeddable          *bool   `json:"embeddable,omitempty"`
-	PublicStatsViewable *bool   `json:"publicStatsViewable,omitempty"`
-	Subreddit           *string `json:"subreddit,omitempty"`
-	FlairID             *string `json:"flairId,omitempty"`
-	FlairText           *string `json:"flairText,omitempty"`
-	Nsfw                *bool   `json:"nsfw,omitempty"`
-	Spoiler             *bool   `json:"spoiler,omitempty"`
-	SendReplies         *bool   `json:"sendReplies,omitempty"`
+	License             *License `json:"license,omitempty"`
+	Embeddable          *bool    `json:"embeddable,omitempty"`
+	PublicStatsViewable *bool    `json:"publicStatsViewable,omitempty"`
+	Subreddit           *string  `json:"subreddit,omitempty"`
+	FlairID             *string  `json:"flairId,omitempty"`
+	FlairText           *string  `json:"flairText,omitempty"`
+	Nsfw                *bool    `json:"nsfw,omitempty"`
+	Spoiler             *bool    `json:"spoiler,omitempty"`
+	SendReplies         *bool    `json:"sendReplies,omitempty"`
 	// One of: story, saved_story, spotlight.
-	ContentType *string `json:"contentType,omitempty"`
-	Locale      *string `json:"locale,omitempty"`
+	ContentType *ContentType `json:"contentType,omitempty"`
+	Locale      *string      `json:"locale,omitempty"`
 	// One of: PUBLIC_TO_EVERYONE, MUTUAL_FOLLOW_FRIENDS, FOLLOWER_OF_CREATOR, SELF_ONLY.
-	Privacy *string `json:"privacy,omitempty"`
+	Privacy *Privacy `json:"privacy,omitempty"`
 	// One of: none, own_brand, paid_partnership.
-	CommercialDisclosure *string `json:"commercialDisclosure,omitempty"`
-	DisableComment       *bool   `json:"disableComment,omitempty"`
+	CommercialDisclosure *CommercialDisclosure `json:"commercialDisclosure,omitempty"`
+	DisableComment       *bool                 `json:"disableComment,omitempty"`
 	// One of: video, photo.
-	Format        *string `json:"format,omitempty"`
-	DisableDuet   *bool   `json:"disableDuet,omitempty"`
-	DisableStitch *bool   `json:"disableStitch,omitempty"`
-	CoverIndex    *int    `json:"coverIndex,omitempty"`
-	AutoAddMusic  *bool   `json:"autoAddMusic,omitempty"`
+	Format        *CreatePostTargetSettingsFormat `json:"format,omitempty"`
+	DisableDuet   *bool                           `json:"disableDuet,omitempty"`
+	DisableStitch *bool                           `json:"disableStitch,omitempty"`
+	CoverIndex    *int                            `json:"coverIndex,omitempty"`
+	AutoAddMusic  *bool                           `json:"autoAddMusic,omitempty"`
 	// One of: standard, event, offer.
-	TopicType  *string `json:"topicType,omitempty"`
-	StartsAt   *string `json:"startsAt,omitempty"`
-	EndsAt     *string `json:"endsAt,omitempty"`
-	CouponCode *string `json:"couponCode,omitempty"`
-	RedeemURL  *string `json:"redeemUrl,omitempty"`
-	Terms      *string `json:"terms,omitempty"`
+	TopicType  *TopicType `json:"topicType,omitempty"`
+	StartsAt   *string    `json:"startsAt,omitempty"`
+	EndsAt     *string    `json:"endsAt,omitempty"`
+	CouponCode *string    `json:"couponCode,omitempty"`
+	RedeemURL  *string    `json:"redeemUrl,omitempty"`
+	Terms      *string    `json:"terms,omitempty"`
 	// One of: book, order, shop, learn_more, sign_up, call.
-	CallToAction    *string `json:"callToAction,omitempty"`
-	CallToActionURL *string `json:"callToActionUrl,omitempty"`
+	CallToAction    *CallToAction `json:"callToAction,omitempty"`
+	CallToActionURL *string       `json:"callToActionUrl,omitempty"`
 	// A short summary. Omit it and WordPress derives one.
 	Excerpt *string `json:"excerpt,omitempty"`
 	// The URL slug. Omit it and WordPress picks one.
 	Slug *string `json:"slug,omitempty"`
 	// publish (the default), draft, or pending review. A user who cannot publish needs pending.
 	// One of: publish, draft, pending.
-	Status *string `json:"status,omitempty"`
-	// Category names. A name matches an existing category exactly, ignoring case.
+	Status *WordPressFeedSettingsStatus `json:"status,omitempty"`
+	// Category names. Match by exact name ignoring case, then by slug.
 	Categories []string `json:"categories,omitzero"`
 	// Which missing terms to create: none, tags (the default), or all.
 	// One of: none, tags, all.
-	CreateTerms *string `json:"createTerms,omitempty"`
+	CreateTerms *CreateTerms `json:"createTerms,omitempty"`
 }
 
 // PublishWait is a PubNio API object.
@@ -5961,7 +6200,7 @@ type Queue struct {
 	Name        string `json:"name"`
 	Timezone    string `json:"timezone"`
 	// One of: active, paused, archived.
-	Status string `json:"status"`
+	Status QueueStatus `json:"status"`
 	// The queue nextSlot assignment uses for this account when none is given.
 	IsDefault  bool        `json:"isDefault"`
 	Limits     QueueLimits `json:"limits"`
@@ -6003,10 +6242,10 @@ type QueueDeleted struct {
 
 // QueueIssue is a PubNio API object.
 type QueueIssue struct {
-	// One of: invalid_timezone, invalid_slot_time, duplicate_slot, too_many_slots, slot_gap_too_short, limit_above_provider_default, queue_account_mismatch, queue_and_time_conflict, queue_archived, occurrence_in_past, occurrence_outside_horizon, invalid_blackout_range.
-	Code    string `json:"code"`
-	Path    []any  `json:"path"`
-	Message string `json:"message"`
+	// One of: invalid_timezone, invalid_slot_time, duplicate_slot, too_many_slots, slot_gap_too_short, limit_above_provider_default, queue_account_mismatch, queue_and_time_conflict, queue_archived, stale_assignment, occurrence_in_past, occurrence_outside_horizon, invalid_blackout_range.
+	Code    QueueIssueCode `json:"code"`
+	Path    []any          `json:"path"`
+	Message string         `json:"message"`
 }
 
 // QueueLimits is a PubNio API object.
@@ -6047,7 +6286,23 @@ type QueueOccurrence struct {
 	Timezone       string `json:"timezone"`
 	Available      bool   `json:"available"`
 	// One of: occupied, capacity, skipped, blacked_out.
-	UnavailableReason *string `json:"unavailableReason,omitempty"`
+	UnavailableReason *UnavailableReason `json:"unavailableReason,omitempty"`
+}
+
+// Projected queue time, not a reservation. Bulk previews account for earlier publishable rows in request order.
+type QueueOccurrence1 struct {
+	QueueID string  `json:"queueId"`
+	SlotID  *string `json:"slotId"`
+	// The resolved UTC instant.
+	ScheduledFor string `json:"scheduledFor"`
+	// The local date the assignment counts toward.
+	OccurrenceDate string `json:"occurrenceDate"`
+	LocalDate      string `json:"localDate"`
+	LocalTime      string `json:"localTime"`
+	Timezone       string `json:"timezone"`
+	Available      bool   `json:"available"`
+	// One of: occupied, capacity, skipped, blacked_out.
+	UnavailableReason *UnavailableReason `json:"unavailableReason,omitempty"`
 }
 
 // QueueSkip is a PubNio API object.
@@ -6101,9 +6356,9 @@ type RateLimits struct {
 type ReconciledDelivery struct {
 	DestinationID string `json:"destinationId"`
 	// One of: meta_ads, google_ads, tiktok_ads, linkedin_ads, snapchat_ads, pinterest_ads, reddit_ads, ga4, klaviyo, openai_capi, microsoft_capi, amazon_capi, x_capi.
-	Provider string `json:"provider"`
+	Provider ConversionProvider `json:"provider"`
 	// One of: queued, sent, failed.
-	Status   string                     `json:"status"`
+	Status   ReconciledDeliveryStatus   `json:"status"`
 	Recovery ConversionDeliveryRecovery `json:"recovery"`
 }
 
@@ -6111,9 +6366,9 @@ type ReconciledDelivery struct {
 type ReconciledEvent struct {
 	EventID string `json:"eventId"`
 	// One of: queued, sent, partial, failed, no_destinations, missing.
-	Status     string               `json:"status"`
-	Deliveries []ReconciledDelivery `json:"deliveries"`
-	NextAction string               `json:"nextAction"`
+	Status     ReconciledEventStatus `json:"status"`
+	Deliveries []ReconciledDelivery  `json:"deliveries"`
+	NextAction string                `json:"nextAction"`
 }
 
 // RedditFeedSettings is a PubNio API object.
@@ -6136,6 +6391,13 @@ type ReplaceQueueSlots struct {
 	Slots           []QueueSlotInput `json:"slots"`
 }
 
+// ReplayAutomationRun is a PubNio API object.
+type ReplayAutomationRun struct {
+	RunID string `json:"runId"`
+	// Zero-based index in the original run outcomes. Preview recovery first.
+	ActionIndex int `json:"actionIndex"`
+}
+
 // ReplyInboxComment is a PubNio API object.
 type ReplyInboxComment struct {
 	Text string `json:"text"`
@@ -6152,11 +6414,18 @@ type RequestApproval struct {
 	Note *string `json:"note,omitempty"`
 }
 
+// RequestedBy is a PubNio API object.
+type RequestedBy struct {
+	// One of: api_key, user.
+	Type Actor  `json:"type"`
+	ID   string `json:"id"`
+}
+
 // ScheduleChange is a PubNio API object.
 type ScheduleChange struct {
 	ExpectedAttemptID string `json:"expectedAttemptId"`
 	// One of: reschedule, publish_now, cancel.
-	Action      string                `json:"action"`
+	Action      ScheduleChangeAction  `json:"action"`
 	ScheduledAt *string               `json:"scheduledAt,omitempty"`
 	QueueID     *string               `json:"queueId,omitempty"`
 	Pinned      *ScheduleChangePinned `json:"pinned,omitempty"`
@@ -6164,8 +6433,9 @@ type ScheduleChange struct {
 
 // ScheduleChangePinned is a PubNio API object.
 type ScheduleChangePinned struct {
-	SlotID         string `json:"slotId"`
-	OccurrenceDate string `json:"occurrenceDate"`
+	SlotID               string  `json:"slotId"`
+	ExpectedScheduledFor *string `json:"expectedScheduledFor,omitempty"`
+	OccurrenceDate       string  `json:"occurrenceDate"`
 }
 
 // ScheduleEntry is a PubNio API object.
@@ -6175,13 +6445,13 @@ type ScheduleEntry struct {
 	AttemptID string `json:"attemptId"`
 	AccountID string `json:"accountId"`
 	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
-	Provider string `json:"provider"`
+	Provider Provider `json:"provider"`
 	// One of: feed, reel, story, carousel, video, pin.
-	Placement    string  `json:"placement"`
-	QueueID      *string `json:"queueId,omitempty"`
-	SlotID       *string `json:"slotId,omitempty"`
-	AssignmentID *string `json:"assignmentId,omitempty"`
-	QueueName    *string `json:"queueName,omitempty"`
+	Placement    Placement `json:"placement"`
+	QueueID      *string   `json:"queueId,omitempty"`
+	SlotID       *string   `json:"slotId,omitempty"`
+	AssignmentID *string   `json:"assignmentId,omitempty"`
+	QueueName    *string   `json:"queueName,omitempty"`
 	// The queued attempt's UTC instant.
 	ScheduledFor   string  `json:"scheduledFor"`
 	OccurrenceDate *string `json:"occurrenceDate,omitempty"`
@@ -6190,7 +6460,7 @@ type ScheduleEntry struct {
 	LocalTime      *string `json:"localTime,omitempty"`
 	// scheduled when scheduledFor is in the future; queued otherwise.
 	// One of: scheduled, queued.
-	Status string `json:"status"`
+	Status ScheduleEntryStatus `json:"status"`
 	// Short single-line preview of the post text.
 	TextPreview string `json:"textPreview"`
 }
@@ -6216,7 +6486,7 @@ type ScheduleResult struct {
 	LocalTime      *string `json:"localTime,omitempty"`
 	Timezone       *string `json:"timezone,omitempty"`
 	// One of: scheduled, queued, submitting, confirming, published, provider_draft, failed, unresolved, cancelled, removed.
-	Status string `json:"status"`
+	Status DeliveryStatusStatus `json:"status"`
 }
 
 // SendConversionEvents is a PubNio API object.
@@ -6239,7 +6509,9 @@ type SendConversionEventsResult struct {
 
 // SendInboxMessage is a PubNio API object.
 type SendInboxMessage struct {
-	Text     *string            `json:"text,omitempty"`
+	Text *string `json:"text,omitempty"`
+	// One ready JPEG or PNG from this workspace and profile, up to 5 MB. Facebook, Instagram and X only. Send without text or template.
+	MediaID  *string            `json:"mediaId,omitempty"`
 	Template *SendInboxTemplate `json:"template,omitempty"`
 	// Telegram only, with text: the message in this conversation to quote.
 	ReplyToMessageID *string `json:"replyToMessageId,omitempty"`
@@ -6262,17 +6534,17 @@ type SkipQueueSlot struct {
 // SnapchatStorySettings is a PubNio API object.
 type SnapchatStorySettings struct {
 	// One of: story, saved_story, spotlight.
-	ContentType *string `json:"contentType,omitempty"`
-	Title       *string `json:"title,omitempty"`
-	Description *string `json:"description,omitempty"`
-	Link        *string `json:"link,omitempty"`
-	Locale      *string `json:"locale,omitempty"`
+	ContentType *ContentType `json:"contentType,omitempty"`
+	Title       *string      `json:"title,omitempty"`
+	Description *string      `json:"description,omitempty"`
+	Link        *string      `json:"link,omitempty"`
+	Locale      *string      `json:"locale,omitempty"`
 }
 
 // StartDeviceAuthorization is a PubNio API object.
 type StartDeviceAuthorization struct {
-	ClientName *string  `json:"clientName,omitempty"`
-	Scopes     []string `json:"scopes,omitzero"`
+	ClientName *string         `json:"clientName,omitempty"`
+	Scopes     []KeyPermission `json:"scopes,omitzero"`
 }
 
 // SyncRun is a PubNio API object.
@@ -6286,7 +6558,7 @@ type SyncRun struct {
 	SubjectID   string `json:"subjectId"`
 	Scope       string `json:"scope"`
 	// One of: queued, running, succeeded, partial, failed, cancelled.
-	Status            string         `json:"status"`
+	Status            SyncRunStatus  `json:"status"`
 	StartedAt         string         `json:"startedAt"`
 	FinishedAt        *string        `json:"finishedAt"`
 	RequestCount      int            `json:"requestCount"`
@@ -6320,16 +6592,16 @@ type ThreadsFeedSettings struct {
 // TikTokFeedSettings is a PubNio API object.
 type TikTokFeedSettings struct {
 	// One of: PUBLIC_TO_EVERYONE, MUTUAL_FOLLOW_FRIENDS, FOLLOWER_OF_CREATOR, SELF_ONLY.
-	Privacy string `json:"privacy"`
+	Privacy Privacy `json:"privacy"`
 	// One of: none, own_brand, paid_partnership.
-	CommercialDisclosure *string `json:"commercialDisclosure,omitempty"`
-	IsAiGenerated        *bool   `json:"isAiGenerated,omitempty"`
-	DisableComment       *bool   `json:"disableComment,omitempty"`
-	NativeDraft          *bool   `json:"nativeDraft,omitempty"`
+	CommercialDisclosure *CommercialDisclosure `json:"commercialDisclosure,omitempty"`
+	IsAiGenerated        *bool                 `json:"isAiGenerated,omitempty"`
+	DisableComment       *bool                 `json:"disableComment,omitempty"`
+	NativeDraft          *bool                 `json:"nativeDraft,omitempty"`
 	// One of: video, photo.
-	Format        *string `json:"format,omitempty"`
-	DisableDuet   *bool   `json:"disableDuet,omitempty"`
-	DisableStitch *bool   `json:"disableStitch,omitempty"`
+	Format        *CreatePostTargetSettingsFormat `json:"format,omitempty"`
+	DisableDuet   *bool                           `json:"disableDuet,omitempty"`
+	DisableStitch *bool                           `json:"disableStitch,omitempty"`
 	// Milliseconds into the video of the frame to use as the cover. Omit for the first frame.
 	ThumbOffset  *int    `json:"thumbOffset,omitempty"`
 	Title        *string `json:"title,omitempty"`
@@ -6356,19 +6628,18 @@ type UnpublishTarget struct {
 	AttemptID string `json:"attemptId"`
 	AccountID string `json:"accountId"`
 	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
-	Provider string `json:"provider"`
+	Provider Provider `json:"provider"`
 	// One of: feed, reel, story, carousel, video, pin.
-	Placement string `json:"placement"`
+	Placement Placement `json:"placement"`
 	// One of: replaced, edited, removed, cancelled, unchanged, skipped, unsupported, failed, unresolved.
-	Result string `json:"result"`
+	Result PostChangeResult `json:"result"`
 	// One of: in_progress, delivery_unresolved, not_published, unsupported_placement, thread_ids_unknown, post_id_unconfirmed, access_pending.
-	Reason *string `json:"reason,omitempty"`
-	// One of: authorization_changed, account_not_ready, credential_unavailable, media_preparation_failed, video_compression_failed, audio_unavailable, provider_rejected, post_rejected, tiktok_settings_unavailable, tiktok_settings_not_allowed, tiktok_processing_failed, submission_uncertain, confirmation_unavailable, billing_inactive, spend_cap_reached, insufficient_credit, provider_rate_limited, provider_unavailable, permission_missing, term_ambiguous, category_not_found, tag_not_found.
-	Issue         *string `json:"issue,omitempty"`
-	RequiredScope *string `json:"requiredScope,omitempty"`
-	URL           *string `json:"url,omitempty"`
-	CanReconcile  bool    `json:"canReconcile"`
-	NextAction    *string `json:"nextAction,omitempty"`
+	Reason        *UnpublishReason `json:"reason,omitempty"`
+	Issue         *Issue           `json:"issue,omitempty"`
+	RequiredScope *string          `json:"requiredScope,omitempty"`
+	URL           *string          `json:"url,omitempty"`
+	CanReconcile  bool             `json:"canReconcile"`
+	NextAction    *string          `json:"nextAction,omitempty"`
 }
 
 // UpdateAutomation is a PubNio API object.
@@ -6386,9 +6657,9 @@ type UpdateAutomation struct {
 	// Send null to clear the pattern.
 	Regex Nullable[string] `json:"regex,omitzero"`
 	// One of: likes, comments, shares, saves, views, impressions, reach, clicks, link_clicks, engagement.
-	Metric *string `json:"metric,omitempty"`
+	Metric *AutomationMetric `json:"metric,omitempty"`
 	// One of: gt, gte, lt, lte.
-	Operator *string `json:"operator,omitempty"`
+	Operator *AutomationOperator `json:"operator,omitempty"`
 	// post_takes_off: the value to reach.
 	Threshold *float64 `json:"threshold,omitempty"`
 	// post_takes_off: only posts published this recently. Default 48.
@@ -6408,8 +6679,8 @@ type UpdateConversionAttributionSettings struct {
 // UpdateConversionTag is a PubNio API object.
 type UpdateConversionTag struct {
 	// One of: required, none.
-	Consent     *string  `json:"consent,omitempty"`
-	SiteDomains []string `json:"siteDomains,omitzero"`
+	Consent     *ConversionTagConsent `json:"consent,omitempty"`
+	SiteDomains []string              `json:"siteDomains,omitzero"`
 	// A disabled tag still serves the script but its collect endpoint refuses events.
 	Enabled *bool `json:"enabled,omitempty"`
 }
@@ -6423,8 +6694,19 @@ type UpdateInboxComment struct {
 // UpdateInboxConversation is a PubNio API object.
 type UpdateInboxConversation struct {
 	// One of: active, archived.
-	Status *string `json:"status,omitempty"`
-	Read   *bool   `json:"read,omitempty"`
+	Status *InboxConversationStatus `json:"status,omitempty"`
+	Read   *bool                    `json:"read,omitempty"`
+}
+
+// UpdateInboxTeam is a PubNio API object.
+type UpdateInboxTeam struct {
+	// Current workspace member's user ID, or null to unassign.
+	AssigneeID  Nullable[string] `json:"assigneeId,omitzero"`
+	AddLabel    *string          `json:"addLabel,omitempty"`
+	RemoveLabel *string          `json:"removeLabel,omitempty"`
+	ReplyName   *string          `json:"replyName,omitempty"`
+	// Save text under replyName for this account, or null to delete. Never sends.
+	ReplyText Nullable[string] `json:"replyText,omitzero"`
 }
 
 // Edit a draft with the same fields as create. scheduledAt sets the default time; null clears it. One selector (platforms, accounts, or targets) replaces the saved targets; an empty targets array removes them.
@@ -6436,7 +6718,7 @@ type UpdatePost struct {
 	// Replace the draft's default publish time; null clears it.
 	ScheduledAt Nullable[string] `json:"scheduledAt,omitzero"`
 	// Publish to the workspace's one ready account for each selected platform. Use accounts or targets for an exact choice. An ambiguous platform returns candidate account IDs.
-	Platforms []string `json:"platforms,omitzero"`
+	Platforms []Provider `json:"platforms,omitzero"`
 	// Connected account IDs that receive the post, each at its provider's default placement.
 	Accounts []string `json:"accounts,omitzero"`
 	// Replacement destinations. An empty array removes every saved target.
@@ -6468,24 +6750,928 @@ type UpdateWorkspaceProfile struct {
 // VideoRenditionProfile is a PubNio API object.
 type VideoRenditionProfile struct {
 	// One of: mp4.
-	Container string `json:"container"`
+	Container Container `json:"container"`
 	// One of: h264.
-	VideoCodec string `json:"videoCodec"`
+	VideoCodec VideoCodec `json:"videoCodec"`
 	// One of: aac.
-	AudioCodec       *string `json:"audioCodec"`
-	Width            int     `json:"width"`
-	Height           int     `json:"height"`
-	FrameRate        int     `json:"frameRate"`
-	VideoBitrateKbps int     `json:"videoBitrateKbps"`
-	AudioBitrateKbps int     `json:"audioBitrateKbps"`
-	MaxBytes         int     `json:"maxBytes"`
-	FastStart        bool    `json:"fastStart"`
-	Mute             bool    `json:"mute"`
+	AudioCodec       *AudioCodec `json:"audioCodec"`
+	Width            int         `json:"width"`
+	Height           int         `json:"height"`
+	FrameRate        int         `json:"frameRate"`
+	VideoBitrateKbps int         `json:"videoBitrateKbps"`
+	AudioBitrateKbps int         `json:"audioBitrateKbps"`
+	MaxBytes         int         `json:"maxBytes"`
+	FastStart        bool        `json:"fastStart"`
+	Mute             bool        `json:"mute"`
+}
+
+// WebhookAccountConnectedData is a PubNio API object.
+type WebhookAccountConnectedData struct {
+	AccountID string          `json:"accountId"`
+	Provider  AccountProvider `json:"provider"`
+	// One of: social_page, social_account, social_board, social_channel, ad_account.
+	AccountKind AccountKind `json:"accountKind"`
+	Reconnected bool        `json:"reconnected"`
+}
+
+// WebhookAccountDisconnectedData is a PubNio API object.
+type WebhookAccountDisconnectedData struct {
+	AccountID string          `json:"accountId"`
+	Provider  AccountProvider `json:"provider"`
+	// One of: social_page, social_account, social_board, social_channel, ad_account.
+	AccountKind AccountKind `json:"accountKind"`
+	// One of: disconnected, expired, revoked, deauthorized.
+	Reason       WebhookEventDataReason `json:"reason"`
+	ReconnectURL *string                `json:"reconnectUrl,omitempty"`
+}
+
+// WebhookAccountPermissionsChangedData is a PubNio API object.
+type WebhookAccountPermissionsChangedData struct {
+	AccountID string          `json:"accountId"`
+	Provider  AccountProvider `json:"provider"`
+	// One of: social_page, social_account, social_board, social_channel, ad_account.
+	AccountKind   AccountKind `json:"accountKind"`
+	MissingScopes []string    `json:"missingScopes"`
+	MissingTasks  []string    `json:"missingTasks"`
+}
+
+// WebhookAccountRecoveredData is a PubNio API object.
+type WebhookAccountRecoveredData struct {
+	AccountID string          `json:"accountId"`
+	Provider  AccountProvider `json:"provider"`
+	// One of: social_page, social_account, social_board, social_channel, ad_account.
+	AccountKind AccountKind `json:"accountKind"`
+}
+
+// WebhookAccountRestrictedData is a PubNio API object.
+type WebhookAccountRestrictedData struct {
+	AccountID string          `json:"accountId"`
+	Provider  AccountProvider `json:"provider"`
+	// One of: social_page, social_account, social_board, social_channel, ad_account.
+	AccountKind AccountKind `json:"accountKind"`
+	// One of: publish_failures.
+	Reason WebhookAccountRestrictedDataReason `json:"reason"`
+}
+
+// WebhookAdsAdAccountStatusChangedData is a PubNio API object.
+type WebhookAdsAdAccountStatusChangedData struct {
+	AccountID string `json:"accountId"`
+	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
+	Provider AdProvider `json:"provider"`
+	// One of: active, disabled, pending, closed, unknown.
+	Status Status `json:"status"`
+}
+
+// WebhookAdsAdGroupStatusChangedData is a PubNio API object.
+type WebhookAdsAdGroupStatusChangedData struct {
+	AccountID string `json:"accountId"`
+	AdGroupID string `json:"adGroupId"`
+	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
+	Provider AdProvider `json:"provider"`
+	// One of: draft, paused, activating, active, pending_review, rejected, completed, archived, unknown.
+	Status AdEntityStatus `json:"status"`
+}
+
+// WebhookAdsAdReviewApprovedData is a PubNio API object.
+type WebhookAdsAdReviewApprovedData struct {
+	AccountID string `json:"accountId"`
+	AdID      string `json:"adId"`
+	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
+	Provider AdProvider `json:"provider"`
+}
+
+// WebhookAdsAdReviewRejectedData is a PubNio API object.
+type WebhookAdsAdReviewRejectedData struct {
+	AccountID string `json:"accountId"`
+	AdID      string `json:"adId"`
+	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
+	Provider AdProvider `json:"provider"`
+}
+
+// WebhookAdsAdStatusChangedData is a PubNio API object.
+type WebhookAdsAdStatusChangedData struct {
+	AccountID string `json:"accountId"`
+	AdID      string `json:"adId"`
+	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
+	Provider AdProvider `json:"provider"`
+	// One of: draft, paused, activating, active, pending_review, rejected, completed, archived, unknown.
+	Status AdEntityStatus `json:"status"`
+}
+
+// WebhookAdsBudgetChangedData is a PubNio API object.
+type WebhookAdsBudgetChangedData struct {
+	OperationID string `json:"operationId"`
+	AccountID   string `json:"accountId"`
+	// One of: campaign, ad_group.
+	Level      Activation `json:"level"`
+	CampaignID *string    `json:"campaignId,omitempty"`
+	AdGroupID  *string    `json:"adGroupId,omitempty"`
+}
+
+// WebhookAdsCampaignActivatedData is a PubNio API object.
+type WebhookAdsCampaignActivatedData struct {
+	OperationID string `json:"operationId"`
+	AccountID   string `json:"accountId"`
+	CampaignID  string `json:"campaignId"`
+}
+
+// WebhookAdsCampaignPausedData is a PubNio API object.
+type WebhookAdsCampaignPausedData struct {
+	OperationID string `json:"operationId"`
+	AccountID   string `json:"accountId"`
+	CampaignID  string `json:"campaignId"`
+}
+
+// WebhookAdsCampaignPlanCompletedData is a PubNio API object.
+type WebhookAdsCampaignPlanCompletedData struct {
+	PlanID string `json:"planId"`
+	// One of: succeeded.
+	Status     WebhookAdsCampaignPlanCompletedDataStatus    `json:"status"`
+	Targets    []WebhookAdsCampaignPlanCompletedDataTargets `json:"targets"`
+	NextAction string                                       `json:"nextAction"`
+}
+
+// WebhookAdsCampaignPlanCompletedDataTargets is a PubNio API object.
+type WebhookAdsCampaignPlanCompletedDataTargets struct {
+	AccountID   string `json:"accountId"`
+	OperationID string `json:"operationId"`
+	// One of: succeeded, partial, failed, cancelled, unresolved.
+	Status     WebhookAdsCampaignPlanCompletedDataTargetsStatus `json:"status"`
+	CampaignID *string                                          `json:"campaignId"`
+}
+
+// WebhookAdsCampaignPlanFailedData is a PubNio API object.
+type WebhookAdsCampaignPlanFailedData struct {
+	PlanID string `json:"planId"`
+	// One of: failed, unresolved.
+	Status     WebhookPostDeliveryChangeFailedDataStatus    `json:"status"`
+	Targets    []WebhookAdsCampaignPlanCompletedDataTargets `json:"targets"`
+	NextAction string                                       `json:"nextAction"`
+}
+
+// WebhookAdsCampaignPlanPartialData is a PubNio API object.
+type WebhookAdsCampaignPlanPartialData struct {
+	PlanID string `json:"planId"`
+	// One of: partial, unresolved.
+	Status     WebhookAdsCampaignPlanPartialDataStatus      `json:"status"`
+	Targets    []WebhookAdsCampaignPlanCompletedDataTargets `json:"targets"`
+	NextAction string                                       `json:"nextAction"`
+}
+
+// WebhookAdsCampaignStatusChangedData is a PubNio API object.
+type WebhookAdsCampaignStatusChangedData struct {
+	AccountID  string `json:"accountId"`
+	CampaignID string `json:"campaignId"`
+	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
+	Provider AdProvider `json:"provider"`
+	// One of: draft, paused, activating, active, pending_review, rejected, completed, archived, unknown.
+	Status AdEntityStatus `json:"status"`
+}
+
+// WebhookAdsChangeApprovedData is a PubNio API object.
+type WebhookAdsChangeApprovedData struct {
+	AccountID   string `json:"accountId"`
+	ChangeID    string `json:"changeId"`
+	OperationID string `json:"operationId"`
+}
+
+// WebhookAdsChangeEvaluatedData is a PubNio API object.
+type WebhookAdsChangeEvaluatedData struct {
+	AccountID string `json:"accountId"`
+	ChangeID  string `json:"changeId"`
+	Days      int    `json:"days"`
+	// One of: observed, waiting, blocked.
+	Status            AdChangeEvaluationStatus `json:"status"`
+	AssessedMetrics   []Metric                 `json:"assessedMetrics"`
+	RegressionMetrics []Metric                 `json:"regressionMetrics"`
+}
+
+// WebhookAdsChangeRejectedData is a PubNio API object.
+type WebhookAdsChangeRejectedData struct {
+	AccountID string `json:"accountId"`
+	ChangeID  string `json:"changeId"`
+}
+
+// WebhookAdsChangeRequestedData is a PubNio API object.
+type WebhookAdsChangeRequestedData struct {
+	AccountID string  `json:"accountId"`
+	ChangeID  string  `json:"changeId"`
+	RuleID    *string `json:"ruleId"`
+	// One of: pause, resume, set_budget, update.
+	Action      AdChangeDraftAction `json:"action"`
+	RaisesSpend bool                `json:"raisesSpend"`
+	ReviewURL   string              `json:"reviewUrl"`
+}
+
+// WebhookAdsChangeReviewDueData is a PubNio API object.
+type WebhookAdsChangeReviewDueData struct {
+	AccountID string `json:"accountId"`
+	ChangeID  string `json:"changeId"`
+	Days      int    `json:"days"`
+}
+
+// WebhookAdsChangeUndoneData is a PubNio API object.
+type WebhookAdsChangeUndoneData struct {
+	AccountID        string  `json:"accountId"`
+	ChangeID         string  `json:"changeId"`
+	ReversalChangeID *string `json:"reversalChangeId"`
+	OperationID      *string `json:"operationId"`
+}
+
+// WebhookAdsDeliveryResumedData is a PubNio API object.
+type WebhookAdsDeliveryResumedData struct {
+	AccountID string `json:"accountId"`
+	// One of: ad_account, campaign, ad_group, ad.
+	Level    AdDeliveryIssueLevel `json:"level"`
+	EntityID string               `json:"entityId"`
+	// One of: rejected, ended, account_disabled, not_returned, no_delivery, provider_issue.
+	Reason AdDeliveryIssueReason `json:"reason"`
+}
+
+// WebhookAdsDeliveryStoppedData is a PubNio API object.
+type WebhookAdsDeliveryStoppedData struct {
+	AccountID string `json:"accountId"`
+	// One of: ad_account, campaign, ad_group, ad.
+	Level    AdDeliveryIssueLevel `json:"level"`
+	EntityID string               `json:"entityId"`
+	// One of: rejected, ended, account_disabled, not_returned, no_delivery, provider_issue.
+	Reason AdDeliveryIssueReason `json:"reason"`
+}
+
+// WebhookAdsEntityChangedData is a PubNio API object.
+type WebhookAdsEntityChangedData struct {
+	AccountID string `json:"accountId"`
+	// One of: campaign, ad_group, ad.
+	Level    Level  `json:"level"`
+	EntityID string `json:"entityId"`
+	// One of: created, updated.
+	Change Change   `json:"change"`
+	Fields []Fields `json:"fields"`
+}
+
+// WebhookAdsInitialSyncCompletedData is a PubNio API object.
+type WebhookAdsInitialSyncCompletedData struct {
+	AccountID string `json:"accountId"`
+	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
+	Provider AdProvider `json:"provider"`
+}
+
+// WebhookAdsKillSwitchActivatedData is a PubNio API object.
+type WebhookAdsKillSwitchActivatedData struct {
+	AccountID       string  `json:"accountId"`
+	Revision        int     `json:"revision"`
+	Reason          *string `json:"reason"`
+	PausedCampaigns int     `json:"pausedCampaigns"`
+	PausedAdGroups  int     `json:"pausedAdGroups"`
+	PausedAds       int     `json:"pausedAds"`
+}
+
+// WebhookAdsLeadReceivedData is a PubNio API object.
+type WebhookAdsLeadReceivedData struct {
+	AccountID *string `json:"accountId,omitempty"`
+	LeadID    string  `json:"leadId"`
+	PageID    *string `json:"pageId,omitempty"`
+	FormID    *string `json:"formId,omitempty"`
+	AdID      *string `json:"adId,omitempty"`
+	AdGroupID *string `json:"adGroupId,omitempty"`
+}
+
+// WebhookAdsOperationFailedData is a PubNio API object.
+type WebhookAdsOperationFailedData struct {
+	OperationID string `json:"operationId"`
+	AccountID   string `json:"accountId"`
+	// One of: boost.create, campaign.create, campaign.activate, campaign.pause, campaign.archive, ad_group.status, ad_group.create, ad.status, ad.attach, creative.create, campaign.duplicate, budget.update, entity.update.
+	Kind AdOperationKind `json:"kind"`
+	// One of: failed, unresolved, cancelled.
+	Status     WebhookAdsOperationFailedDataStatus `json:"status"`
+	Issue      AdIssue                             `json:"issue"`
+	CanRetry   bool                                `json:"canRetry"`
+	NextAction string                              `json:"nextAction"`
+}
+
+// WebhookAdsOperationSucceededData is a PubNio API object.
+type WebhookAdsOperationSucceededData struct {
+	OperationID string `json:"operationId"`
+	AccountID   string `json:"accountId"`
+	// One of: boost.create, campaign.create, campaign.activate, campaign.pause, campaign.archive, ad_group.status, ad_group.create, ad.status, ad.attach, creative.create, campaign.duplicate, budget.update, entity.update.
+	Kind AdOperationKind `json:"kind"`
+	// One of: succeeded, partial.
+	Status     WebhookAdsOperationSucceededDataStatus `json:"status"`
+	NextAction string                                 `json:"nextAction"`
+}
+
+// WebhookAdsRuleTriggeredData is a PubNio API object.
+type WebhookAdsRuleTriggeredData struct {
+	AccountID string `json:"accountId"`
+	RuleID    string `json:"ruleId"`
+	ChangeID  string `json:"changeId"`
+	// One of: pause, resume, set_budget, update, notify.
+	Action AdChangeAction `json:"action"`
+	// One of: applied, pending, notified.
+	Status      WebhookAdsRuleTriggeredDataStatus `json:"status"`
+	OperationID *string                           `json:"operationId"`
+}
+
+// WebhookAdsSpendNearCapData is a PubNio API object.
+type WebhookAdsSpendNearCapData struct {
+	AccountID string `json:"accountId"`
+	// One of: daily, monthly.
+	Period      WebhookEventDataPeriod `json:"period"`
+	PeriodStart string                 `json:"periodStart"`
+	PeriodEnd   string                 `json:"periodEnd"`
+	Timezone    string                 `json:"timezone"`
+	SpendMinor  int                    `json:"spendMinor"`
+	CapMinor    int                    `json:"capMinor"`
+	Currency    string                 `json:"currency"`
+	// One of: complete, lower_bound.
+	Coverage   Coverage `json:"coverage"`
+	ObservedAt string   `json:"observedAt"`
+	ReviewURL  string   `json:"reviewUrl"`
+}
+
+// WebhookAdsSyncFailedData is a PubNio API object.
+type WebhookAdsSyncFailedData struct {
+	AccountID string `json:"accountId"`
+	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
+	Provider AdProvider `json:"provider"`
+}
+
+// WebhookAdsSyncRecoveredData is a PubNio API object.
+type WebhookAdsSyncRecoveredData struct {
+	AccountID string `json:"accountId"`
+	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
+	Provider AdProvider `json:"provider"`
+}
+
+// WebhookAnalyticsAccountSyncedData is a PubNio API object.
+type WebhookAnalyticsAccountSyncedData struct {
+	AccountID string          `json:"accountId"`
+	Provider  AccountProvider `json:"provider"`
+}
+
+// WebhookAnalyticsPostSyncedData is a PubNio API object.
+type WebhookAnalyticsPostSyncedData struct {
+	PostID    string          `json:"postId"`
+	AccountID string          `json:"accountId"`
+	Provider  AccountProvider `json:"provider"`
+}
+
+// WebhookAutomationFiredData is a PubNio API object.
+type WebhookAutomationFiredData struct {
+	AutomationID string `json:"automationId"`
+	RunID        string `json:"runId"`
+	AccountID    string `json:"accountId"`
+	// One of: webhook, notify.
+	Kind WebhookAutomationFiredDataKind `json:"kind"`
+	// One of: post_published, post_failed, post_takes_off, comment_received, ad_rule.
+	Trigger   AutomationTrigger `json:"trigger"`
+	Message   *string           `json:"message"`
+	PostID    *string           `json:"postId,omitempty"`
+	TargetID  *string           `json:"targetId,omitempty"`
+	CommentID *string           `json:"commentId,omitempty"`
+	AdRuleID  *string           `json:"adRuleId,omitempty"`
+}
+
+// WebhookAutomationPausedData is a PubNio API object.
+type WebhookAutomationPausedData struct {
+	AutomationID string `json:"automationId"`
+	// One of: repeated_failures, requester_unavailable.
+	Reason              WebhookAutomationPausedDataReason `json:"reason"`
+	ConsecutiveFailures int                               `json:"consecutiveFailures"`
+}
+
+// WebhookBillingCreditLowData is a PubNio API object.
+type WebhookBillingCreditLowData struct {
+	BalanceMicros   int `json:"balanceMicros"`
+	ThresholdMicros int `json:"thresholdMicros"`
+}
+
+// WebhookBillingCreditToppedUpData is a PubNio API object.
+type WebhookBillingCreditToppedUpData struct {
+	AmountMicros       int `json:"amountMicros"`
+	BalanceAfterMicros int `json:"balanceAfterMicros"`
+	// One of: top_up, auto_top_up, overage_debit, x_passthrough_debit, refund, adjustment.
+	Kind WebhookBillingCreditToppedUpDataKind `json:"kind"`
+}
+
+// WebhookBillingInvoicePaymentFailedData is a PubNio API object.
+type WebhookBillingInvoicePaymentFailedData struct {
+	InvoiceID        string  `json:"invoiceId"`
+	AmountDueMinor   int     `json:"amountDueMinor"`
+	HostedInvoiceURL *string `json:"hostedInvoiceUrl"`
+}
+
+// WebhookBillingSpendCapReachedData is a PubNio API object.
+type WebhookBillingSpendCapReachedData struct {
+	CapMicros         int `json:"capMicros"`
+	PeriodSpendMicros int `json:"periodSpendMicros"`
+	EstimatedMicros   int `json:"estimatedMicros"`
+}
+
+// WebhookBillingSubscriptionDuplicateRefundedData is a PubNio API object.
+type WebhookBillingSubscriptionDuplicateRefundedData struct {
+	SubscriptionID      string `json:"subscriptionId"`
+	AmountRefundedMinor int    `json:"amountRefundedMinor"`
+	Currency            string `json:"currency"`
+}
+
+// WebhookBillingSubscriptionUpdatedData is a PubNio API object.
+type WebhookBillingSubscriptionUpdatedData struct {
+	// One of: payg, pro, platform, enterprise.
+	Plan Plan `json:"plan"`
+	// One of: active, trialing, past_due, canceled, incomplete, unpaid.
+	Status WebhookEventDataStatus `json:"status"`
+	// One of: month, year.
+	Interval          *Interval `json:"interval"`
+	PeriodStart       string    `json:"periodStart"`
+	PeriodEnd         string    `json:"periodEnd"`
+	CancelAtPeriodEnd bool      `json:"cancelAtPeriodEnd"`
+}
+
+// WebhookConversionsDeliveryFailedData is a PubNio API object.
+type WebhookConversionsDeliveryFailedData struct {
+	DestinationID string  `json:"destinationId"`
+	AccountID     *string `json:"accountId,omitempty"`
+	// One of: meta_ads, google_ads, tiktok_ads, linkedin_ads, snapchat_ads, pinterest_ads, reddit_ads, ga4, klaviyo, openai_capi, microsoft_capi, amazon_capi, x_capi.
+	Provider   ConversionProvider `json:"provider"`
+	EventID    string             `json:"eventId"`
+	ErrorCode  string             `json:"errorCode"`
+	Attempts   int                `json:"attempts"`
+	Correction *bool              `json:"correction,omitempty"`
 }
 
 // WebhookEventTypes is a PubNio API object.
 type WebhookEventTypes struct {
-	EventTypes []string `json:"eventTypes"`
+	EventTypes []WebhookEventType `json:"eventTypes"`
+}
+
+// WebhookInboxCommentReceivedData is a PubNio API object.
+type WebhookInboxCommentReceivedData struct {
+	ThreadID  string `json:"threadId"`
+	CommentID string `json:"commentId"`
+	AccountID string `json:"accountId"`
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, whatsapp, telegram.
+	Provider          WebhookEventDataProvider `json:"provider"`
+	ProviderCreatedAt string                   `json:"providerCreatedAt"`
+	// One of: live, backfill.
+	Freshness Freshness `json:"freshness"`
+}
+
+// WebhookInboxConversationStartedData is a PubNio API object.
+type WebhookInboxConversationStartedData struct {
+	ConversationID string `json:"conversationId"`
+	AccountID      string `json:"accountId"`
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, whatsapp, telegram.
+	Provider              WebhookEventDataProvider `json:"provider"`
+	ParticipantExternalID string                   `json:"participantExternalId"`
+}
+
+// WebhookInboxMentionReceivedData is a PubNio API object.
+type WebhookInboxMentionReceivedData struct {
+	MentionID string `json:"mentionId"`
+	AccountID string `json:"accountId"`
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, whatsapp, telegram.
+	Provider          WebhookEventDataProvider `json:"provider"`
+	ProviderCreatedAt string                   `json:"providerCreatedAt"`
+	// One of: live, backfill.
+	Freshness Freshness `json:"freshness"`
+}
+
+// WebhookInboxMessageDeletedData is a PubNio API object.
+type WebhookInboxMessageDeletedData struct {
+	MessageID      string `json:"messageId"`
+	ConversationID string `json:"conversationId"`
+	AccountID      string `json:"accountId"`
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, whatsapp, telegram.
+	Provider WebhookEventDataProvider `json:"provider"`
+}
+
+// WebhookInboxMessageDeliveredData is a PubNio API object.
+type WebhookInboxMessageDeliveredData struct {
+	MessageIDs     []string `json:"messageIds"`
+	ConversationID *string  `json:"conversationId,omitempty"`
+	AccountID      string   `json:"accountId"`
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, whatsapp, telegram.
+	Provider    WebhookEventDataProvider `json:"provider"`
+	DeliveredAt string                   `json:"deliveredAt"`
+}
+
+// WebhookInboxMessageEditedData is a PubNio API object.
+type WebhookInboxMessageEditedData struct {
+	MessageID      string `json:"messageId"`
+	ConversationID string `json:"conversationId"`
+	AccountID      string `json:"accountId"`
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, whatsapp, telegram.
+	Provider WebhookEventDataProvider `json:"provider"`
+}
+
+// WebhookInboxMessageFailedData is a PubNio API object.
+type WebhookInboxMessageFailedData struct {
+	MessageID      string `json:"messageId"`
+	ConversationID string `json:"conversationId"`
+	AccountID      string `json:"accountId"`
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, whatsapp, telegram.
+	Provider  WebhookEventDataProvider `json:"provider"`
+	ErrorCode *int                     `json:"errorCode"`
+	FailedAt  string                   `json:"failedAt"`
+}
+
+// WebhookInboxMessageReadData is a PubNio API object.
+type WebhookInboxMessageReadData struct {
+	MessageIDs     []string `json:"messageIds"`
+	ConversationID *string  `json:"conversationId,omitempty"`
+	AccountID      string   `json:"accountId"`
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, whatsapp, telegram.
+	Provider WebhookEventDataProvider `json:"provider"`
+	ReadAt   string                   `json:"readAt"`
+}
+
+// WebhookInboxMessageReceivedData is a PubNio API object.
+type WebhookInboxMessageReceivedData struct {
+	MessageID      string `json:"messageId"`
+	ConversationID string `json:"conversationId"`
+	AccountID      string `json:"accountId"`
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, whatsapp, telegram.
+	Provider WebhookEventDataProvider `json:"provider"`
+	// One of: inbound, outbound.
+	Direction Direction `json:"direction"`
+	// One of: text, media, template, interactive, system, unknown.
+	Kind              WebhookEventDataKind `json:"kind"`
+	ProviderCreatedAt string               `json:"providerCreatedAt"`
+	// One of: live, backfill.
+	Freshness Freshness `json:"freshness"`
+}
+
+// WebhookInboxMessageSentData is a PubNio API object.
+type WebhookInboxMessageSentData struct {
+	MessageID      string `json:"messageId"`
+	ConversationID string `json:"conversationId"`
+	AccountID      string `json:"accountId"`
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, whatsapp, telegram.
+	Provider WebhookEventDataProvider `json:"provider"`
+	// One of: inbound, outbound.
+	Direction Direction `json:"direction"`
+	// One of: text, media, template, interactive, system, unknown.
+	Kind              WebhookEventDataKind `json:"kind"`
+	ProviderCreatedAt string               `json:"providerCreatedAt"`
+	// One of: live, backfill.
+	Freshness Freshness `json:"freshness"`
+}
+
+// WebhookInboxReactionReceivedData is a PubNio API object.
+type WebhookInboxReactionReceivedData struct {
+	MessageID      *string `json:"messageId,omitempty"`
+	ConversationID *string `json:"conversationId,omitempty"`
+	AccountID      string  `json:"accountId"`
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, whatsapp, telegram.
+	Provider WebhookEventDataProvider `json:"provider"`
+	Reaction string                   `json:"reaction"`
+	// One of: add, remove.
+	Action WebhookEventDataAction `json:"action"`
+}
+
+// WebhookInboxReferralReceivedData is a PubNio API object.
+type WebhookInboxReferralReceivedData struct {
+	MessageID      *string `json:"messageId,omitempty"`
+	ConversationID *string `json:"conversationId,omitempty"`
+	AccountID      string  `json:"accountId"`
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, whatsapp, telegram.
+	Provider WebhookEventDataProvider `json:"provider"`
+	Ref      string                   `json:"ref"`
+	Source   string                   `json:"source"`
+	AdID     *string                  `json:"adId,omitempty"`
+}
+
+// WebhookInboxReviewDeletedData is a PubNio API object.
+type WebhookInboxReviewDeletedData struct {
+	ReviewID   string          `json:"reviewId"`
+	AccountID  string          `json:"accountId"`
+	Provider   AccountProvider `json:"provider"`
+	LocationID *string         `json:"locationId,omitempty"`
+}
+
+// WebhookInboxReviewNewData is a PubNio API object.
+type WebhookInboxReviewNewData struct {
+	ReviewID   string          `json:"reviewId"`
+	AccountID  string          `json:"accountId"`
+	Provider   AccountProvider `json:"provider"`
+	LocationID *string         `json:"locationId,omitempty"`
+}
+
+// WebhookInboxReviewRepliedData is a PubNio API object.
+type WebhookInboxReviewRepliedData struct {
+	ReviewID   string          `json:"reviewId"`
+	AccountID  string          `json:"accountId"`
+	Provider   AccountProvider `json:"provider"`
+	LocationID *string         `json:"locationId,omitempty"`
+}
+
+// WebhookInboxReviewRestoredData is a PubNio API object.
+type WebhookInboxReviewRestoredData struct {
+	ReviewID   string          `json:"reviewId"`
+	AccountID  string          `json:"accountId"`
+	Provider   AccountProvider `json:"provider"`
+	LocationID *string         `json:"locationId,omitempty"`
+}
+
+// WebhookInboxReviewUpdatedData is a PubNio API object.
+type WebhookInboxReviewUpdatedData struct {
+	ReviewID   string          `json:"reviewId"`
+	AccountID  string          `json:"accountId"`
+	Provider   AccountProvider `json:"provider"`
+	LocationID *string         `json:"locationId,omitempty"`
+}
+
+// WebhookPostApprovalApprovedData is a PubNio API object.
+type WebhookPostApprovalApprovedData struct {
+	PostID      string                                      `json:"postId"`
+	ApprovalID  string                                      `json:"approvalId"`
+	Revision    int                                         `json:"revision"`
+	RequestedBy WebhookPostApprovalRequestedDataRequestedBy `json:"requestedBy"`
+	HasNote     bool                                        `json:"hasNote"`
+	AccountIDs  []string                                    `json:"accountIds"`
+	// One of: approved.
+	Status    WebhookPostApprovalApprovedDataStatus    `json:"status"`
+	DecidedBy WebhookPostApprovalApprovedDataDecidedBy `json:"decidedBy"`
+}
+
+// WebhookPostApprovalApprovedDataDecidedBy is a PubNio API object.
+type WebhookPostApprovalApprovedDataDecidedBy struct {
+	// One of: user.
+	Type WebhookEventDataDecidedByType `json:"type"`
+	ID   string                        `json:"id"`
+}
+
+// WebhookPostApprovalRejectedData is a PubNio API object.
+type WebhookPostApprovalRejectedData struct {
+	PostID      string                                      `json:"postId"`
+	ApprovalID  string                                      `json:"approvalId"`
+	Revision    int                                         `json:"revision"`
+	RequestedBy WebhookPostApprovalRequestedDataRequestedBy `json:"requestedBy"`
+	HasNote     bool                                        `json:"hasNote"`
+	AccountIDs  []string                                    `json:"accountIds"`
+	// One of: rejected.
+	Status    Outcome                                  `json:"status"`
+	DecidedBy WebhookPostApprovalApprovedDataDecidedBy `json:"decidedBy"`
+}
+
+// WebhookPostApprovalRequestedData is a PubNio API object.
+type WebhookPostApprovalRequestedData struct {
+	PostID      string                                      `json:"postId"`
+	ApprovalID  string                                      `json:"approvalId"`
+	Revision    int                                         `json:"revision"`
+	RequestedBy WebhookPostApprovalRequestedDataRequestedBy `json:"requestedBy"`
+	HasNote     bool                                        `json:"hasNote"`
+	AccountIDs  []string                                    `json:"accountIds"`
+	// One of: pending.
+	Status AdConnectLaunchStatus `json:"status"`
+}
+
+// WebhookPostApprovalRequestedDataRequestedBy is a PubNio API object.
+type WebhookPostApprovalRequestedDataRequestedBy struct {
+	// One of: api_key, user.
+	Type Actor  `json:"type"`
+	ID   string `json:"id"`
+}
+
+// WebhookPostApprovalWithdrawnData is a PubNio API object.
+type WebhookPostApprovalWithdrawnData struct {
+	PostID      string                                      `json:"postId"`
+	ApprovalID  string                                      `json:"approvalId"`
+	Revision    int                                         `json:"revision"`
+	RequestedBy WebhookPostApprovalRequestedDataRequestedBy `json:"requestedBy"`
+	HasNote     bool                                        `json:"hasNote"`
+	AccountIDs  []string                                    `json:"accountIds"`
+	// One of: withdrawn.
+	Status WebhookPostApprovalWithdrawnDataStatus `json:"status"`
+	// One of: edited, archived, published.
+	Reason ApprovalWithdrawnReason `json:"reason"`
+}
+
+// WebhookPostCancelledData is a PubNio API object.
+type WebhookPostCancelledData struct {
+	PostID   string                            `json:"postId"`
+	Revision int                               `json:"revision"`
+	Targets  []WebhookPostPublishedDataTargets `json:"targets"`
+}
+
+// WebhookPostDeliveryCancelledData is a PubNio API object.
+type WebhookPostDeliveryCancelledData struct {
+	PostID    string `json:"postId"`
+	TargetID  string `json:"targetId"`
+	AttemptID string `json:"attemptId"`
+	AccountID string `json:"accountId"`
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	Provider Provider `json:"provider"`
+	// One of: feed, reel, story, carousel, video, pin.
+	Placement Placement `json:"placement"`
+	Revision  int       `json:"revision"`
+	// One of: cancelled.
+	Status WebhookPostDeliveryCancelledDataStatus `json:"status"`
+}
+
+// WebhookPostDeliveryChangeFailedData is a PubNio API object.
+type WebhookPostDeliveryChangeFailedData struct {
+	PostID    string `json:"postId"`
+	TargetID  string `json:"targetId"`
+	AttemptID string `json:"attemptId"`
+	AccountID string `json:"accountId"`
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	Provider Provider `json:"provider"`
+	// One of: feed, reel, story, carousel, video, pin.
+	Placement Placement `json:"placement"`
+	Revision  int       `json:"revision"`
+	// One of: remove, edit.
+	Kind LastChangeKind `json:"kind"`
+	// One of: failed, unresolved.
+	Status     WebhookPostDeliveryChangeFailedDataStatus `json:"status"`
+	Issue      Issue                                     `json:"issue"`
+	NextAction string                                    `json:"nextAction"`
+	URL        *string                                   `json:"url,omitempty"`
+}
+
+// WebhookPostDeliveryEditedData is a PubNio API object.
+type WebhookPostDeliveryEditedData struct {
+	PostID    string `json:"postId"`
+	TargetID  string `json:"targetId"`
+	AttemptID string `json:"attemptId"`
+	AccountID string `json:"accountId"`
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	Provider Provider `json:"provider"`
+	// One of: feed, reel, story, carousel, video, pin.
+	Placement Placement `json:"placement"`
+	Revision  int       `json:"revision"`
+	// One of: published.
+	Status      WebhookPostDeliveryPublishedDataStatus `json:"status"`
+	Fields      []string                               `json:"fields"`
+	ProviderRef DeliveryProviderRef                    `json:"providerRef"`
+	URL         *string                                `json:"url,omitempty"`
+}
+
+// WebhookPostDeliveryFailedData is a PubNio API object.
+type WebhookPostDeliveryFailedData struct {
+	PostID    string `json:"postId"`
+	TargetID  string `json:"targetId"`
+	AttemptID string `json:"attemptId"`
+	AccountID string `json:"accountId"`
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	Provider Provider `json:"provider"`
+	// One of: feed, reel, story, carousel, video, pin.
+	Placement Placement `json:"placement"`
+	Revision  int       `json:"revision"`
+	// One of: failed.
+	Status      WebhookPostDeliveryFailedDataStatus `json:"status"`
+	Issue       Issue                               `json:"issue"`
+	CanRetry    bool                                `json:"canRetry"`
+	NextAction  string                              `json:"nextAction"`
+	ProviderRef *DeliveryProviderRef                `json:"providerRef,omitempty"`
+	URL         *string                             `json:"url,omitempty"`
+}
+
+// WebhookPostDeliveryProviderDraftData is a PubNio API object.
+type WebhookPostDeliveryProviderDraftData struct {
+	PostID    string `json:"postId"`
+	TargetID  string `json:"targetId"`
+	AttemptID string `json:"attemptId"`
+	AccountID string `json:"accountId"`
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	Provider Provider `json:"provider"`
+	// One of: feed, reel, story, carousel, video, pin.
+	Placement Placement `json:"placement"`
+	Revision  int       `json:"revision"`
+	// One of: provider_draft.
+	Status      WebhookPostDeliveryProviderDraftDataStatus `json:"status"`
+	ProviderRef DeliveryProviderRef                        `json:"providerRef"`
+	URL         *string                                    `json:"url,omitempty"`
+}
+
+// WebhookPostDeliveryPublishedData is a PubNio API object.
+type WebhookPostDeliveryPublishedData struct {
+	PostID    string `json:"postId"`
+	TargetID  string `json:"targetId"`
+	AttemptID string `json:"attemptId"`
+	AccountID string `json:"accountId"`
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	Provider Provider `json:"provider"`
+	// One of: feed, reel, story, carousel, video, pin.
+	Placement Placement `json:"placement"`
+	Revision  int       `json:"revision"`
+	// One of: published.
+	Status      WebhookPostDeliveryPublishedDataStatus `json:"status"`
+	ProviderRef DeliveryProviderRef                    `json:"providerRef"`
+	URL         *string                                `json:"url,omitempty"`
+}
+
+// WebhookPostDeliveryRemovedData is a PubNio API object.
+type WebhookPostDeliveryRemovedData struct {
+	PostID    string `json:"postId"`
+	TargetID  string `json:"targetId"`
+	AttemptID string `json:"attemptId"`
+	AccountID string `json:"accountId"`
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	Provider Provider `json:"provider"`
+	// One of: feed, reel, story, carousel, video, pin.
+	Placement Placement `json:"placement"`
+	Revision  int       `json:"revision"`
+	// One of: removed.
+	Status      WebhookPostDeliveryRemovedDataStatus `json:"status"`
+	ProviderRef DeliveryProviderRef                  `json:"providerRef"`
+	URL         *string                              `json:"url,omitempty"`
+}
+
+// WebhookPostDeliveryUnresolvedData is a PubNio API object.
+type WebhookPostDeliveryUnresolvedData struct {
+	PostID    string `json:"postId"`
+	TargetID  string `json:"targetId"`
+	AttemptID string `json:"attemptId"`
+	AccountID string `json:"accountId"`
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	Provider Provider `json:"provider"`
+	// One of: feed, reel, story, carousel, video, pin.
+	Placement Placement `json:"placement"`
+	Revision  int       `json:"revision"`
+	// One of: unresolved.
+	Status       WebhookPostDeliveryUnresolvedDataStatus `json:"status"`
+	Issue        Issue                                   `json:"issue"`
+	CanReconcile bool                                    `json:"canReconcile"`
+	NextAction   string                                  `json:"nextAction"`
+	ProviderRef  *DeliveryProviderRef                    `json:"providerRef,omitempty"`
+	URL          *string                                 `json:"url,omitempty"`
+}
+
+// WebhookPostFailedData is a PubNio API object.
+type WebhookPostFailedData struct {
+	PostID   string                            `json:"postId"`
+	Revision int                               `json:"revision"`
+	Targets  []WebhookPostPublishedDataTargets `json:"targets"`
+}
+
+// WebhookPostPartialData is a PubNio API object.
+type WebhookPostPartialData struct {
+	PostID   string                            `json:"postId"`
+	Revision int                               `json:"revision"`
+	Targets  []WebhookPostPublishedDataTargets `json:"targets"`
+}
+
+// WebhookPostPlatformDeletedData is a PubNio API object.
+type WebhookPostPlatformDeletedData struct {
+	PostID         string          `json:"postId"`
+	TargetID       string          `json:"targetId"`
+	AttemptID      string          `json:"attemptId"`
+	AccountID      string          `json:"accountId"`
+	Provider       AccountProvider `json:"provider"`
+	ProviderPostID string          `json:"providerPostId"`
+}
+
+// WebhookPostPublishedData is a PubNio API object.
+type WebhookPostPublishedData struct {
+	PostID   string                            `json:"postId"`
+	Revision int                               `json:"revision"`
+	Targets  []WebhookPostPublishedDataTargets `json:"targets"`
+}
+
+// WebhookPostPublishedDataTargets is a PubNio API object.
+type WebhookPostPublishedDataTargets struct {
+	TargetID  string `json:"targetId"`
+	AccountID string `json:"accountId"`
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	Provider Provider `json:"provider"`
+	// One of: feed, reel, story, carousel, video, pin.
+	Placement Placement `json:"placement"`
+	// One of: published, provider_draft, failed, unresolved, cancelled, removed.
+	Status WebhookEventDataTargetsStatus `json:"status"`
+	URL    *string                       `json:"url,omitempty"`
+	Issue  *Issue                        `json:"issue,omitempty"`
+}
+
+// WebhookPostScheduledData is a PubNio API object.
+type WebhookPostScheduledData struct {
+	PostID   string                            `json:"postId"`
+	Revision int                               `json:"revision"`
+	Targets  []WebhookPostScheduledDataTargets `json:"targets"`
+}
+
+// WebhookPostScheduledDataTargets is a PubNio API object.
+type WebhookPostScheduledDataTargets struct {
+	TargetID    string  `json:"targetId"`
+	AccountID   string  `json:"accountId"`
+	ScheduledAt *string `json:"scheduledAt"`
+}
+
+// WebhookScheduleAssignmentChangedData is a PubNio API object.
+type WebhookScheduleAssignmentChangedData struct {
+	PostID              string  `json:"postId"`
+	TargetID            string  `json:"targetId"`
+	AccountID           string  `json:"accountId"`
+	AttemptID           string  `json:"attemptId"`
+	PreviousScheduledAt *string `json:"previousScheduledAt"`
+	ScheduledAt         *string `json:"scheduledAt"`
+	QueueID             *string `json:"queueId"`
+}
+
+// WebhookWebhookTestData is a PubNio API object.
+type WebhookWebhookTestData struct {
+	EndpointID string `json:"endpointId"`
 }
 
 // WordPressCapabilities is a PubNio API object.
@@ -6508,29 +7694,29 @@ type WordPressFeedSettings struct {
 	Slug *string `json:"slug,omitempty"`
 	// publish (the default), draft, or pending review. A user who cannot publish needs pending.
 	// One of: publish, draft, pending.
-	Status *string `json:"status,omitempty"`
-	// Category names. A name matches an existing category exactly, ignoring case.
+	Status *WordPressFeedSettingsStatus `json:"status,omitempty"`
+	// Category names. Match by exact name ignoring case, then by slug.
 	Categories []string `json:"categories,omitzero"`
 	// Tag names.
 	Tags []string `json:"tags,omitzero"`
 	// Which missing terms to create: none, tags (the default), or all.
 	// One of: none, tags, all.
-	CreateTerms *string `json:"createTerms,omitempty"`
+	CreateTerms *CreateTerms `json:"createTerms,omitempty"`
 }
 
 // WorkspaceBilling is a PubNio API object.
 type WorkspaceBilling struct {
 	WorkspaceID string `json:"workspaceId"`
 	// One of: payg, pro, platform, enterprise.
-	Plan string `json:"plan"`
+	Plan Plan `json:"plan"`
 	// One of: active, trialing, past_due, canceled, incomplete, unpaid.
-	Status string `json:"status"`
+	Status WebhookEventDataStatus `json:"status"`
 	// One of: ok, payment_required, insufficient_credit, spend_cap_reached.
-	PaymentStatus string `json:"paymentStatus"`
+	PaymentStatus PaymentStatus `json:"paymentStatus"`
 	// One of: month, year.
-	Interval *string `json:"interval"`
+	Interval *Interval `json:"interval"`
 	// One of: fake, stripe.
-	Gateway             string                        `json:"gateway"`
+	Gateway             Gateway                       `json:"gateway"`
 	PeriodStart         string                        `json:"periodStart"`
 	PeriodEnd           string                        `json:"periodEnd"`
 	CancelAtPeriodEnd   bool                          `json:"cancelAtPeriodEnd"`
@@ -6552,29 +7738,33 @@ type WorkspaceBillingCurrentPeriod struct {
 
 // WorkspaceDetail is a PubNio API object.
 type WorkspaceDetail struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
+	ID string `json:"id"`
+	// When set, this bundle replaces all fixed contributor permissions.
+	CustomRole Nullable[string] `json:"customRole,omitzero"`
+	// Null is workspace-wide. An empty array grants no accounts. Omitted fields retain their current value on update.
+	AccountIDs Nullable[[]string] `json:"accountIds,omitzero"`
+	Name       string             `json:"name"`
 	// An IANA time zone such as America/New_York.
 	DefaultTimezone string `json:"defaultTimezone"`
 	// The caller's role, or null for an API key.
 	// One of: owner, editor, contributor.
-	Role *string `json:"role"`
+	Role *WorkspaceRole `json:"role"`
 	// The caller's effective permissions. Read this once to know whether it publishes or asks.
-	Permissions []string `json:"permissions"`
+	Permissions []Permission `json:"permissions"`
 	// Whether ads.native.read and ads.native.write may call ad networks directly. Off unless a signed-in owner turned it on. Raw calls are not covered by spend caps or approval.
 	RawProviderAccess bool `json:"rawProviderAccess"`
 }
 
 // WorkspaceEventItem is a PubNio API object.
 type WorkspaceEventItem struct {
-	ID                string         `json:"id"`
-	Type              string         `json:"type"`
-	Version           int            `json:"version"`
-	Timestamp         string         `json:"timestamp"`
-	WorkspaceID       string         `json:"workspaceId"`
-	ProfileID         *string        `json:"profileId,omitempty"`
-	ProfileExternalID *string        `json:"profileExternalId,omitempty"`
-	Data              map[string]any `json:"data"`
+	ID                string             `json:"id"`
+	Type              WorkspaceEventType `json:"type"`
+	Version           int                `json:"version"`
+	Timestamp         string             `json:"timestamp"`
+	WorkspaceID       string             `json:"workspaceId"`
+	ProfileID         *string            `json:"profileId,omitempty"`
+	ProfileExternalID *string            `json:"profileExternalId,omitempty"`
+	Data              map[string]any     `json:"data"`
 }
 
 // WorkspaceEventList is a PubNio API object.
@@ -6609,11 +7799,15 @@ type XArticleDraftSettings struct {
 
 // XFeedSettings is a PubNio API object.
 type XFeedSettings struct {
+	// Ready SRT or WebVTT workspace file for the root video.
+	CaptionsMediaID *string `json:"captionsMediaId,omitempty"`
+	// Two-letter caption language (default en). Requires captionsMediaId.
+	CaptionsLanguage *string `json:"captionsLanguage,omitempty"`
 	// X poll on the root post. Include post text and omit attachments.
 	Poll *CreatePostTargetSettingsPoll2 `json:"poll,omitempty"`
 	// Who may reply to the root X post. Omit for the provider default.
 	// One of: following, mentionedUsers, subscribers, verified.
-	ReplySettings *string `json:"replySettings,omitempty"`
+	ReplySettings *ReplySettings `json:"replySettings,omitempty"`
 	// Native quotes require an X Enterprise app. With PubNio's current app, omit this field and put the X post URL in the text.
 	QuotePostID *string `json:"quotePostId,omitempty"`
 	// X user ID strings to tag on root post photos (JPEG, PNG, or WebP).
@@ -6629,20 +7823,20 @@ type YouTubeVideoSettings struct {
 	Title       string  `json:"title"`
 	Description *string `json:"description,omitempty"`
 	// One of: public, unlisted, private.
-	PrivacyStatus          string   `json:"privacyStatus"`
-	FirstComment           *string  `json:"firstComment,omitempty"`
-	Tags                   []string `json:"tags,omitzero"`
-	CategoryID             *string  `json:"categoryId,omitempty"`
-	MadeForKids            *bool    `json:"madeForKids,omitempty"`
-	ContainsSyntheticMedia *bool    `json:"containsSyntheticMedia,omitempty"`
-	ThumbnailMediaID       *string  `json:"thumbnailMediaId,omitempty"`
+	PrivacyStatus          PrivacyStatus `json:"privacyStatus"`
+	FirstComment           *string       `json:"firstComment,omitempty"`
+	Tags                   []string      `json:"tags,omitzero"`
+	CategoryID             *string       `json:"categoryId,omitempty"`
+	MadeForKids            *bool         `json:"madeForKids,omitempty"`
+	ContainsSyntheticMedia *bool         `json:"containsSyntheticMedia,omitempty"`
+	ThumbnailMediaID       *string       `json:"thumbnailMediaId,omitempty"`
 	// A ready SRT or WebVTT workspace file PubNio uploads as a caption track after the video is created. A caption failure never fails the post; the delivery reports `captions`.
 	CaptionsMediaID *string `json:"captionsMediaId,omitempty"`
 	// The BCP-47 language of the caption track (default en). Requires captionsMediaId.
 	CaptionsLanguage  *string `json:"captionsLanguage,omitempty"`
 	NotifySubscribers *bool   `json:"notifySubscribers,omitempty"`
 	// One of: youtube, creativeCommon.
-	License             *string `json:"license,omitempty"`
-	Embeddable          *bool   `json:"embeddable,omitempty"`
-	PublicStatsViewable *bool   `json:"publicStatsViewable,omitempty"`
+	License             *License `json:"license,omitempty"`
+	Embeddable          *bool    `json:"embeddable,omitempty"`
+	PublicStatsViewable *bool    `json:"publicStatsViewable,omitempty"`
 }

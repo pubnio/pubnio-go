@@ -203,8 +203,11 @@ func decode(status int, header http.Header, body []byte, out any) error {
 		*raw = body
 		return nil
 	}
-	if out == nil || len(bytes.TrimSpace(body)) == 0 {
+	if out == nil {
 		return nil
+	}
+	if len(bytes.TrimSpace(body)) == 0 {
+		return &DecodeError{Status: status, RequestID: header.Get("X-Request-Id"), Err: errors.New("empty response body")}
 	}
 	if err := json.Unmarshal(body, out); err != nil {
 		return &DecodeError{Status: status, RequestID: header.Get("X-Request-Id"), Err: err}

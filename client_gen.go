@@ -26,8 +26,12 @@ type Client struct {
 	Comments *CommentsService
 	// Conversions holds the conversions operations.
 	Conversions *ConversionsService
+	// Errors holds the errors operations.
+	Errors *ErrorsService
 	// Events holds the events operations.
 	Events *EventsService
+	// ExternalPosts holds the externalPosts operations.
+	ExternalPosts *ExternalPostsService
 	// Feedback holds the feedback operations.
 	Feedback *FeedbackService
 	// Inbox holds the inbox operations.
@@ -64,7 +68,9 @@ func newClient(t *transport) *Client {
 	c.Capabilities = &CapabilitiesService{service{client: c}}
 	c.Comments = &CommentsService{service{client: c}}
 	c.Conversions = &ConversionsService{service{client: c}}
+	c.Errors = &ErrorsService{service{client: c}}
 	c.Events = &EventsService{service{client: c}}
+	c.ExternalPosts = &ExternalPostsService{service{client: c}}
 	c.Feedback = &FeedbackService{service{client: c}}
 	c.Inbox = &InboxService{service{client: c}}
 	c.Limits = &LimitsService{service{client: c}}
@@ -103,6 +109,8 @@ type Workspace struct {
 	Conversions *ConversionsService
 	// Events holds the events operations.
 	Events *EventsService
+	// ExternalPosts holds the externalPosts operations.
+	ExternalPosts *ExternalPostsService
 	// Inbox holds the inbox operations.
 	Inbox *InboxService
 	// Media holds the media operations.
@@ -129,6 +137,7 @@ func (c *Client) Workspace(workspaceID string) *Workspace {
 	w.Comments = &CommentsService{service{client: c, workspaceID: workspaceID}}
 	w.Conversions = &ConversionsService{service{client: c, workspaceID: workspaceID}}
 	w.Events = &EventsService{service{client: c, workspaceID: workspaceID}}
+	w.ExternalPosts = &ExternalPostsService{service{client: c, workspaceID: workspaceID}}
 	w.Inbox = &InboxService{service{client: c, workspaceID: workspaceID}}
 	w.Media = &MediaService{service{client: c, workspaceID: workspaceID}}
 	w.Posts = &PostsService{service{client: c, workspaceID: workspaceID}}

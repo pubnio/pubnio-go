@@ -15,7 +15,7 @@ import (
 
 var webhookSecret = "whsec_" + base64.StdEncoding.EncodeToString([]byte("0123456789abcdef0123456789abcdef"))
 
-const webhookBody = `{"id":"22222222-2222-4222-8222-222222222222","type":"post.published","version":1,"timestamp":"2026-12-02T15:00:00Z","workspaceId":"11111111-1111-4111-8111-111111111111","data":{"postId":"p1"}}`
+const webhookBody = `{"id":"22222222-2222-4222-8222-222222222222","type":"post.published","version":1,"timestamp":"2026-12-02T15:00:00Z","workspaceId":"11111111-1111-4111-8111-111111111111","data":{"postId":"p1","revision":1,"targets":[]}}`
 
 func signedHeaders(secret, id string, at time.Time, body string) http.Header {
 	key, _ := base64.StdEncoding.DecodeString(secret[len("whsec_"):])
@@ -45,13 +45,14 @@ func TestVerifyWebhookAcceptsAValidDelivery(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if event.Type != "post.published" || event.Data["postId"] != "p1" {
+	data, ok := event.Data.(*WebhookPostPublishedData)
+	if event.Type != "post.published" || !ok || data.PostID != "p1" || data.Revision != 1 {
 		t.Errorf("event = %+v", event)
 	}
 }
 
 func TestDecodeWebhookEventKeepsTheProfileFields(t *testing.T) {
-	body := `{"id":"22222222-2222-4222-8222-222222222222","type":"post.published","version":1,"timestamp":"2026-12-02T15:00:00Z","workspaceId":"11111111-1111-4111-8111-111111111111","profileId":"33333333-3333-4333-8333-333333333333","profileExternalId":"customer-42","data":{"postId":"p1"}}`
+	body := `{"id":"22222222-2222-4222-8222-222222222222","type":"post.published","version":1,"timestamp":"2026-12-02T15:00:00Z","workspaceId":"11111111-1111-4111-8111-111111111111","profileId":"33333333-3333-4333-8333-333333333333","profileExternalId":"customer-42","data":{"postId":"p1","revision":1,"targets":[]}}`
 	event, err := DecodeWebhookEvent([]byte(body))
 	if err != nil {
 		t.Fatal(err)
@@ -125,6 +126,41 @@ func TestWebhookErrorNeverEchoesTheSecret(t *testing.T) {
 	for _, leaked := range []string{webhookSecret, webhookBody} {
 		if strings.Contains(err.Error(), leaked) {
 			t.Errorf("error leaks %q", leaked)
+		}
+	}
+}
+
+func TestWebhookPayloadShapes(t *testing.T) {
+	const approval = `{"postId":"p","approvalId":"a","revision":1,"requestedBy":{"type":"api_key","id":"key"},"hasNote":false,"accountIds":[],"status":"approved","decidedBy":{"type":"user","id":"reviewer"}}`
+	for _, tc := range []struct {
+		kind, data string
+		valid      bool
+	}{
+		{"post.published", `{"postId":"p","targets":[]}`, false},
+		{"post.published", `{"postId":null,"revision":1,"targets":[]}`, false},
+		{"post.published", `{"postId":"p","revision":"1","targets":[]}`, false},
+		{"post.published", `{"postId":"p","revision":1,"targets":[{"targetId":"t"}]}`, false},
+		{"post.scheduled", `{"postId":"p","revision":1,"targets":[{"targetId":"t","accountId":"a","scheduledAt":null}]}`, true},
+		{"ads.budget.changed", `{"operationId":"o","accountId":"a","level":"campaign","campaignId":"c"}`, true},
+		{"ads.budget.changed", `{"operationId":"o","accountId":"a","level":"ad_group","adGroupId":"g"}`, true},
+		{"ads.budget.changed", `{"operationId":"o","accountId":"a","level":"campaign"}`, false},
+		{"ads.budget.changed", `{"operationId":"o","accountId":"a","level":"campaign","adGroupId":"g"}`, false},
+		{"post.approval.approved", approval, true},
+		{"post.approval.approved", strings.Replace(approval, `{"type":"api_key","id":"key"}`, `{}`, 1), false},
+		{"post.approval.approved", strings.Replace(approval, `{"type":"user","id":"reviewer"}`, `{}`, 1), false},
+		{"post.approval.approved", strings.Replace(approval, `"type":"user",`, ``, 1), false},
+		{"unknown", `{}`, false},
+	} {
+		prefix, _, _ := strings.Cut(webhookBody, `"data":`)
+		body := strings.Replace(prefix, "post.published", tc.kind, 1) + `"data":` + tc.data + `}`
+		header := signedHeaders(webhookSecret, "msg_1", time.Now(), body)
+		event, err := VerifyWebhook(webhookSecret, []byte(body), header, DefaultWebhookTolerance)
+		if tc.valid {
+			if err != nil || event.Data == nil {
+				t.Errorf("%s %s: %v", tc.kind, tc.data, err)
+			}
+		} else if reason(t, err) != "invalid_payload" {
+			t.Errorf("%s %s: %v", tc.kind, tc.data, err)
 		}
 	}
 }

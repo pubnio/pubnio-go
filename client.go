@@ -13,7 +13,7 @@
 //	workspace := client.Workspace(workspaceID)
 //	post, err := workspace.Posts.Create(ctx, &pubnio.CreatePost{
 //		Text:      pubnio.Ptr("Launch day"),
-//		Platforms: []string{"x"},
+//		Platforms: []pubnio.Provider{pubnio.ProviderX},
 //	})
 package pubnio
 

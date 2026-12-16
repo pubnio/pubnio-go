@@ -29,7 +29,7 @@ workspace := client.Workspace(workspaces.Workspaces[0].ID)
 
 post, err := workspace.Posts.Create(ctx, &pubnio.CreatePost{
 	Text:      pubnio.Ptr("Launch day"),
-	Platforms: []string{"x"},
+	Platforms: []pubnio.Provider{pubnio.ProviderX},
 })
 if err != nil {
 	log.Fatal(err)
@@ -49,6 +49,15 @@ A complete program is in [`examples/publish`](./examples/publish/main.go).
   generated struct (`*pubnio.CreatePost`). Query parameters are one params
   struct (`*pubnio.PostsListParams`); nil means none. The last arguments are
   `pubnio.RequestOption`s.
+- **Enums.** A string enum is a named string type with one constant per value
+  (`pubnio.ProviderX`, `pubnio.PostStatePublished`). JSON encoding and decoding reject
+  values outside the contract.
+- **Strict decode.** Every generated response struct rejects unknown fields,
+  missing required fields, and null outside the contract; an object union must
+  match one variant. A mismatch is a `*DecodeError`.
+- **Union results.** `posts.create` returns `*pubnio.PostsCreateResult`:
+  `Created` holds a `*pubnio.PostCreated` for `201`, or `Accepted` holds a
+  `*pubnio.PublishAccepted` for `202`; `PostID` is set on both.
 - **Optional fields.** Optional scalars are pointers: `pubnio.Ptr("text")`. A
   nil slice or map is left out of the request, and an empty one is sent, so
   `Targets: []pubnio.CreatePostTarget{}` clears a draft's targets. A field the
@@ -144,22 +153,42 @@ Transport failures are `*ConnectionError` and `*TimeoutError`, a success body
 that does not match the contract is a `*DecodeError`, and a canceled context
 returns the context's own error, so `errors.Is(err, context.Canceled)` works.
 
+## Media uploads
+
+```go
+intake, err := workspace.Media.Upload(ctx, content, pubnio.WithIdempotencyKey("asset-42"))
+```
+
+`Upload` takes a byte slice. For a restricted key with multiple profiles, pass
+`pubnio.WithUploadProfile(profileID)` alongside `WithIdempotencyKey`.
+Retry with the same profile, key, and bytes to resume:
+the helper checks the stored SHA-256 digest of each received part before
+sending the rest. Use `Media.Wait` if the intake is still processing.
+`UploadDirect` sends a small file in one request.
+
 ## Webhooks
 
 ```go
 event, err := pubnio.VerifyWebhook(secret, rawBody, r.Header, pubnio.DefaultWebhookTolerance)
+if err != nil {
+    return err
+}
+if data, ok := event.Data.(*pubnio.WebhookPostPublishedData); ok {
+    fmt.Println(data.PostID, data.Revision)
+}
 ```
 
 `VerifyWebhook` implements Standard Webhooks: HMAC-SHA256 over
 `<webhook-id>.<webhook-timestamp>.<body>`, a five-minute timestamp tolerance,
 several `v1` signatures, and a constant-time comparison. Pass the raw body
 exactly as received. A failure is a `*WebhookVerificationError` whose message
-never includes the secret or body. Deduplicate deliveries by `event.ID`.
+never includes the secret or body. Missing required payload fields fail
+verification with `invalid_payload`. Deduplicate deliveries by `event.ID`.
 
 ## Development
 
 Files ending in `_gen.go` are generated from the PubNio API contract and are
 replaced on each release; do not edit them by hand. The handwritten runtime is
 `client.go`, `options.go`, `transport.go`, `errors.go`, `pagination.go`,
-`tasks.go`, `wait.go`, `webhooks.go`, and `nullable.go`. Run `go vet ./...` and
-`go test -race ./...` before sending a change.
+`tasks.go`, `upload.go`, `wait.go`, `webhooks.go`, `nullable.go`, and `strict.go`. Run
+`go vet ./...` and `go test -race ./...` before sending a change.

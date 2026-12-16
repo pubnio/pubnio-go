@@ -4,6 +4,8 @@ package pubnio
 
 import (
 	"context"
+	"encoding/json"
+	"fmt"
 	"iter"
 	"net/url"
 	"strconv"
@@ -18,16 +20,17 @@ type AccountsService struct {
 type AccountsConnectParams struct {
 	ProfileID *string
 	// One of: instagram_login, facebook_login, unified_login.
-	LoginMethod  *string
-	Capabilities []string
+	LoginMethod  *LoginMethod
+	Capabilities []Limited
 	RedirectURL  *string
-	ExpiresIn    *string
+	// Seconds until the URL expires, 300 to 172800. Defaults to 3600 for a key, 600 for an owner.
+	ExpiresIn *int
 }
 
 // Connect calls accounts.connect: Start a social account connection.
 //
 // Requires the post.publish permission.
-func (s *AccountsService) Connect(ctx context.Context, provider string, params *AccountsConnectParams, opts ...RequestOption) (*ConnectionLaunch, error) {
+func (s *AccountsService) Connect(ctx context.Context, provider AccountsConnectProvider, params *AccountsConnectParams, opts ...RequestOption) (*ConnectionLaunch, error) {
 	call := newCall(opts)
 	workspaceID, err := s.workspace(call)
 	if err != nil {
@@ -43,22 +46,22 @@ func (s *AccountsService) Connect(ctx context.Context, provider string, params *
 		query.Set("profileId", *p.ProfileID)
 	}
 	if p.LoginMethod != nil {
-		query.Set("loginMethod", *p.LoginMethod)
+		query.Set("loginMethod", string(*p.LoginMethod))
 	}
 	for _, value := range p.Capabilities {
-		query.Add("capabilities", value)
+		query.Add("capabilities", string(value))
 	}
 	if p.RedirectURL != nil {
 		query.Set("redirectUrl", *p.RedirectURL)
 	}
 	if p.ExpiresIn != nil {
-		query.Set("expiresIn", *p.ExpiresIn)
+		query.Set("expiresIn", strconv.Itoa(*p.ExpiresIn))
 	}
 	var out ConnectionLaunch
 	if err := s.client.transport.send(ctx, &request{
 		operation: "accounts.connect",
 		method:    "POST",
-		path:      "/api/v1/integrations/" + url.PathEscape(provider) + "/connect",
+		path:      "/api/v1/integrations/" + url.PathEscape(string(provider)) + "/connect",
 		query:     query,
 		replay:    replayNever,
 	}, call, &out); err != nil {
@@ -310,10 +313,11 @@ func (s *AccountsService) Readiness(ctx context.Context, params *AccountsReadine
 type AccountsReconnectParams struct {
 	ProfileID *string
 	// One of: instagram_login, facebook_login, unified_login.
-	LoginMethod  *string
-	Capabilities []string
+	LoginMethod  *LoginMethod
+	Capabilities []Limited
 	RedirectURL  *string
-	ExpiresIn    *string
+	// Seconds until the URL expires, 300 to 172800. Defaults to 3600 for a key, 600 for an owner.
+	ExpiresIn *int
 }
 
 // Reconnect calls accounts.reconnect: Reconnect a social account.
@@ -335,16 +339,16 @@ func (s *AccountsService) Reconnect(ctx context.Context, accountID string, param
 		query.Set("profileId", *p.ProfileID)
 	}
 	if p.LoginMethod != nil {
-		query.Set("loginMethod", *p.LoginMethod)
+		query.Set("loginMethod", string(*p.LoginMethod))
 	}
 	for _, value := range p.Capabilities {
-		query.Add("capabilities", value)
+		query.Add("capabilities", string(value))
 	}
 	if p.RedirectURL != nil {
 		query.Set("redirectUrl", *p.RedirectURL)
 	}
 	if p.ExpiresIn != nil {
-		query.Set("expiresIn", *p.ExpiresIn)
+		query.Set("expiresIn", strconv.Itoa(*p.ExpiresIn))
 	}
 	var out ConnectionLaunch
 	if err := s.client.transport.send(ctx, &request{
@@ -362,7 +366,7 @@ func (s *AccountsService) Reconnect(ctx context.Context, accountID string, param
 // AccountsSearchInstagramAudioParams holds the query parameters of AccountsService.SearchInstagramAudio.
 type AccountsSearchInstagramAudioParams struct {
 	// One of: music, original_sound.
-	AudioType string
+	AudioType AudioType
 	Q         *string
 }
 
@@ -381,7 +385,7 @@ func (s *AccountsService) SearchInstagramAudio(ctx context.Context, accountID st
 	if params != nil {
 		p = *params
 	}
-	query.Set("audioType", p.AudioType)
+	query.Set("audioType", string(p.AudioType))
 	if p.Q != nil {
 		query.Set("q", *p.Q)
 	}
@@ -927,7 +931,7 @@ func (s *AdsService) DeleteRule(ctx context.Context, ruleID string, opts ...Requ
 type AdsDiagnoseParams struct {
 	AccountID string
 	// One of: campaign, ad_group, ad.
-	Level    string
+	Level    Level
 	EntityID string
 }
 
@@ -947,7 +951,7 @@ func (s *AdsService) Diagnose(ctx context.Context, params *AdsDiagnoseParams, op
 		p = *params
 	}
 	query.Set("accountId", p.AccountID)
-	query.Set("level", p.Level)
+	query.Set("level", string(p.Level))
 	query.Set("entityId", p.EntityID)
 	var out AdDeliveryDiagnosis
 	if err := s.client.transport.send(ctx, &request{
@@ -1130,7 +1134,8 @@ func (s *AdsService) GetAudience(ctx context.Context, audienceID string, opts ..
 
 // AdsGetAudienceJobParams holds the query parameters of AdsService.GetAudienceJob.
 type AdsGetAudienceJobParams struct {
-	WaitSeconds *string
+	// Hold the request up to 20 seconds for the job to settle. 0 reads once.
+	WaitSeconds *int
 }
 
 // GetAudienceJob calls ads.getAudienceJob: Read or wait on an audience job.
@@ -1149,7 +1154,7 @@ func (s *AdsService) GetAudienceJob(ctx context.Context, jobID string, params *A
 		p = *params
 	}
 	if p.WaitSeconds != nil {
-		query.Set("waitSeconds", *p.WaitSeconds)
+		query.Set("waitSeconds", strconv.Itoa(*p.WaitSeconds))
 	}
 	var out AdAudienceJob
 	if err := s.client.transport.send(ctx, &request{
@@ -1375,6 +1380,7 @@ func (s *AdsService) GetLeadSync(ctx context.Context, accountID string, opts ...
 
 // AdsGetOperationParams holds the query parameters of AdsService.GetOperation.
 type AdsGetOperationParams struct {
+	// Hold the request up to 20 seconds for the operation to settle. 0 (default) reads once.
 	WaitSeconds *int
 }
 
@@ -1572,11 +1578,12 @@ func (s *AdsService) Launch(ctx context.Context, body *AdLaunchInput, opts ...Re
 // AdsListAccountsParams holds the query parameters of AdsService.ListAccounts.
 type AdsListAccountsParams struct {
 	// One of: planning.
-	Include *string
+	Include *AdsListAccountsInclude
 	// One of: available, selected.
-	State  *string
+	State  *AdsListAccountsState
 	Cursor *string
-	Limit  *int
+	// Page size from 1 to 100. Defaults to 50.
+	Limit *int
 }
 
 // ListAccounts calls ads.listAccounts: List available and selected ad accounts.
@@ -1595,10 +1602,10 @@ func (s *AdsService) ListAccounts(ctx context.Context, params *AdsListAccountsPa
 		p = *params
 	}
 	if p.Include != nil {
-		query.Set("include", *p.Include)
+		query.Set("include", string(*p.Include))
 	}
 	if p.State != nil {
-		query.Set("state", *p.State)
+		query.Set("state", string(*p.State))
 	}
 	if p.Cursor != nil {
 		query.Set("cursor", *p.Cursor)
@@ -1659,13 +1666,14 @@ type AdsListAdGroupsParams struct {
 	AccountID  *string
 	CampaignID *string
 	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
-	Provider *string
+	Provider *AdProvider
 	// One of: draft, paused, activating, active, pending_review, rejected, completed, archived, unknown.
-	Status *string
+	Status *AdEntityStatus
 	From   *string
 	To     *string
 	Cursor *string
-	Limit  *int
+	// Page size from 1 to 100. Defaults to 50.
+	Limit *int
 }
 
 // ListAdGroups calls ads.listAdGroups: List ad groups with a performance summary.
@@ -1690,10 +1698,10 @@ func (s *AdsService) ListAdGroups(ctx context.Context, params *AdsListAdGroupsPa
 		query.Set("campaignId", *p.CampaignID)
 	}
 	if p.Provider != nil {
-		query.Set("provider", *p.Provider)
+		query.Set("provider", string(*p.Provider))
 	}
 	if p.Status != nil {
-		query.Set("status", *p.Status)
+		query.Set("status", string(*p.Status))
 	}
 	if p.From != nil {
 		query.Set("from", *p.From)
@@ -1761,13 +1769,14 @@ type AdsListAdsParams struct {
 	CampaignID *string
 	AdGroupID  *string
 	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
-	Provider *string
+	Provider *AdProvider
 	// One of: draft, paused, activating, active, pending_review, rejected, completed, archived, unknown.
-	Status *string
+	Status *AdEntityStatus
 	From   *string
 	To     *string
 	Cursor *string
-	Limit  *int
+	// Page size from 1 to 100. Defaults to 50.
+	Limit *int
 }
 
 // ListAds calls ads.listAds: List ads with a performance summary.
@@ -1795,10 +1804,10 @@ func (s *AdsService) ListAds(ctx context.Context, params *AdsListAdsParams, opts
 		query.Set("adGroupId", *p.AdGroupID)
 	}
 	if p.Provider != nil {
-		query.Set("provider", *p.Provider)
+		query.Set("provider", string(*p.Provider))
 	}
 	if p.Status != nil {
-		query.Set("status", *p.Status)
+		query.Set("status", string(*p.Status))
 	}
 	if p.From != nil {
 		query.Set("from", *p.From)
@@ -1864,9 +1873,10 @@ func (s *AdsService) ListAdsItems(ctx context.Context, params *AdsListAdsParams,
 type AdsListAudiencesParams struct {
 	AccountID *string
 	// One of: customer_list, website, lookalike, saved, engagement, other.
-	Kind   *string
+	Kind   *AdAudienceKind
 	Cursor *string
-	Limit  *int
+	// Page size from 1 to 100. Defaults to 50.
+	Limit *int
 }
 
 // ListAudiences calls ads.listAudiences: List ad audiences.
@@ -1888,7 +1898,7 @@ func (s *AdsService) ListAudiences(ctx context.Context, params *AdsListAudiences
 		query.Set("accountId", *p.AccountID)
 	}
 	if p.Kind != nil {
-		query.Set("kind", *p.Kind)
+		query.Set("kind", string(*p.Kind))
 	}
 	if p.Cursor != nil {
 		query.Set("cursor", *p.Cursor)
@@ -1947,9 +1957,10 @@ func (s *AdsService) ListAudiencesItems(ctx context.Context, params *AdsListAudi
 // AdsListCampaignPlansParams holds the query parameters of AdsService.ListCampaignPlans.
 type AdsListCampaignPlansParams struct {
 	// One of: queued, creating, partial, succeeded, failed, unresolved.
-	Status *string
+	Status *AdCampaignPlanDetailStatus
 	Cursor *string
-	Limit  *int
+	// Page size from 1 to 100. Defaults to 50.
+	Limit *int
 }
 
 // ListCampaignPlans calls ads.listCampaignPlans: List campaign plans.
@@ -1968,7 +1979,7 @@ func (s *AdsService) ListCampaignPlans(ctx context.Context, params *AdsListCampa
 		p = *params
 	}
 	if p.Status != nil {
-		query.Set("status", *p.Status)
+		query.Set("status", string(*p.Status))
 	}
 	if p.Cursor != nil {
 		query.Set("cursor", *p.Cursor)
@@ -2027,13 +2038,14 @@ func (s *AdsService) ListCampaignPlansItems(ctx context.Context, params *AdsList
 // AdsListCampaignsParams holds the query parameters of AdsService.ListCampaigns.
 type AdsListCampaignsParams struct {
 	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
-	Provider *string
+	Provider *AdProvider
 	// One of: draft, paused, activating, active, pending_review, rejected, completed, archived, unknown.
-	Status *string
+	Status *AdEntityStatus
 	// One of: provider, pubnio.
-	Managed *string
+	Managed *Managed
 	Cursor  *string
-	Limit   *int
+	// Page size from 1 to 100. Defaults to 50.
+	Limit *int
 }
 
 // ListCampaigns calls ads.listCampaigns: List one account's campaigns newest first.
@@ -2052,13 +2064,13 @@ func (s *AdsService) ListCampaigns(ctx context.Context, accountID string, params
 		p = *params
 	}
 	if p.Provider != nil {
-		query.Set("provider", *p.Provider)
+		query.Set("provider", string(*p.Provider))
 	}
 	if p.Status != nil {
-		query.Set("status", *p.Status)
+		query.Set("status", string(*p.Status))
 	}
 	if p.Managed != nil {
-		query.Set("managed", *p.Managed)
+		query.Set("managed", string(*p.Managed))
 	}
 	if p.Cursor != nil {
 		query.Set("cursor", *p.Cursor)
@@ -2119,11 +2131,12 @@ type AdsListChangesParams struct {
 	AccountID *string
 	RuleID    *string
 	// One of: pending, approved, rejected, withdrawn, applied, notified.
-	Status *string
+	Status *AdChangeStatus
 	// One of: request, rule, undo.
-	Source *string
+	Source *AdChangeSource
 	Cursor *string
-	Limit  *int
+	// Page size from 1 to 100. Defaults to 50.
+	Limit *int
 }
 
 // ListChanges calls ads.listChanges: List staged, rule, and undo changes.
@@ -2148,10 +2161,10 @@ func (s *AdsService) ListChanges(ctx context.Context, params *AdsListChangesPara
 		query.Set("ruleId", *p.RuleID)
 	}
 	if p.Status != nil {
-		query.Set("status", *p.Status)
+		query.Set("status", string(*p.Status))
 	}
 	if p.Source != nil {
-		query.Set("source", *p.Source)
+		query.Set("source", string(*p.Source))
 	}
 	if p.Cursor != nil {
 		query.Set("cursor", *p.Cursor)
@@ -2212,7 +2225,8 @@ type AdsListCreativesParams struct {
 	AccountID *string
 	AdID      *string
 	Cursor    *string
-	Limit     *int
+	// Page size from 1 to 100. Defaults to 50.
+	Limit *int
 }
 
 // ListCreatives calls ads.listCreatives: List ad creatives.
@@ -2294,7 +2308,8 @@ func (s *AdsService) ListCreativesItems(ctx context.Context, params *AdsListCrea
 type AdsListDeliveryIssuesParams struct {
 	AccountID *string
 	Cursor    *string
-	Limit     *int
+	// Page size from 1 to 100. Defaults to 50.
+	Limit *int
 }
 
 // ListDeliveryIssues calls ads.listDeliveryIssues: List what stopped delivering.
@@ -2372,12 +2387,12 @@ func (s *AdsService) ListDeliveryIssuesItems(ctx context.Context, params *AdsLis
 // AdsListInsightBreakdownsParams holds the query parameters of AdsService.ListInsightBreakdowns.
 type AdsListInsightBreakdownsParams struct {
 	// One of: age, gender, country, region, placement, platform, device.
-	Breakdown  string
+	Breakdown  AdBreakdown
 	AccountID  *string
 	CampaignID *string
 	From       *string
 	To         *string
-	Metrics    []string
+	Metrics    []AdMetric
 	Cursor     *string
 	Limit      *int
 }
@@ -2397,7 +2412,7 @@ func (s *AdsService) ListInsightBreakdowns(ctx context.Context, params *AdsListI
 	if params != nil {
 		p = *params
 	}
-	query.Set("breakdown", p.Breakdown)
+	query.Set("breakdown", string(p.Breakdown))
 	if p.AccountID != nil {
 		query.Set("accountId", *p.AccountID)
 	}
@@ -2411,7 +2426,7 @@ func (s *AdsService) ListInsightBreakdowns(ctx context.Context, params *AdsListI
 		query.Set("to", *p.To)
 	}
 	for _, value := range p.Metrics {
-		query.Add("metrics", value)
+		query.Add("metrics", string(value))
 	}
 	if p.Cursor != nil {
 		query.Set("cursor", *p.Cursor)
@@ -2475,8 +2490,8 @@ type AdsListInsightsParams struct {
 	From       *string
 	To         *string
 	// One of: campaign, ad_group, ad.
-	Level   *string
-	Metrics []string
+	Level   *Level
+	Metrics []AdMetric
 	Cursor  *string
 	Limit   *int
 }
@@ -2512,10 +2527,10 @@ func (s *AdsService) ListInsights(ctx context.Context, accountID string, params 
 		query.Set("to", *p.To)
 	}
 	if p.Level != nil {
-		query.Set("level", *p.Level)
+		query.Set("level", string(*p.Level))
 	}
 	for _, value := range p.Metrics {
-		query.Add("metrics", value)
+		query.Add("metrics", string(value))
 	}
 	if p.Cursor != nil {
 		query.Set("cursor", *p.Cursor)
@@ -2575,7 +2590,8 @@ func (s *AdsService) ListInsightsItems(ctx context.Context, accountID string, pa
 type AdsListLeadFormsParams struct {
 	PageID *string
 	Cursor *string
-	Limit  *int
+	// Page size from 1 to 50. Defaults to 50.
+	Limit *int
 }
 
 // ListLeadForms calls ads.listLeadForms: List lead forms.
@@ -2655,7 +2671,8 @@ type AdsListLeadsParams struct {
 	FormID string
 	PageID *string
 	Cursor *string
-	Limit  *int
+	// Page size from 1 to 50. Defaults to 50.
+	Limit *int
 }
 
 // ListLeads calls ads.listLeads: List the leads of a form.
@@ -2737,7 +2754,8 @@ type AdsListRulesParams struct {
 	// One of: true, false.
 	Enabled *bool
 	Cursor  *string
-	Limit   *int
+	// Page size from 1 to 100. Defaults to 50.
+	Limit *int
 }
 
 // ListRules calls ads.listRules: List ad rules.
@@ -2819,13 +2837,14 @@ func (s *AdsService) ListRulesItems(ctx context.Context, params *AdsListRulesPar
 type AdsListWorkspaceCampaignsParams struct {
 	AccountID *string
 	// One of: meta_ads, google_ads, reddit_ads, pinterest_ads, tiktok_ads, linkedin_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, apple_ads.
-	Provider *string
+	Provider *AdProvider
 	// One of: draft, paused, activating, active, pending_review, rejected, completed, archived, unknown.
-	Status *string
+	Status *AdEntityStatus
 	// One of: provider, pubnio.
-	Managed *string
+	Managed *Managed
 	Cursor  *string
-	Limit   *int
+	// Page size from 1 to 100. Defaults to 50.
+	Limit *int
 }
 
 // ListWorkspaceCampaigns calls ads.listWorkspaceCampaigns: List campaigns across selected ad accounts.
@@ -2847,13 +2866,13 @@ func (s *AdsService) ListWorkspaceCampaigns(ctx context.Context, params *AdsList
 		query.Set("accountId", *p.AccountID)
 	}
 	if p.Provider != nil {
-		query.Set("provider", *p.Provider)
+		query.Set("provider", string(*p.Provider))
 	}
 	if p.Status != nil {
-		query.Set("status", *p.Status)
+		query.Set("status", string(*p.Status))
 	}
 	if p.Managed != nil {
-		query.Set("managed", *p.Managed)
+		query.Set("managed", string(*p.Managed))
 	}
 	if p.Cursor != nil {
 		query.Set("cursor", *p.Cursor)
@@ -2918,8 +2937,8 @@ type AdsListWorkspaceInsightsParams struct {
 	From       *string
 	To         *string
 	// One of: campaign, ad_group, ad.
-	Level   *string
-	Metrics []string
+	Level   *Level
+	Metrics []AdMetric
 	Cursor  *string
 	Limit   *int
 }
@@ -2958,10 +2977,10 @@ func (s *AdsService) ListWorkspaceInsights(ctx context.Context, params *AdsListW
 		query.Set("to", *p.To)
 	}
 	if p.Level != nil {
-		query.Set("level", *p.Level)
+		query.Set("level", string(*p.Level))
 	}
 	for _, value := range p.Metrics {
-		query.Add("metrics", value)
+		query.Add("metrics", string(value))
 	}
 	if p.Cursor != nil {
 		query.Set("cursor", *p.Cursor)
@@ -3102,13 +3121,14 @@ func (s *AdsService) ReadNative(ctx context.Context, accountID string, body *Nat
 // AdsSearchNativeParams holds the query parameters of AdsService.SearchNative.
 type AdsSearchNativeParams struct {
 	// One of: meta_ads, google_ads, tiktok_ads, linkedin_ads, pinterest_ads, snapchat_ads, amazon_ads, openai_ads, x_ads, microsoft_ads, reddit_ads, apple_ads.
-	Provider string
+	Provider AdProvider
 	// Words to find in the operation ID, summary, and route. Every word must match.
 	Q *string
 	// One of: GET, POST, PUT, PATCH, DELETE.
-	Method *string
+	Method *NativeMethod
 	Cursor *string
-	Limit  *int
+	// Rows per page, 1 to 50. Defaults to 50.
+	Limit *int
 }
 
 // SearchNative calls ads.native.search: Search a network's own ad operations.
@@ -3126,12 +3146,12 @@ func (s *AdsService) SearchNative(ctx context.Context, params *AdsSearchNativePa
 	if params != nil {
 		p = *params
 	}
-	query.Set("provider", p.Provider)
+	query.Set("provider", string(p.Provider))
 	if p.Q != nil {
 		query.Set("q", *p.Q)
 	}
 	if p.Method != nil {
-		query.Set("method", *p.Method)
+		query.Set("method", string(*p.Method))
 	}
 	if p.Cursor != nil {
 		query.Set("cursor", *p.Cursor)
@@ -3376,7 +3396,7 @@ type AdsPerformanceParams struct {
 	AccountID string
 	// Completed account-local days. Defaults to last_7_days.
 	// One of: last_7_days, last_14_days, last_30_days.
-	Period *string
+	Period *AdOptimizeInputPeriod
 }
 
 // Performance calls ads.performance: Summarize ad account performance.
@@ -3396,7 +3416,7 @@ func (s *AdsService) Performance(ctx context.Context, params *AdsPerformancePara
 	}
 	query.Set("accountId", p.AccountID)
 	if p.Period != nil {
-		query.Set("period", *p.Period)
+		query.Set("period", string(*p.Period))
 	}
 	var out AdPerformance
 	if err := s.client.transport.send(ctx, &request{
@@ -3664,12 +3684,13 @@ func (s *AdsService) ReviewChanges(ctx context.Context, body *AdChangeReviewInpu
 // AdsSearchTargetingParams holds the query parameters of AdsService.SearchTargeting.
 type AdsSearchTargetingParams struct {
 	// One of: location, language, interest.
-	Kind string
+	Kind AdTargetingKind
 	// Text the name contains, such as `portland`.
 	Q *string
 	// Keep locations in this ISO 3166-1 alpha-2 country.
 	Country *string
-	Limit   *int
+	// Results from 1 to 100. Defaults to 25.
+	Limit *int
 }
 
 // SearchTargeting calls ads.searchTargeting: Find targeting values.
@@ -3687,7 +3708,7 @@ func (s *AdsService) SearchTargeting(ctx context.Context, accountID string, para
 	if params != nil {
 		p = *params
 	}
-	query.Set("kind", p.Kind)
+	query.Set("kind", string(p.Kind))
 	if p.Q != nil {
 		query.Set("q", *p.Q)
 	}
@@ -4046,7 +4067,7 @@ type AnalyticsGetAccountParams struct {
 	To       *string
 	Timezone *string
 	// One of: day, total.
-	Granularity *string
+	Granularity *Granularity
 	Metrics     []string
 }
 
@@ -4074,7 +4095,7 @@ func (s *AnalyticsService) GetAccount(ctx context.Context, accountID string, par
 		query.Set("timezone", *p.Timezone)
 	}
 	if p.Granularity != nil {
-		query.Set("granularity", *p.Granularity)
+		query.Set("granularity", string(*p.Granularity))
 	}
 	for _, value := range p.Metrics {
 		query.Add("metrics", value)
@@ -4095,15 +4116,16 @@ func (s *AnalyticsService) GetAccount(ctx context.Context, accountID string, par
 // AnalyticsListAccountsParams holds the query parameters of AnalyticsService.ListAccounts.
 type AnalyticsListAccountsParams struct {
 	AccountID []string
-	Platform  *string
+	Platform  *AccountProvider
 	From      *string
 	To        *string
 	Timezone  *string
 	// One of: day, total.
-	Granularity *string
+	Granularity *Granularity
 	Metrics     []string
 	Cursor      *string
-	Limit       *int
+	// Page size from 1 to 100. Defaults to 50.
+	Limit *int
 }
 
 // ListAccounts calls analytics.accounts.list: List account analytics summaries.
@@ -4124,7 +4146,7 @@ func (s *AnalyticsService) ListAccounts(ctx context.Context, params *AnalyticsLi
 		query.Add("accountId", value)
 	}
 	if p.Platform != nil {
-		query.Set("platform", *p.Platform)
+		query.Set("platform", string(*p.Platform))
 	}
 	if p.From != nil {
 		query.Set("from", *p.From)
@@ -4136,7 +4158,7 @@ func (s *AnalyticsService) ListAccounts(ctx context.Context, params *AnalyticsLi
 		query.Set("timezone", *p.Timezone)
 	}
 	if p.Granularity != nil {
-		query.Set("granularity", *p.Granularity)
+		query.Set("granularity", string(*p.Granularity))
 	}
 	for _, value := range p.Metrics {
 		query.Add("metrics", value)
@@ -4199,9 +4221,9 @@ func (s *AnalyticsService) ListAccountsItems(ctx context.Context, params *Analyt
 type AnalyticsBenchmarksParams struct {
 	AccountID string
 	// One of: impressions, reach, views, likes, comments, shares, saves, clicks, link_clicks, profile_visits, page_views, follows, followers, follower_gained, follower_lost, watch_time_ms, avg_watch_time_ms, completion_rate, engagement, engagement_rate.
-	Metric string
+	Metric MetricKey
 	// One of: feed, reel, story, carousel, video, pin.
-	Placement *string
+	Placement *Placement
 	From      *string
 	To        *string
 }
@@ -4221,9 +4243,9 @@ func (s *AnalyticsService) Benchmarks(ctx context.Context, params *AnalyticsBenc
 		p = *params
 	}
 	query.Set("accountId", p.AccountID)
-	query.Set("metric", p.Metric)
+	query.Set("metric", string(p.Metric))
 	if p.Placement != nil {
-		query.Set("placement", *p.Placement)
+		query.Set("placement", string(*p.Placement))
 	}
 	if p.From != nil {
 		query.Set("from", *p.From)
@@ -4267,6 +4289,61 @@ func (s *AnalyticsService) GetCapability(ctx context.Context, opts ...RequestOpt
 	return &out, nil
 }
 
+// AnalyticsInsightsParams holds the query parameters of AnalyticsService.Insights.
+type AnalyticsInsightsParams struct {
+	AccountID string
+	// One of: impressions, reach, views, likes, comments, shares, saves, clicks, link_clicks, profile_visits, page_views, follows, followers, follower_gained, follower_lost, watch_time_ms, avg_watch_time_ms, completion_rate, engagement, engagement_rate.
+	Metric MetricKey
+	// One of: feed, reel, story, carousel, video, pin.
+	Placement        *Placement
+	From             *string
+	To               *string
+	CompareAccountID *string
+	Timezone         string
+}
+
+// Insights calls analytics.insights: Compare post performance, trends and local posting hours.
+//
+// Requires the workspace.read permission.
+func (s *AnalyticsService) Insights(ctx context.Context, params *AnalyticsInsightsParams, opts ...RequestOption) (*AnalyticsInsights, error) {
+	call := newCall(opts)
+	workspaceID, err := s.workspace(call)
+	if err != nil {
+		return nil, err
+	}
+	query := url.Values{}
+	var p AnalyticsInsightsParams
+	if params != nil {
+		p = *params
+	}
+	query.Set("accountId", p.AccountID)
+	query.Set("metric", string(p.Metric))
+	if p.Placement != nil {
+		query.Set("placement", string(*p.Placement))
+	}
+	if p.From != nil {
+		query.Set("from", *p.From)
+	}
+	if p.To != nil {
+		query.Set("to", *p.To)
+	}
+	if p.CompareAccountID != nil {
+		query.Set("compareAccountId", *p.CompareAccountID)
+	}
+	query.Set("timezone", p.Timezone)
+	var out AnalyticsInsights
+	if err := s.client.transport.send(ctx, &request{
+		operation: "analytics.insights",
+		method:    "GET",
+		path:      "/api/v1/workspaces/" + url.PathEscape(workspaceID) + "/analytics/insights",
+		query:     query,
+		replay:    replaySafe,
+	}, call, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // AnalyticsGetPostParams holds the query parameters of AnalyticsService.GetPost.
 type AnalyticsGetPostParams struct {
 	TargetID *string
@@ -4274,7 +4351,7 @@ type AnalyticsGetPostParams struct {
 	To       *string
 	Timezone *string
 	// One of: day, total.
-	Granularity *string
+	Granularity *Granularity
 	Metrics     []string
 }
 
@@ -4306,7 +4383,7 @@ func (s *AnalyticsService) GetPost(ctx context.Context, postID string, params *A
 		query.Set("timezone", *p.Timezone)
 	}
 	if p.Granularity != nil {
-		query.Set("granularity", *p.Granularity)
+		query.Set("granularity", string(*p.Granularity))
 	}
 	for _, value := range p.Metrics {
 		query.Add("metrics", value)
@@ -4331,7 +4408,7 @@ type AnalyticsGetPostSeriesParams struct {
 	To       *string
 	Timezone *string
 	// One of: day, total.
-	Granularity *string
+	Granularity *Granularity
 	Metrics     []string
 }
 
@@ -4363,7 +4440,7 @@ func (s *AnalyticsService) GetPostSeries(ctx context.Context, postID string, par
 		query.Set("timezone", *p.Timezone)
 	}
 	if p.Granularity != nil {
-		query.Set("granularity", *p.Granularity)
+		query.Set("granularity", string(*p.Granularity))
 	}
 	for _, value := range p.Metrics {
 		query.Add("metrics", value)
@@ -4617,11 +4694,12 @@ func (s *AutomationsService) Get(ctx context.Context, automationID string, opts 
 // AutomationsListParams holds the query parameters of AutomationsService.List.
 type AutomationsListParams struct {
 	// One of: post_published, post_failed, post_takes_off, comment_received, ad_rule.
-	Trigger *string
+	Trigger *AutomationTrigger
 	// One of: disabled, enabled, paused.
-	Status *string
+	Status *AutomationStatus
 	Cursor *string
-	Limit  *int
+	// Page size from 1 to 100. Defaults to 50.
+	Limit *int
 }
 
 // List calls automations.list: List automations.
@@ -4640,10 +4718,10 @@ func (s *AutomationsService) List(ctx context.Context, params *AutomationsListPa
 		p = *params
 	}
 	if p.Trigger != nil {
-		query.Set("trigger", *p.Trigger)
+		query.Set("trigger", string(*p.Trigger))
 	}
 	if p.Status != nil {
-		query.Set("status", *p.Status)
+		query.Set("status", string(*p.Status))
 	}
 	if p.Cursor != nil {
 		query.Set("cursor", *p.Cursor)
@@ -4732,9 +4810,10 @@ func (s *AutomationsService) Preview(ctx context.Context, automationID string, b
 type AutomationsListRunsParams struct {
 	AutomationID *string
 	// One of: queued, running, succeeded, partial, failed, skipped.
-	Status *string
+	Status *AutomationRunStatus
 	Cursor *string
-	Limit  *int
+	// Page size from 1 to 100. Defaults to 50.
+	Limit *int
 }
 
 // ListRuns calls automations.runs.list: List automation runs.
@@ -4756,7 +4835,7 @@ func (s *AutomationsService) ListRuns(ctx context.Context, params *AutomationsLi
 		query.Set("automationId", *p.AutomationID)
 	}
 	if p.Status != nil {
-		query.Set("status", *p.Status)
+		query.Set("status", string(*p.Status))
 	}
 	if p.Cursor != nil {
 		query.Set("cursor", *p.Cursor)
@@ -4812,10 +4891,41 @@ func (s *AutomationsService) ListRunsItems(ctx context.Context, params *Automati
 	}
 }
 
+// ReplayRun calls automations.runs.replay: Queue one unsent automation reply.
+//
+// Requires the inbox.engage permission.
+//
+// This operation is destructive.
+func (s *AutomationsService) ReplayRun(ctx context.Context, automationID string, body *ReplayAutomationRun, opts ...RequestOption) (*AutomationRun, error) {
+	call := newCall(opts)
+	workspaceID, err := s.workspace(call)
+	if err != nil {
+		return nil, err
+	}
+	query := url.Values{}
+	query.Set("workspaceId", workspaceID)
+	payload := body
+	if payload == nil {
+		payload = &ReplayAutomationRun{}
+	}
+	var out AutomationRun
+	if err := s.client.transport.send(ctx, &request{
+		operation: "automations.runs.replay",
+		method:    "POST",
+		path:      "/api/v1/automations/" + url.PathEscape(automationID) + "/runs/replay",
+		query:     query,
+		replay:    replaySafe,
+		body:      payload,
+	}, call, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // InstallTemplate calls automations.templates.install: Install an automation template.
 //
 // Requires the workspace.read permission.
-func (s *AutomationsService) InstallTemplate(ctx context.Context, templateID string, body *InstallAutomationTemplate, opts ...RequestOption) (*Automation, error) {
+func (s *AutomationsService) InstallTemplate(ctx context.Context, templateID AutomationTemplateID, body *InstallAutomationTemplate, opts ...RequestOption) (*Automation, error) {
 	call := newCall(opts)
 	workspaceID, err := s.workspace(call)
 	if err != nil {
@@ -4832,7 +4942,7 @@ func (s *AutomationsService) InstallTemplate(ctx context.Context, templateID str
 	if err := s.client.transport.send(ctx, &request{
 		operation:      "automations.templates.install",
 		method:         "POST",
-		path:           "/api/v1/automation-templates/" + url.PathEscape(templateID) + "/install",
+		path:           "/api/v1/automation-templates/" + url.PathEscape(string(templateID)) + "/install",
 		query:          query,
 		replay:         replayKeyed,
 		idempotencyKey: key,
@@ -4946,9 +5056,9 @@ type BillingGetUsageParams struct {
 	From *string
 	To   *string
 	// One of: confirmed_publish, x_passthrough, x_read, managed_ad, inbox_reply, automation_run.
-	Meter *string
+	Meter *Meter
 	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
-	Provider *string
+	Provider *Provider
 }
 
 // GetUsage calls billing.usage.get: Get workspace daily usage summary.
@@ -4972,10 +5082,10 @@ func (s *BillingService) GetUsage(ctx context.Context, params *BillingGetUsagePa
 		query.Set("to", *p.To)
 	}
 	if p.Meter != nil {
-		query.Set("meter", *p.Meter)
+		query.Set("meter", string(*p.Meter))
 	}
 	if p.Provider != nil {
-		query.Set("provider", *p.Provider)
+		query.Set("provider", string(*p.Provider))
 	}
 	var out BillingUsage
 	if err := s.client.transport.send(ctx, &request{
@@ -5038,7 +5148,7 @@ type CapabilitiesListParams struct {
 	ProfileID *string
 	AccountID *string
 	// One of: publish, read_insights, manage_comments, send_messages, ads_read, ads_native, ads_write, ads_spend, unpublish, edit_published.
-	Capability *string
+	Capability *Limited
 }
 
 // List calls capabilities.list: List computed capabilities for connected accounts.
@@ -5063,7 +5173,7 @@ func (s *CapabilitiesService) List(ctx context.Context, params *CapabilitiesList
 		query.Set("accountId", *p.AccountID)
 	}
 	if p.Capability != nil {
-		query.Set("capability", *p.Capability)
+		query.Set("capability", string(*p.Capability))
 	}
 	var out AccountCapabilitiesList
 	if err := s.client.transport.send(ctx, &request{
@@ -5130,15 +5240,16 @@ type ConversionsGetAttributionParams struct {
 	To *string
 	// entity (default): one row per post target or ad, ranked by conversions. day: one row per UTC day. agent: one row per agent channel and assistant (agent traffic only; kind and entityId do not apply).
 	// One of: entity, day, agent.
-	GroupBy *string
+	GroupBy *GroupBy
 	// One of: post_target, ad.
-	Kind *string
+	Kind *ConversionAttributionKind
 	// Only this post target or ad creative. With groupBy=day it gives that entity's daily series.
 	EntityID *string
 	// Only this event: a standard name (page_view, view_content, search, add_to_cart, add_to_wishlist, initiate_checkout, add_payment_info, purchase, lead, sign_up, subscribe, start_trial, contact, schedule, submit_application) or `custom`, which counts every custom event name together.
 	// One of: page_view, view_content, search, add_to_cart, add_to_wishlist, initiate_checkout, add_payment_info, purchase, lead, sign_up, subscribe, start_trial, contact, schedule, submit_application, custom.
-	EventName *string
-	Limit     *int
+	EventName *ConversionsAttributionGetEventName
+	// Entities to return, 1 to 100. Defaults to 25.
+	Limit *int
 }
 
 // GetAttribution calls conversions.attribution.get: Read which posts and ads drove conversions.
@@ -5163,16 +5274,16 @@ func (s *ConversionsService) GetAttribution(ctx context.Context, params *Convers
 		query.Set("to", *p.To)
 	}
 	if p.GroupBy != nil {
-		query.Set("groupBy", *p.GroupBy)
+		query.Set("groupBy", string(*p.GroupBy))
 	}
 	if p.Kind != nil {
-		query.Set("kind", *p.Kind)
+		query.Set("kind", string(*p.Kind))
 	}
 	if p.EntityID != nil {
 		query.Set("entityId", *p.EntityID)
 	}
 	if p.EventName != nil {
-		query.Set("eventName", *p.EventName)
+		query.Set("eventName", string(*p.EventName))
 	}
 	if p.Limit != nil {
 		query.Set("limit", strconv.Itoa(*p.Limit))
@@ -5296,7 +5407,7 @@ type ConversionsDiagnoseParams struct {
 	TagHostname *string
 	// Include available destinations, site tag checks and owner actions. A tagHostname also enables setup.
 	// One of: setup.
-	Include *string
+	Include *ConversionsDiagnoseInclude
 }
 
 // DiagnoseWithParams calls conversions.diagnose: Check conversion setup and delivery health.
@@ -5318,7 +5429,7 @@ func (s *ConversionsService) DiagnoseWithParams(ctx context.Context, params *Con
 		query.Set("tagHostname", *p.TagHostname)
 	}
 	if p.Include != nil {
-		query.Set("include", *p.Include)
+		query.Set("include", string(*p.Include))
 	}
 	var out ConversionDiagnosis
 	if err := s.client.transport.send(ctx, &request{
@@ -5364,7 +5475,8 @@ func (s *ConversionsService) CorrectEvent(ctx context.Context, eventID string, b
 
 // ConversionsGetEventParams holds the query parameters of ConversionsService.GetEvent.
 type ConversionsGetEventParams struct {
-	WaitSeconds *string
+	// Seconds to wait for every delivery to settle, 0 to 20. Defaults to 0, one status read.
+	WaitSeconds *int
 }
 
 // GetEvent calls conversions.events.get: Read an event and its deliveries.
@@ -5383,7 +5495,7 @@ func (s *ConversionsService) GetEvent(ctx context.Context, eventID string, param
 		p = *params
 	}
 	if p.WaitSeconds != nil {
-		query.Set("waitSeconds", *p.WaitSeconds)
+		query.Set("waitSeconds", strconv.Itoa(*p.WaitSeconds))
 	}
 	var out ConversionEventDetail
 	if err := s.client.transport.send(ctx, &request{
@@ -5401,7 +5513,7 @@ func (s *ConversionsService) GetEvent(ctx context.Context, eventID string, param
 // ConversionsListEventsParams holds the query parameters of ConversionsService.ListEvents.
 type ConversionsListEventsParams struct {
 	// One of: queued, sent, partial, failed, no_destinations.
-	Status *string
+	Status *ConversionEventStatus
 	Cursor *string
 	Limit  *int
 }
@@ -5422,7 +5534,7 @@ func (s *ConversionsService) ListEvents(ctx context.Context, params *Conversions
 		p = *params
 	}
 	if p.Status != nil {
-		query.Set("status", *p.Status)
+		query.Set("status", string(*p.Status))
 	}
 	if p.Cursor != nil {
 		query.Set("cursor", *p.Cursor)
@@ -5781,6 +5893,33 @@ func (s *ConversionsService) UpdateTag(ctx context.Context, tagID string, body *
 	return &out, nil
 }
 
+// ErrorsService holds the errors operations.
+type ErrorsService struct {
+	service
+}
+
+// Decode calls errors.decode: Decode a provider error without retrying the request.
+func (s *ErrorsService) Decode(ctx context.Context, body *DecodeProviderErrorRequest, opts ...RequestOption) (*DecodedError, error) {
+	call := newCall(opts)
+	query := url.Values{}
+	payload := body
+	if payload == nil {
+		payload = &DecodeProviderErrorRequest{}
+	}
+	var out DecodedError
+	if err := s.client.transport.send(ctx, &request{
+		operation: "errors.decode",
+		method:    "POST",
+		path:      "/api/v1/errors/decode",
+		query:     query,
+		replay:    replaySafe,
+		body:      payload,
+	}, call, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // EventsService holds the events operations.
 type EventsService struct {
 	service
@@ -5829,6 +5968,125 @@ func (s *EventsService) List(ctx context.Context, params *EventsListParams, opts
 	return &out, nil
 }
 
+// ExternalPostsService holds the externalPosts operations.
+type ExternalPostsService struct {
+	service
+}
+
+// ExternalPostsGetParams holds the query parameters of ExternalPostsService.Get.
+type ExternalPostsGetParams struct {
+	AccountID      string
+	ProviderPostID string
+}
+
+// Get calls externalPosts.get: Read one provider post by account and provider post ID.
+//
+// Requires the workspace.read permission.
+func (s *ExternalPostsService) Get(ctx context.Context, params *ExternalPostsGetParams, opts ...RequestOption) (*ExternalPost, error) {
+	call := newCall(opts)
+	workspaceID, err := s.workspace(call)
+	if err != nil {
+		return nil, err
+	}
+	query := url.Values{}
+	query.Set("workspaceId", workspaceID)
+	var p ExternalPostsGetParams
+	if params != nil {
+		p = *params
+	}
+	query.Set("accountId", p.AccountID)
+	query.Set("providerPostId", p.ProviderPostID)
+	var out ExternalPost
+	if err := s.client.transport.send(ctx, &request{
+		operation: "externalPosts.get",
+		method:    "GET",
+		path:      "/api/v1/external-posts/get",
+		query:     query,
+		replay:    replaySafe,
+	}, call, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ExternalPostsListParams holds the query parameters of ExternalPostsService.List.
+type ExternalPostsListParams struct {
+	AccountID string
+	Cursor    *string
+	// Page size from 1 to 100. Defaults to 50.
+	Limit *int
+}
+
+// List calls externalPosts.list: List posts from a connected account’s provider feed.
+//
+// Requires the workspace.read permission.
+func (s *ExternalPostsService) List(ctx context.Context, params *ExternalPostsListParams, opts ...RequestOption) (*ExternalPostList, error) {
+	call := newCall(opts)
+	workspaceID, err := s.workspace(call)
+	if err != nil {
+		return nil, err
+	}
+	query := url.Values{}
+	query.Set("workspaceId", workspaceID)
+	var p ExternalPostsListParams
+	if params != nil {
+		p = *params
+	}
+	query.Set("accountId", p.AccountID)
+	if p.Cursor != nil {
+		query.Set("cursor", *p.Cursor)
+	}
+	if p.Limit != nil {
+		query.Set("limit", strconv.Itoa(*p.Limit))
+	}
+	var out ExternalPostList
+	if err := s.client.transport.send(ctx, &request{
+		operation: "externalPosts.list",
+		method:    "GET",
+		path:      "/api/v1/external-posts",
+		query:     query,
+		replay:    replaySafe,
+	}, call, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListPages calls List for every page, following nextCursor.
+//
+// Stop with break to stop fetching. WithMaxPages bounds the pages read.
+func (s *ExternalPostsService) ListPages(ctx context.Context, params *ExternalPostsListParams, opts ...RequestOption) iter.Seq2[*ExternalPostList, error] {
+	var p ExternalPostsListParams
+	if params != nil {
+		p = *params
+	}
+	return paginate(ctx, newCall(opts).maxPages, p.Cursor, func(ctx context.Context, cursor *string) (*ExternalPostList, error) {
+		q := p
+		q.Cursor = cursor
+		return s.List(ctx, &q, opts...)
+	}, func(page *ExternalPostList) (bool, *string) {
+		return page.HasMore, page.NextCursor
+	})
+}
+
+// ListItems calls List for every page and yields each row.
+func (s *ExternalPostsService) ListItems(ctx context.Context, params *ExternalPostsListParams, opts ...RequestOption) iter.Seq2[ExternalPost, error] {
+	return func(yield func(ExternalPost, error) bool) {
+		for page, err := range s.ListPages(ctx, params, opts...) {
+			if err != nil {
+				var zero ExternalPost
+				yield(zero, err)
+				return
+			}
+			for _, item := range page.Data {
+				if !yield(item, nil) {
+					return
+				}
+			}
+		}
+	}
+}
+
 // FeedbackService holds the feedback operations.
 type FeedbackService struct {
 	service
@@ -5871,8 +6129,9 @@ type InboxService struct {
 // InboxActionItemsParams holds the query parameters of InboxService.ActionItems.
 type InboxActionItemsParams struct {
 	AccountID *string
-	Provider  *string
-	Limit     *int
+	Provider  *AccountProvider
+	// Page size from 1 to 100. Defaults to 50.
+	Limit *int
 }
 
 // ActionItems calls inbox.actionItems: Prioritize unanswered inbox items across accounts.
@@ -5894,7 +6153,7 @@ func (s *InboxService) ActionItems(ctx context.Context, params *InboxActionItems
 		query.Set("accountId", *p.AccountID)
 	}
 	if p.Provider != nil {
-		query.Set("provider", *p.Provider)
+		query.Set("provider", string(*p.Provider))
 	}
 	if p.Limit != nil {
 		query.Set("limit", strconv.Itoa(*p.Limit))
@@ -6002,7 +6261,8 @@ func (s *InboxService) DeleteComment(ctx context.Context, commentID string, opts
 // InboxGetCommentParams holds the query parameters of InboxService.GetComment.
 type InboxGetCommentParams struct {
 	Cursor *string
-	Limit  *int
+	// Page size from 1 to 100. Defaults to 50.
+	Limit *int
 }
 
 // GetComment calls inbox.comments.get: Read a comment thread and its comments.
@@ -6082,7 +6342,8 @@ type InboxListCommentsParams struct {
 	// One of: true, false.
 	Unread *bool
 	Cursor *string
-	Limit  *int
+	// Page size from 1 to 100. Defaults to 50.
+	Limit *int
 }
 
 // ListComments calls inbox.comments.list: List comment threads with counts.
@@ -6169,7 +6430,7 @@ func (s *InboxService) ListCommentsItems(ctx context.Context, params *InboxListC
 // ModerateComment calls inbox.comments.moderate: Hide, unhide, like, or unlike a comment.
 //
 // Requires the inbox.engage permission.
-func (s *InboxService) ModerateComment(ctx context.Context, commentID string, body *UpdateInboxComment, opts ...RequestOption) (*InboxComment, error) {
+func (s *InboxService) ModerateComment(ctx context.Context, commentID string, body *UpdateInboxComment, opts ...RequestOption) (*InboxCommentResult, error) {
 	call := newCall(opts)
 	workspaceID, err := s.workspace(call)
 	if err != nil {
@@ -6181,7 +6442,7 @@ func (s *InboxService) ModerateComment(ctx context.Context, commentID string, bo
 	if payload == nil {
 		payload = &UpdateInboxComment{}
 	}
-	var out InboxComment
+	var out InboxCommentResult
 	if err := s.client.transport.send(ctx, &request{
 		operation: "inbox.comments.moderate",
 		method:    "PATCH",
@@ -6198,7 +6459,7 @@ func (s *InboxService) ModerateComment(ctx context.Context, commentID string, bo
 // PrivateReplyComment calls inbox.comments.privateReply: Message a commenter privately.
 //
 // Requires the inbox.engage permission.
-func (s *InboxService) PrivateReplyComment(ctx context.Context, commentID string, body *PrivateReplyInboxComment, opts ...RequestOption) (*InboxMessage, error) {
+func (s *InboxService) PrivateReplyComment(ctx context.Context, commentID string, body *PrivateReplyInboxComment, opts ...RequestOption) (*InboxMessageResult, error) {
 	call := newCall(opts)
 	workspaceID, err := s.workspace(call)
 	if err != nil {
@@ -6211,7 +6472,7 @@ func (s *InboxService) PrivateReplyComment(ctx context.Context, commentID string
 	if payload == nil {
 		payload = &PrivateReplyInboxComment{}
 	}
-	var out InboxMessage
+	var out InboxMessageResult
 	if err := s.client.transport.send(ctx, &request{
 		operation:      "inbox.comments.privateReply",
 		method:         "POST",
@@ -6229,7 +6490,7 @@ func (s *InboxService) PrivateReplyComment(ctx context.Context, commentID string
 // ReplyComment calls inbox.comments.reply: Reply to a comment.
 //
 // Requires the inbox.engage permission.
-func (s *InboxService) ReplyComment(ctx context.Context, commentID string, body *ReplyInboxComment, opts ...RequestOption) (*InboxComment, error) {
+func (s *InboxService) ReplyComment(ctx context.Context, commentID string, body *ReplyInboxComment, opts ...RequestOption) (*InboxCommentResult, error) {
 	call := newCall(opts)
 	workspaceID, err := s.workspace(call)
 	if err != nil {
@@ -6242,7 +6503,7 @@ func (s *InboxService) ReplyComment(ctx context.Context, commentID string, body 
 	if payload == nil {
 		payload = &ReplyInboxComment{}
 	}
-	var out InboxComment
+	var out InboxCommentResult
 	if err := s.client.transport.send(ctx, &request{
 		operation:      "inbox.comments.reply",
 		method:         "POST",
@@ -6284,16 +6545,17 @@ func (s *InboxService) GetConversation(ctx context.Context, conversationID strin
 // InboxListConversationsParams holds the query parameters of InboxService.ListConversations.
 type InboxListConversationsParams struct {
 	AccountID *string
-	Provider  *string
+	Provider  *AccountProvider
 	// One of: active, archived.
-	Status *string
+	Status *InboxConversationStatus
 	// One of: inbox, message_request, spam, other.
-	Folder *string
+	Folder *Folder
 	// One of: true, false.
 	Unread *bool
 	Search *string
 	Cursor *string
-	Limit  *int
+	// Page size from 1 to 100. Defaults to 50.
+	Limit *int
 }
 
 // ListConversations calls inbox.conversations.list: List DM conversations newest first.
@@ -6315,13 +6577,13 @@ func (s *InboxService) ListConversations(ctx context.Context, params *InboxListC
 		query.Set("accountId", *p.AccountID)
 	}
 	if p.Provider != nil {
-		query.Set("provider", *p.Provider)
+		query.Set("provider", string(*p.Provider))
 	}
 	if p.Status != nil {
-		query.Set("status", *p.Status)
+		query.Set("status", string(*p.Status))
 	}
 	if p.Folder != nil {
-		query.Set("folder", *p.Folder)
+		query.Set("folder", string(*p.Folder))
 	}
 	if p.Unread != nil {
 		query.Set("unread", strconv.FormatBool(*p.Unread))
@@ -6383,6 +6645,35 @@ func (s *InboxService) ListConversationsItems(ctx context.Context, params *Inbox
 	}
 }
 
+// TeamConversation calls inbox.conversations.team: Assign a conversation, add or remove a label or manage a saved reply.
+//
+// Requires the inbox.engage permission.
+func (s *InboxService) TeamConversation(ctx context.Context, conversationID string, body *UpdateInboxTeam, opts ...RequestOption) (*InboxConversation, error) {
+	call := newCall(opts)
+	workspaceID, err := s.workspace(call)
+	if err != nil {
+		return nil, err
+	}
+	query := url.Values{}
+	query.Set("workspaceId", workspaceID)
+	payload := body
+	if payload == nil {
+		payload = &UpdateInboxTeam{}
+	}
+	var out InboxConversation
+	if err := s.client.transport.send(ctx, &request{
+		operation: "inbox.conversations.team",
+		method:    "PATCH",
+		path:      "/api/v1/inbox/conversations/" + url.PathEscape(conversationID) + "/team",
+		query:     query,
+		replay:    replaySafe,
+		body:      payload,
+	}, call, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // UpdateConversation calls inbox.conversations.update: Mark read or archive a conversation.
 //
 // Requires the workspace.read permission.
@@ -6415,9 +6706,10 @@ func (s *InboxService) UpdateConversation(ctx context.Context, conversationID st
 // InboxListMentionsParams holds the query parameters of InboxService.ListMentions.
 type InboxListMentionsParams struct {
 	AccountID *string
-	Provider  *string
+	Provider  *AccountProvider
 	Cursor    *string
-	Limit     *int
+	// Page size from 1 to 100. Defaults to 50.
+	Limit *int
 }
 
 // ListMentions calls inbox.mentions.list: List mentions of a connected account.
@@ -6439,7 +6731,7 @@ func (s *InboxService) ListMentions(ctx context.Context, params *InboxListMentio
 		query.Set("accountId", *p.AccountID)
 	}
 	if p.Provider != nil {
-		query.Set("provider", *p.Provider)
+		query.Set("provider", string(*p.Provider))
 	}
 	if p.Cursor != nil {
 		query.Set("cursor", *p.Cursor)
@@ -6529,9 +6821,10 @@ func (s *InboxService) ReplyMention(ctx context.Context, mentionID string, body 
 // InboxListMessagesParams holds the query parameters of InboxService.ListMessages.
 type InboxListMessagesParams struct {
 	// One of: oldest, newest.
-	Order  *string
+	Order  *InboxMessagesListOrder
 	Cursor *string
-	Limit  *int
+	// Page size from 1 to 100. Defaults to 50.
+	Limit *int
 }
 
 // ListMessages calls inbox.messages.list: Page messages oldest or newest first.
@@ -6550,7 +6843,7 @@ func (s *InboxService) ListMessages(ctx context.Context, conversationID string, 
 		p = *params
 	}
 	if p.Order != nil {
-		query.Set("order", *p.Order)
+		query.Set("order", string(*p.Order))
 	}
 	if p.Cursor != nil {
 		query.Set("cursor", *p.Cursor)
@@ -6606,10 +6899,10 @@ func (s *InboxService) ListMessagesItems(ctx context.Context, conversationID str
 	}
 }
 
-// SendMessage calls inbox.messages.send: Send a text reply inside the provider window, or a WhatsApp template.
+// SendMessage calls inbox.messages.send: Send a text or image reply inside the provider window, or a WhatsApp template.
 //
 // Requires the inbox.engage permission.
-func (s *InboxService) SendMessage(ctx context.Context, conversationID string, body *SendInboxMessage, opts ...RequestOption) (*InboxMessage, error) {
+func (s *InboxService) SendMessage(ctx context.Context, conversationID string, body *SendInboxMessage, opts ...RequestOption) (*InboxMessageResult, error) {
 	call := newCall(opts)
 	workspaceID, err := s.workspace(call)
 	if err != nil {
@@ -6622,7 +6915,7 @@ func (s *InboxService) SendMessage(ctx context.Context, conversationID string, b
 	if payload == nil {
 		payload = &SendInboxMessage{}
 	}
-	var out InboxMessage
+	var out InboxMessageResult
 	if err := s.client.transport.send(ctx, &request{
 		operation:      "inbox.messages.send",
 		method:         "POST",
@@ -6667,7 +6960,8 @@ type InboxListReviewsParams struct {
 	// One of: true, false.
 	IncludeDeleted *bool
 	Cursor         *string
-	Limit          *int
+	// Page size from 1 to 100. Defaults to 50.
+	Limit *int
 }
 
 // ListReviews calls inbox.reviews.list: List stored Google Business Profile reviews newest first.
@@ -6748,7 +7042,7 @@ func (s *InboxService) ListReviewsItems(ctx context.Context, params *InboxListRe
 // ReplyReview calls inbox.reviews.reply: Reply to a Google Business Profile review.
 //
 // Requires the inbox.engage permission.
-func (s *InboxService) ReplyReview(ctx context.Context, reviewID string, body *ReplyInboxReview, opts ...RequestOption) (*InboxReview, error) {
+func (s *InboxService) ReplyReview(ctx context.Context, reviewID string, body *ReplyInboxReview, opts ...RequestOption) (*InboxReviewResult, error) {
 	call := newCall(opts)
 	workspaceID, err := s.workspace(call)
 	if err != nil {
@@ -6761,7 +7055,7 @@ func (s *InboxService) ReplyReview(ctx context.Context, reviewID string, body *R
 	if payload == nil {
 		payload = &ReplyInboxReview{}
 	}
-	var out InboxReview
+	var out InboxReviewResult
 	if err := s.client.transport.send(ctx, &request{
 		operation:      "inbox.reviews.reply",
 		method:         "POST",
@@ -7020,9 +7314,10 @@ func (s *MediaService) Import(ctx context.Context, body *MediaImport, opts ...Re
 // MediaListParams holds the query parameters of MediaService.List.
 type MediaListParams struct {
 	Cursor *string
-	Limit  *int
+	// Page size from 1 to 100. Defaults to 50.
+	Limit *int
 	// One of: image, video, document, caption.
-	Type *string
+	Type *Types
 }
 
 // List calls media.list: List ready workspace media.
@@ -7047,7 +7342,7 @@ func (s *MediaService) List(ctx context.Context, params *MediaListParams, opts .
 		query.Set("limit", strconv.Itoa(*p.Limit))
 	}
 	if p.Type != nil {
-		query.Set("type", *p.Type)
+		query.Set("type", string(*p.Type))
 	}
 	var out MediaList
 	if err := s.client.transport.send(ctx, &request{
@@ -7183,8 +7478,9 @@ func (s *MediaService) Status(ctx context.Context, mediaID string, opts ...Reque
 
 // MediaUploadDirectParams holds the query parameters of MediaService.UploadDirect.
 type MediaUploadDirectParams struct {
+	ProfileID *string
 	// One of: image/jpeg, image/png, image/gif, image/webp, video/mp4, video/quicktime, video/webm, application/pdf, application/x-subrip, text/vtt.
-	MimeType string
+	MimeType MimeType
 }
 
 // UploadDirect calls media.upload: Upload a workspace image, video, or document.
@@ -7202,7 +7498,10 @@ func (s *MediaService) UploadDirect(ctx context.Context, content []byte, params 
 	if params != nil {
 		p = *params
 	}
-	query.Set("mimeType", p.MimeType)
+	if p.ProfileID != nil {
+		query.Set("profileId", *p.ProfileID)
+	}
+	query.Set("mimeType", string(p.MimeType))
 	var out MediaIntake
 	if err := s.client.transport.send(ctx, &request{
 		operation:   "media.upload",
@@ -7280,6 +7579,7 @@ func (s *MediaService) UploadPart(ctx context.Context, mediaID string, partNumbe
 
 // MediaWaitOnceParams holds the query parameters of MediaService.WaitOnce.
 type MediaWaitOnceParams struct {
+	// Time to wait in seconds (default 10). Use 0 for one status read.
 	WaitSeconds *int
 }
 
@@ -7322,7 +7622,8 @@ type PostsService struct {
 // PostsAttemptsParams holds the query parameters of PostsService.Attempts.
 type PostsAttemptsParams struct {
 	Cursor *string
-	Limit  *int
+	// Page size from 1 to 100. Defaults to 50.
+	Limit *int
 }
 
 // Attempts calls posts.attempts: Read a destination's delivery attempt history.
@@ -7428,10 +7729,42 @@ func (s *PostsService) Bulk(ctx context.Context, body *BulkCreatePosts, opts ...
 	return &out, nil
 }
 
+// PostsCreateResult is *PostCreated or *PublishAccepted.
+// Exactly one of the variant pointers is set.
+type PostsCreateResult struct {
+	PostID   string `json:"-"`
+	Created  *PostCreated
+	Accepted *PublishAccepted
+}
+
+func (u *PostsCreateResult) UnmarshalJSON(data []byte) error {
+	var err0 error
+	{
+		var value PostCreated
+		err0 = json.Unmarshal(data, &value)
+		if err0 == nil {
+			u.Created = &value
+			u.PostID = value.PostID
+			return nil
+		}
+	}
+	var err1 error
+	{
+		var value PublishAccepted
+		err1 = json.Unmarshal(data, &value)
+		if err1 == nil {
+			u.Accepted = &value
+			u.PostID = value.PostID
+			return nil
+		}
+	}
+	return fmt.Errorf("does not match any PostsCreateResult variant: %v", []error{err0, err1})
+}
+
 // Create calls posts.create: Create a post or draft.
 //
 // Requires the post.draft permission.
-func (s *PostsService) Create(ctx context.Context, body *CreatePost, opts ...RequestOption) (*PostsCreateResponse, error) {
+func (s *PostsService) Create(ctx context.Context, body *CreatePost, opts ...RequestOption) (*PostsCreateResult, error) {
 	call := newCall(opts)
 	workspaceID, err := s.workspace(call)
 	if err != nil {
@@ -7444,7 +7777,7 @@ func (s *PostsService) Create(ctx context.Context, body *CreatePost, opts ...Req
 	if payload == nil {
 		payload = &CreatePost{}
 	}
-	var out PostsCreateResponse
+	var out PostsCreateResult
 	if err := s.client.transport.send(ctx, &request{
 		operation:      "posts.create",
 		method:         "POST",
@@ -7456,8 +7789,15 @@ func (s *PostsService) Create(ctx context.Context, body *CreatePost, opts ...Req
 	}, call, &out); err != nil {
 		return nil, err
 	}
-	if out.IdempotencyKey == nil {
-		out.IdempotencyKey = &key
+	if out.Created != nil {
+		if out.Created.IdempotencyKey == nil {
+			out.Created.IdempotencyKey = &key
+		}
+	}
+	if out.Accepted != nil {
+		if out.Accepted.IdempotencyKey == "" {
+			out.Accepted.IdempotencyKey = key
+		}
 	}
 	return &out, nil
 }
@@ -7539,18 +7879,17 @@ func (s *PostsService) Get(ctx context.Context, postID string, opts ...RequestOp
 // PostsListParams holds the query parameters of PostsService.List.
 type PostsListParams struct {
 	// One of: true, false.
-	IsDraft *bool
-	// Filter to posts targeting this connected account (applies to both drafts and submitted posts; pairs with deliveryStatus on the same target).
+	IsDraft   *bool
 	AccountID *string
-	// Filter to posts targeting any account in this workspace profile.
 	ProfileID *string
 	Cursor    *string
-	Limit     *int
+	// Page size from 1 to 100. Defaults to 50.
+	Limit *int
 	// One of: scheduled, queued, submitting, confirming, published, provider_draft, failed, unresolved, cancelled, removed.
-	DeliveryStatus *string
+	DeliveryStatus *DeliveryStatusStatus
 	// Filter to posts waiting for approval.
 	// One of: pending.
-	ApprovalStatus *string
+	ApprovalStatus *AdConnectLaunchStatus
 }
 
 // List calls posts.list: List posts and drafts newest first.
@@ -7584,10 +7923,10 @@ func (s *PostsService) List(ctx context.Context, params *PostsListParams, opts .
 		query.Set("limit", strconv.Itoa(*p.Limit))
 	}
 	if p.DeliveryStatus != nil {
-		query.Set("deliveryStatus", *p.DeliveryStatus)
+		query.Set("deliveryStatus", string(*p.DeliveryStatus))
 	}
 	if p.ApprovalStatus != nil {
-		query.Set("approvalStatus", *p.ApprovalStatus)
+		query.Set("approvalStatus", string(*p.ApprovalStatus))
 	}
 	var out PostList
 	if err := s.client.transport.send(ctx, &request{
@@ -7909,6 +8248,7 @@ func (s *PostsService) ValidateBody(ctx context.Context, body *CreatePost, opts 
 
 // PostsWaitOnceParams holds the query parameters of PostsService.WaitOnce.
 type PostsWaitOnceParams struct {
+	// Time to wait in seconds (default 10). Use 0 for one status read.
 	WaitSeconds *int
 }
 
@@ -8008,7 +8348,8 @@ type ProfilesListParams struct {
 	// One of: true, false.
 	IncludeArchived *bool
 	Cursor          *string
-	Limit           *int
+	// Page size from 1 to 100. Defaults to 50.
+	Limit *int
 }
 
 // List calls profiles.list: List workspace profiles.
@@ -8214,7 +8555,8 @@ func (s *QueuesService) DeleteBlackout(ctx context.Context, queueID string, blac
 // QueuesListBlackoutsParams holds the query parameters of QueuesService.ListBlackouts.
 type QueuesListBlackoutsParams struct {
 	Cursor *string
-	Limit  *int
+	// Page size from 1 to 100. Defaults to 50.
+	Limit *int
 }
 
 // ListBlackouts calls queues.blackouts.list: List queue blackout date ranges.
@@ -8307,7 +8649,7 @@ func (s *QueuesService) Create(ctx context.Context, body *CreateQueue, opts ...R
 		method:    "POST",
 		path:      "/api/v1/queues",
 		query:     query,
-		replay:    replayNever,
+		replay:    replaySafe,
 		body:      payload,
 	}, call, &out); err != nil {
 		return nil, err
@@ -8343,7 +8685,8 @@ func (s *QueuesService) Get(ctx context.Context, queueID string, opts ...Request
 type QueuesListParams struct {
 	AccountID *string
 	Cursor    *string
-	Limit     *int
+	// Page size from 1 to 100. Defaults to 50.
+	Limit *int
 }
 
 // List calls queues.list: List schedule queues.
@@ -8476,7 +8819,8 @@ func (s *QueuesService) DeleteSkip(ctx context.Context, queueID string, skipID s
 // QueuesListSkipsParams holds the query parameters of QueuesService.ListSkips.
 type QueuesListSkipsParams struct {
 	Cursor *string
-	Limit  *int
+	// Page size from 1 to 100. Defaults to 50.
+	Limit *int
 }
 
 // ListSkips calls queues.skips.list: List skipped queue occurrences.
@@ -8589,7 +8933,8 @@ type QueuesPreviewSlotsParams struct {
 	Count int
 	After *string
 	// One of: true, false.
-	IncludeOccupied *bool
+	IncludeOccupied    *bool
+	ReplacingAttemptID *string
 }
 
 // PreviewSlots calls queues.slots.preview: Preview upcoming queue slots.
@@ -8613,6 +8958,9 @@ func (s *QueuesService) PreviewSlots(ctx context.Context, queueID string, params
 	}
 	if p.IncludeOccupied != nil {
 		query.Set("includeOccupied", strconv.FormatBool(*p.IncludeOccupied))
+	}
+	if p.ReplacingAttemptID != nil {
+		query.Set("replacingAttemptId", *p.ReplacingAttemptID)
 	}
 	var out QueueSlotPreview
 	if err := s.client.transport.send(ctx, &request{
@@ -8711,7 +9059,7 @@ func (s *ScheduleService) Change(ctx context.Context, postID string, targetID st
 		method:    "POST",
 		path:      "/api/v1/posts/" + url.PathEscape(postID) + "/targets/" + url.PathEscape(targetID) + "/schedule",
 		query:     query,
-		replay:    replayNever,
+		replay:    replaySafe,
 		body:      payload,
 	}, call, &out); err != nil {
 		return nil, err
@@ -8726,7 +9074,8 @@ type ScheduleListParams struct {
 	AccountID *string
 	QueueID   *string
 	Cursor    *string
-	Limit     *int
+	// Page size from 1 to 100. Defaults to 50.
+	Limit *int
 }
 
 // List calls schedule.list: Read queued attempts in a time range.
@@ -8815,16 +9164,16 @@ type ToolsService struct {
 type ToolsRenderPostCardParams struct {
 	// Card style: `reddit_post` renders a post card, `tiktok_comment` renders a comment bubble, `tweet` renders a post in the style of X, and `code_snippet` renders source code in a window. The first three are mockups, not real posts.
 	// One of: reddit_post, tiktok_comment, tweet, code_snippet.
-	Style string
+	Style Style
 	// Color theme. `light` or `dark` for every style; `tweet` also has `dim`. Defaults to `light`, and to `dark` for `code_snippet`, where it picks the default `syntax`.
 	// One of: light, dim, dark.
-	Theme *string
+	Theme *Theme
 	// Canvas shape. `auto` (default) is the card's own size. `1:1`, `4:5`, `16:9`, or `9:16` is a canvas of that shape, as wide as `scale` says, with the card centered and scaled down to fit, never cropped.
 	// One of: auto, 1:1, 4:5, 16:9, 9:16.
-	Ratio *string
+	Ratio *Ratio
 	// `opaque` (default) fills the canvas with a neutral page color; `transparent` leaves it clear, for placing the card over footage. `mist`, `sand`, `sky`, `blush`, and `ink` fill it with a soft gradient.
 	// One of: opaque, transparent, mist, sand, sky, blush, ink.
-	Background *string
+	Background *Background
 	// `reddit_post`: required, the post title. `code_snippet`: a file name shown in the window bar, up to 40 characters. Up to 200 characters.
 	Title *string
 	// `reddit_post` only. The post text. A new line starts a paragraph. Defaults to empty. Up to 400 characters.
@@ -8839,35 +9188,45 @@ type ToolsRenderPostCardParams struct {
 	Name *string
 	// `tweet` only. The badge beside the name: `none` (default), `blue`, `gold`, or `grey`.
 	// One of: none, blue, gold, grey.
-	Verified *string
+	Verified *Verified
 	// `tweet` only. The post time as ISO-8601, like `2026-12-09T15:42:00Z` or `2026-12-09T15:42:00-05:00`. The clock time written in the value is the one shown, so an offset is the viewer's zone and no `Z` or offset reads as UTC. Defaults to a fixed time derived from the text, so the same call always renders the same image. Up to 25 characters.
 	Time *string
 	// `code_snippet` only, required. The source text, with its indentation. At most 60 lines of 100 columns; 1,500 characters in a query, 6,000 in a POST body.
 	Code *string
 	// `code_snippet` only. The language to color. `auto` (default) reads the extension of `title`, then a shebang line, then the code itself, and falls back to `text`. The `X-Code-Language` response header names the one used.
-	Lang *string
+	Lang *Lang
 	// `code_snippet` only. The syntax theme. Defaults to `one-dark-pro`, or `github-light` when `theme` is `light`.
 	// One of: github-light, github-dark, one-dark-pro, dracula, nord, tokyo-night.
-	Syntax *string
+	Syntax *Syntax
 	// `code_snippet` only. The window bar: `macos` (default) with three dots, `minimal` with the title alone, or `none`.
 	// One of: macos, minimal, none.
-	Window *string
+	Window *Window
 	// `code_snippet` only. The monospace font: `jetbrains_mono` (default) or `open_mono`.
 	// One of: jetbrains_mono, open_mono.
-	Font    *string
-	Scale   *string
-	Padding *string
+	Font *Font
+	// Pixel density, 1, 2, or 3. Defaults to 1. A mockup, and a code image with a fixed `ratio`, is 1000, 2000, or 3000 pixels wide; a code image on `auto` is as wide as its window. An image over 12,000,000 pixels returns `output_too_large`.
+	Scale *int
+	// `code_snippet` only. The margin around the window in CSS pixels: 0, 16, 32, 64 (default), or 128. A minimum when `ratio` is not `auto`.
+	Padding *int
 	// `code_snippet` only. Number the lines. Defaults to false.
 	// One of: true, false.
 	LineNumbers *bool
-	Upvotes     *string
-	Comments    *string
-	Likes       *string
-	Views       *string
-	Replies     *string
-	Reposts     *string
-	Quotes      *string
-	Bookmarks   *string
+	// `reddit_post` only. Upvote count shown on the card. Defaults to 1; the server never invents engagement.
+	Upvotes *int
+	// `reddit_post` only. Comment count shown on the card. Defaults to 0.
+	Comments *int
+	// Like count shown on a `tiktok_comment` or a `tweet`. Defaults to 0; `0` hides a tweet's likes.
+	Likes *int
+	// `tweet` only. Views shown after the time. `0` or absent hides the line.
+	Views *int
+	// `tweet` only. Replies shown beside the reply icon. `0` or absent hides the number.
+	Replies *int
+	// `tweet` only. Reposts shown in the counts row. `0` hides it.
+	Reposts *int
+	// `tweet` only. Quotes shown in the counts row. `0` hides it.
+	Quotes *int
+	// `tweet` only. Bookmarks shown in the counts row. `0` hides it.
+	Bookmarks *int
 }
 
 // RenderPostCard calls tools.postCards.render: Render a post card or code snippet as a PNG.
@@ -8880,15 +9239,15 @@ func (s *ToolsService) RenderPostCard(ctx context.Context, params *ToolsRenderPo
 	if params != nil {
 		p = *params
 	}
-	query.Set("style", p.Style)
+	query.Set("style", string(p.Style))
 	if p.Theme != nil {
-		query.Set("theme", *p.Theme)
+		query.Set("theme", string(*p.Theme))
 	}
 	if p.Ratio != nil {
-		query.Set("ratio", *p.Ratio)
+		query.Set("ratio", string(*p.Ratio))
 	}
 	if p.Background != nil {
-		query.Set("background", *p.Background)
+		query.Set("background", string(*p.Background))
 	}
 	if p.Title != nil {
 		query.Set("title", *p.Title)
@@ -8909,7 +9268,7 @@ func (s *ToolsService) RenderPostCard(ctx context.Context, params *ToolsRenderPo
 		query.Set("name", *p.Name)
 	}
 	if p.Verified != nil {
-		query.Set("verified", *p.Verified)
+		query.Set("verified", string(*p.Verified))
 	}
 	if p.Time != nil {
 		query.Set("time", *p.Time)
@@ -8918,49 +9277,49 @@ func (s *ToolsService) RenderPostCard(ctx context.Context, params *ToolsRenderPo
 		query.Set("code", *p.Code)
 	}
 	if p.Lang != nil {
-		query.Set("lang", *p.Lang)
+		query.Set("lang", string(*p.Lang))
 	}
 	if p.Syntax != nil {
-		query.Set("syntax", *p.Syntax)
+		query.Set("syntax", string(*p.Syntax))
 	}
 	if p.Window != nil {
-		query.Set("window", *p.Window)
+		query.Set("window", string(*p.Window))
 	}
 	if p.Font != nil {
-		query.Set("font", *p.Font)
+		query.Set("font", string(*p.Font))
 	}
 	if p.Scale != nil {
-		query.Set("scale", *p.Scale)
+		query.Set("scale", strconv.Itoa(*p.Scale))
 	}
 	if p.Padding != nil {
-		query.Set("padding", *p.Padding)
+		query.Set("padding", strconv.Itoa(*p.Padding))
 	}
 	if p.LineNumbers != nil {
 		query.Set("line_numbers", strconv.FormatBool(*p.LineNumbers))
 	}
 	if p.Upvotes != nil {
-		query.Set("upvotes", *p.Upvotes)
+		query.Set("upvotes", strconv.Itoa(*p.Upvotes))
 	}
 	if p.Comments != nil {
-		query.Set("comments", *p.Comments)
+		query.Set("comments", strconv.Itoa(*p.Comments))
 	}
 	if p.Likes != nil {
-		query.Set("likes", *p.Likes)
+		query.Set("likes", strconv.Itoa(*p.Likes))
 	}
 	if p.Views != nil {
-		query.Set("views", *p.Views)
+		query.Set("views", strconv.Itoa(*p.Views))
 	}
 	if p.Replies != nil {
-		query.Set("replies", *p.Replies)
+		query.Set("replies", strconv.Itoa(*p.Replies))
 	}
 	if p.Reposts != nil {
-		query.Set("reposts", *p.Reposts)
+		query.Set("reposts", strconv.Itoa(*p.Reposts))
 	}
 	if p.Quotes != nil {
-		query.Set("quotes", *p.Quotes)
+		query.Set("quotes", strconv.Itoa(*p.Quotes))
 	}
 	if p.Bookmarks != nil {
-		query.Set("bookmarks", *p.Bookmarks)
+		query.Set("bookmarks", strconv.Itoa(*p.Bookmarks))
 	}
 	return s.client.transport.send(ctx, &request{
 		operation: "tools.postCards.render",
