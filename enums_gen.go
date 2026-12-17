@@ -6263,38 +6263,42 @@ func (e *Interval) UnmarshalJSON(data []byte) error {
 type Issue string
 
 const (
-	IssueAuthorizationChanged      Issue = "authorization_changed"
-	IssueAccountNotReady           Issue = "account_not_ready"
-	IssueCredentialUnavailable     Issue = "credential_unavailable"
-	IssueMediaPreparationFailed    Issue = "media_preparation_failed"
-	IssueVideoCompressionFailed    Issue = "video_compression_failed"
-	IssueAudioUnavailable          Issue = "audio_unavailable"
-	IssueProviderRejected          Issue = "provider_rejected"
-	IssuePostRejected              Issue = "post_rejected"
-	IssueTiktokSettingsUnavailable Issue = "tiktok_settings_unavailable"
-	IssueTiktokSettingsNotAllowed  Issue = "tiktok_settings_not_allowed"
-	IssueTiktokProcessingFailed    Issue = "tiktok_processing_failed"
-	IssueSubmissionUncertain       Issue = "submission_uncertain"
-	IssueConfirmationUnavailable   Issue = "confirmation_unavailable"
-	IssueBillingInactive           Issue = "billing_inactive"
-	IssueSpendCapReached           Issue = "spend_cap_reached"
-	IssueInsufficientCredit        Issue = "insufficient_credit"
-	IssueProviderRateLimited       Issue = "provider_rate_limited"
-	IssueProviderUnavailable       Issue = "provider_unavailable"
-	IssuePermissionMissing         Issue = "permission_missing"
-	IssueTermAmbiguous             Issue = "term_ambiguous"
-	IssueMediaRejected             Issue = "media_rejected"
-	IssueMediaUploadUncertain      Issue = "media_upload_uncertain"
-	IssueChangedOnSite             Issue = "changed_on_site"
-	IssueTrashNotSupported         Issue = "trash_not_supported"
-	IssueWordpressFinalizeRefused  Issue = "wordpress_finalize_refused"
-	IssueCategoryNotFound          Issue = "category_not_found"
-	IssueTagNotFound               Issue = "tag_not_found"
+	IssueAuthorizationChanged          Issue = "authorization_changed"
+	IssueAccountNotReady               Issue = "account_not_ready"
+	IssueCredentialUnavailable         Issue = "credential_unavailable"
+	IssueMediaPreparationFailed        Issue = "media_preparation_failed"
+	IssueVideoCompressionFailed        Issue = "video_compression_failed"
+	IssueAudioUnavailable              Issue = "audio_unavailable"
+	IssueProviderRejected              Issue = "provider_rejected"
+	IssuePostRejected                  Issue = "post_rejected"
+	IssueTiktokSettingsUnavailable     Issue = "tiktok_settings_unavailable"
+	IssueTiktokSettingsNotAllowed      Issue = "tiktok_settings_not_allowed"
+	IssueTiktokProcessingFailed        Issue = "tiktok_processing_failed"
+	IssueSubmissionUncertain           Issue = "submission_uncertain"
+	IssueConfirmationUnavailable       Issue = "confirmation_unavailable"
+	IssueBillingInactive               Issue = "billing_inactive"
+	IssueSpendCapReached               Issue = "spend_cap_reached"
+	IssueProfilePublishingLimitReached Issue = "profile_publishing_limit_reached"
+	IssueAgentPublishingLimitReached   Issue = "agent_publishing_limit_reached"
+	IssueProfilePublishingLimitPending Issue = "profile_publishing_limit_pending"
+	IssueAgentPublishingLimitPending   Issue = "agent_publishing_limit_pending"
+	IssueInsufficientCredit            Issue = "insufficient_credit"
+	IssueProviderRateLimited           Issue = "provider_rate_limited"
+	IssueProviderUnavailable           Issue = "provider_unavailable"
+	IssuePermissionMissing             Issue = "permission_missing"
+	IssueTermAmbiguous                 Issue = "term_ambiguous"
+	IssueMediaRejected                 Issue = "media_rejected"
+	IssueMediaUploadUncertain          Issue = "media_upload_uncertain"
+	IssueChangedOnSite                 Issue = "changed_on_site"
+	IssueTrashNotSupported             Issue = "trash_not_supported"
+	IssueWordpressFinalizeRefused      Issue = "wordpress_finalize_refused"
+	IssueCategoryNotFound              Issue = "category_not_found"
+	IssueTagNotFound                   Issue = "tag_not_found"
 )
 
 func (e Issue) MarshalJSON() ([]byte, error) {
 	switch e {
-	case IssueAuthorizationChanged, IssueAccountNotReady, IssueCredentialUnavailable, IssueMediaPreparationFailed, IssueVideoCompressionFailed, IssueAudioUnavailable, IssueProviderRejected, IssuePostRejected, IssueTiktokSettingsUnavailable, IssueTiktokSettingsNotAllowed, IssueTiktokProcessingFailed, IssueSubmissionUncertain, IssueConfirmationUnavailable, IssueBillingInactive, IssueSpendCapReached, IssueInsufficientCredit, IssueProviderRateLimited, IssueProviderUnavailable, IssuePermissionMissing, IssueTermAmbiguous, IssueMediaRejected, IssueMediaUploadUncertain, IssueChangedOnSite, IssueTrashNotSupported, IssueWordpressFinalizeRefused, IssueCategoryNotFound, IssueTagNotFound:
+	case IssueAuthorizationChanged, IssueAccountNotReady, IssueCredentialUnavailable, IssueMediaPreparationFailed, IssueVideoCompressionFailed, IssueAudioUnavailable, IssueProviderRejected, IssuePostRejected, IssueTiktokSettingsUnavailable, IssueTiktokSettingsNotAllowed, IssueTiktokProcessingFailed, IssueSubmissionUncertain, IssueConfirmationUnavailable, IssueBillingInactive, IssueSpendCapReached, IssueProfilePublishingLimitReached, IssueAgentPublishingLimitReached, IssueProfilePublishingLimitPending, IssueAgentPublishingLimitPending, IssueInsufficientCredit, IssueProviderRateLimited, IssueProviderUnavailable, IssuePermissionMissing, IssueTermAmbiguous, IssueMediaRejected, IssueMediaUploadUncertain, IssueChangedOnSite, IssueTrashNotSupported, IssueWordpressFinalizeRefused, IssueCategoryNotFound, IssueTagNotFound:
 		return json.Marshal(string(e))
 	}
 	return nil, fmt.Errorf("pubnio: invalid Issue %q", string(e))
@@ -6306,7 +6310,7 @@ func (e *Issue) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	switch Issue(value) {
-	case IssueAuthorizationChanged, IssueAccountNotReady, IssueCredentialUnavailable, IssueMediaPreparationFailed, IssueVideoCompressionFailed, IssueAudioUnavailable, IssueProviderRejected, IssuePostRejected, IssueTiktokSettingsUnavailable, IssueTiktokSettingsNotAllowed, IssueTiktokProcessingFailed, IssueSubmissionUncertain, IssueConfirmationUnavailable, IssueBillingInactive, IssueSpendCapReached, IssueInsufficientCredit, IssueProviderRateLimited, IssueProviderUnavailable, IssuePermissionMissing, IssueTermAmbiguous, IssueMediaRejected, IssueMediaUploadUncertain, IssueChangedOnSite, IssueTrashNotSupported, IssueWordpressFinalizeRefused, IssueCategoryNotFound, IssueTagNotFound:
+	case IssueAuthorizationChanged, IssueAccountNotReady, IssueCredentialUnavailable, IssueMediaPreparationFailed, IssueVideoCompressionFailed, IssueAudioUnavailable, IssueProviderRejected, IssuePostRejected, IssueTiktokSettingsUnavailable, IssueTiktokSettingsNotAllowed, IssueTiktokProcessingFailed, IssueSubmissionUncertain, IssueConfirmationUnavailable, IssueBillingInactive, IssueSpendCapReached, IssueProfilePublishingLimitReached, IssueAgentPublishingLimitReached, IssueProfilePublishingLimitPending, IssueAgentPublishingLimitPending, IssueInsufficientCredit, IssueProviderRateLimited, IssueProviderUnavailable, IssuePermissionMissing, IssueTermAmbiguous, IssueMediaRejected, IssueMediaUploadUncertain, IssueChangedOnSite, IssueTrashNotSupported, IssueWordpressFinalizeRefused, IssueCategoryNotFound, IssueTagNotFound:
 		*e = Issue(value)
 		return nil
 	}
