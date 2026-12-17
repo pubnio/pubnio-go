@@ -3853,7 +3853,9 @@ type CreateFeedback struct {
 
 // Send one selector: platforms, accounts, or targets. scheduledAt is the default time; targets[].scheduledAt overrides it per destination. isDraft saves the same body without submitting.
 type CreatePost struct {
-	ProfileID *string `json:"profileId,omitempty"`
+	// Case-sensitive task ID set once at creation, unique within the workspace and profile. Use it to recover the post after a lost response. Never include secrets.
+	ExternalID *string `json:"externalId,omitempty"`
+	ProfileID  *string `json:"profileId,omitempty"`
 	// At most 128000 characters after trimming.
 	Text *string `json:"text,omitempty"`
 	// Publish to the workspace's one ready account for each selected platform. Use accounts or targets for an exact choice. An ambiguous platform returns candidate account IDs.

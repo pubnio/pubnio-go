@@ -7876,6 +7876,45 @@ func (s *PostsService) Get(ctx context.Context, postID string, opts ...RequestOp
 	return &out, nil
 }
 
+// PostsGetByExternalIDParams holds the query parameters of PostsService.GetByExternalID.
+type PostsGetByExternalIDParams struct {
+	// Case-sensitive task ID set once at creation, unique within the workspace and profile. Use it to recover the post after a lost response. Never include secrets.
+	ExternalID string
+	ProfileID  *string
+}
+
+// GetByExternalID calls posts.getByExternalId: Recover a post or draft by external ID.
+//
+// Requires the workspace.read permission.
+func (s *PostsService) GetByExternalID(ctx context.Context, params *PostsGetByExternalIDParams, opts ...RequestOption) (*Post, error) {
+	call := newCall(opts)
+	workspaceID, err := s.workspace(call)
+	if err != nil {
+		return nil, err
+	}
+	query := url.Values{}
+	query.Set("workspaceId", workspaceID)
+	var p PostsGetByExternalIDParams
+	if params != nil {
+		p = *params
+	}
+	query.Set("externalId", p.ExternalID)
+	if p.ProfileID != nil {
+		query.Set("profileId", *p.ProfileID)
+	}
+	var out Post
+	if err := s.client.transport.send(ctx, &request{
+		operation: "posts.getByExternalId",
+		method:    "GET",
+		path:      "/api/v1/posts/by-external-id",
+		query:     query,
+		replay:    replaySafe,
+	}, call, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // PostsListParams holds the query parameters of PostsService.List.
 type PostsListParams struct {
 	// One of: true, false.
