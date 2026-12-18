@@ -44,7 +44,7 @@ type AccountCapabilitiesList struct {
 
 // AccountCapability is a PubNio API object.
 type AccountCapability struct {
-	// One of: publish, read_insights, manage_comments, send_messages, ads_read, ads_native, ads_write, ads_spend, unpublish, edit_published.
+	// One of: publish, read_insights, manage_comments, send_messages, ads_read, ads_native, ads_spend, unpublish, edit_published.
 	Capability Limited `json:"capability"`
 	// One of: supported, not_supported, access_pending, permission_missing, unverified, reconnect_required, unavailable.
 	State         AccountCapabilityState `json:"state"`
@@ -59,7 +59,7 @@ type AccountHealth struct {
 	Provider  AccountProvider `json:"provider"`
 	// One of: social_page, social_account, social_board, social_channel, ad_account.
 	AccountKind AccountKind `json:"accountKind"`
-	// healthy: publishing works and nothing needs action. degraded: publishing can work but the latest delivery failed, the account is restricted, or the provider asked for a wait. blocked: publishing is refused until the account is reconnected, enabled, or granted the missing permissions.
+	// healthy: publishing works and nothing needs action. degraded: publishing can work but the latest delivery failed, the account is restricted, or the provider asked for a wait. A restricted or throttled account is left out of ready=true lists and the ready group of the readiness summary; a degraded account with only a failed delivery stays in both. blocked: publishing is refused until the account is reconnected, enabled, or granted the missing permissions.
 	// One of: healthy, degraded, blocked.
 	Status    AccountHealthStatus `json:"status"`
 	Readiness AccountReadiness    `json:"readiness"`
@@ -5713,7 +5713,7 @@ type PostProblem struct {
 	Reason            *string                     `json:"reason,omitempty"`
 	ReconnectRequired *bool                       `json:"reconnectRequired,omitempty"`
 	RetryAfterSeconds *int                        `json:"retryAfterSeconds,omitempty"`
-	// One of: publish, read_insights, manage_comments, send_messages, ads_read, ads_native, ads_write, ads_spend, unpublish, edit_published.
+	// One of: publish, read_insights, manage_comments, send_messages, ads_read, ads_native, ads_spend, unpublish, edit_published.
 	Capability *Limited `json:"capability,omitempty"`
 	// One of: social_page, social_account, social_board, social_channel, ad_account.
 	AccountKind       *AccountKind        `json:"accountKind,omitempty"`

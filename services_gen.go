@@ -5147,7 +5147,7 @@ func (s *CapabilitiesService) Get(ctx context.Context, opts ...RequestOption) (*
 type CapabilitiesListParams struct {
 	ProfileID *string
 	AccountID *string
-	// One of: publish, read_insights, manage_comments, send_messages, ads_read, ads_native, ads_write, ads_spend, unpublish, edit_published.
+	// One of: publish, read_insights, manage_comments, send_messages, ads_read, ads_native, ads_spend, unpublish, edit_published.
 	Capability *Limited
 }
 

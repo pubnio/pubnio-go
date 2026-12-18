@@ -6597,7 +6597,6 @@ const (
 	LimitedSendMessages   Limited = "send_messages"
 	LimitedAdsRead        Limited = "ads_read"
 	LimitedAdsNative      Limited = "ads_native"
-	LimitedAdsWrite       Limited = "ads_write"
 	LimitedAdsSpend       Limited = "ads_spend"
 	LimitedUnpublish      Limited = "unpublish"
 	LimitedEditPublished  Limited = "edit_published"
@@ -6605,7 +6604,7 @@ const (
 
 func (e Limited) MarshalJSON() ([]byte, error) {
 	switch e {
-	case LimitedPublish, LimitedReadInsights, LimitedManageComments, LimitedSendMessages, LimitedAdsRead, LimitedAdsNative, LimitedAdsWrite, LimitedAdsSpend, LimitedUnpublish, LimitedEditPublished:
+	case LimitedPublish, LimitedReadInsights, LimitedManageComments, LimitedSendMessages, LimitedAdsRead, LimitedAdsNative, LimitedAdsSpend, LimitedUnpublish, LimitedEditPublished:
 		return json.Marshal(string(e))
 	}
 	return nil, fmt.Errorf("pubnio: invalid Limited %q", string(e))
@@ -6617,7 +6616,7 @@ func (e *Limited) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	switch Limited(value) {
-	case LimitedPublish, LimitedReadInsights, LimitedManageComments, LimitedSendMessages, LimitedAdsRead, LimitedAdsNative, LimitedAdsWrite, LimitedAdsSpend, LimitedUnpublish, LimitedEditPublished:
+	case LimitedPublish, LimitedReadInsights, LimitedManageComments, LimitedSendMessages, LimitedAdsRead, LimitedAdsNative, LimitedAdsSpend, LimitedUnpublish, LimitedEditPublished:
 		*e = Limited(value)
 		return nil
 	}
