@@ -5382,6 +5382,15 @@ func (x *ProviderCapability) UnmarshalJSON(data []byte) error {
 	return unmarshalObject(data, (*alias)(x), &rulesProviderCapability)
 }
 
+var rulesProviderFailure = objectRule{
+	name: "ProviderFailure",
+}
+
+func (x *ProviderFailure) UnmarshalJSON(data []byte) error {
+	type alias ProviderFailure
+	return unmarshalObject(data, (*alias)(x), &rulesProviderFailure)
+}
+
 var rulesPublishAccepted = objectRule{
 	name:     "PublishAccepted",
 	required: []string{"postId", "idempotencyKey", "targets", "warnings"},

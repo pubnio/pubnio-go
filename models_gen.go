@@ -4244,11 +4244,12 @@ type DeliveryStatus struct {
 	// One of: feed, reel, story, carousel, video, pin.
 	Placement Placement `json:"placement"`
 	// One of: scheduled, queued, submitting, confirming, published, provider_draft, failed, unresolved, cancelled, removed.
-	Status      DeliveryStatusStatus `json:"status"`
-	ProviderRef *DeliveryProviderRef `json:"providerRef,omitempty"`
-	URL         *string              `json:"url,omitempty"`
-	Issue       *Issue               `json:"issue,omitempty"`
-	Candidates  []string             `json:"candidates,omitzero"`
+	Status        DeliveryStatusStatus `json:"status"`
+	ProviderRef   *DeliveryProviderRef `json:"providerRef,omitempty"`
+	URL           *string              `json:"url,omitempty"`
+	Issue         *Issue               `json:"issue,omitempty"`
+	Candidates    []string             `json:"candidates,omitzero"`
+	ProviderError *ProviderFailure     `json:"providerError,omitempty"`
 	// Seconds remaining in the provider-requested wait on a failed attempt. Zero means that wait elapsed. Omitted if no wait was specified.
 	RetryAfterSeconds *int    `json:"retryAfterSeconds,omitempty"`
 	CanRetry          bool    `json:"canRetry"`
@@ -5978,6 +5979,13 @@ type ProviderCapability struct {
 	AccountKinds   []AccountKind                  `json:"accountKinds"`
 	Placements     []PlacementCapability          `json:"placements"`
 	RequiredScopes []string                       `json:"requiredScopes"`
+}
+
+// What the provider answered when it refused or failed this attempt. Omitted when it gave no status, code or message.
+type ProviderFailure struct {
+	Status  *int    `json:"status,omitempty"`
+	Code    *string `json:"code,omitempty"`
+	Message *string `json:"message,omitempty"`
 }
 
 // PublishAccepted is a PubNio API object.

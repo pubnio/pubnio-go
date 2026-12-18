@@ -6270,6 +6270,7 @@ const (
 	IssueVideoCompressionFailed        Issue = "video_compression_failed"
 	IssueAudioUnavailable              Issue = "audio_unavailable"
 	IssueProviderRejected              Issue = "provider_rejected"
+	IssuePinterestAccessTier           Issue = "pinterest_access_tier"
 	IssuePostRejected                  Issue = "post_rejected"
 	IssueTiktokSettingsUnavailable     Issue = "tiktok_settings_unavailable"
 	IssueTiktokSettingsNotAllowed      Issue = "tiktok_settings_not_allowed"
@@ -6298,7 +6299,7 @@ const (
 
 func (e Issue) MarshalJSON() ([]byte, error) {
 	switch e {
-	case IssueAuthorizationChanged, IssueAccountNotReady, IssueCredentialUnavailable, IssueMediaPreparationFailed, IssueVideoCompressionFailed, IssueAudioUnavailable, IssueProviderRejected, IssuePostRejected, IssueTiktokSettingsUnavailable, IssueTiktokSettingsNotAllowed, IssueTiktokProcessingFailed, IssueSubmissionUncertain, IssueConfirmationUnavailable, IssueBillingInactive, IssueSpendCapReached, IssueProfilePublishingLimitReached, IssueAgentPublishingLimitReached, IssueProfilePublishingLimitPending, IssueAgentPublishingLimitPending, IssueInsufficientCredit, IssueProviderRateLimited, IssueProviderUnavailable, IssuePermissionMissing, IssueTermAmbiguous, IssueMediaRejected, IssueMediaUploadUncertain, IssueChangedOnSite, IssueTrashNotSupported, IssueWordpressFinalizeRefused, IssueCategoryNotFound, IssueTagNotFound:
+	case IssueAuthorizationChanged, IssueAccountNotReady, IssueCredentialUnavailable, IssueMediaPreparationFailed, IssueVideoCompressionFailed, IssueAudioUnavailable, IssueProviderRejected, IssuePinterestAccessTier, IssuePostRejected, IssueTiktokSettingsUnavailable, IssueTiktokSettingsNotAllowed, IssueTiktokProcessingFailed, IssueSubmissionUncertain, IssueConfirmationUnavailable, IssueBillingInactive, IssueSpendCapReached, IssueProfilePublishingLimitReached, IssueAgentPublishingLimitReached, IssueProfilePublishingLimitPending, IssueAgentPublishingLimitPending, IssueInsufficientCredit, IssueProviderRateLimited, IssueProviderUnavailable, IssuePermissionMissing, IssueTermAmbiguous, IssueMediaRejected, IssueMediaUploadUncertain, IssueChangedOnSite, IssueTrashNotSupported, IssueWordpressFinalizeRefused, IssueCategoryNotFound, IssueTagNotFound:
 		return json.Marshal(string(e))
 	}
 	return nil, fmt.Errorf("pubnio: invalid Issue %q", string(e))
@@ -6310,7 +6311,7 @@ func (e *Issue) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	switch Issue(value) {
-	case IssueAuthorizationChanged, IssueAccountNotReady, IssueCredentialUnavailable, IssueMediaPreparationFailed, IssueVideoCompressionFailed, IssueAudioUnavailable, IssueProviderRejected, IssuePostRejected, IssueTiktokSettingsUnavailable, IssueTiktokSettingsNotAllowed, IssueTiktokProcessingFailed, IssueSubmissionUncertain, IssueConfirmationUnavailable, IssueBillingInactive, IssueSpendCapReached, IssueProfilePublishingLimitReached, IssueAgentPublishingLimitReached, IssueProfilePublishingLimitPending, IssueAgentPublishingLimitPending, IssueInsufficientCredit, IssueProviderRateLimited, IssueProviderUnavailable, IssuePermissionMissing, IssueTermAmbiguous, IssueMediaRejected, IssueMediaUploadUncertain, IssueChangedOnSite, IssueTrashNotSupported, IssueWordpressFinalizeRefused, IssueCategoryNotFound, IssueTagNotFound:
+	case IssueAuthorizationChanged, IssueAccountNotReady, IssueCredentialUnavailable, IssueMediaPreparationFailed, IssueVideoCompressionFailed, IssueAudioUnavailable, IssueProviderRejected, IssuePinterestAccessTier, IssuePostRejected, IssueTiktokSettingsUnavailable, IssueTiktokSettingsNotAllowed, IssueTiktokProcessingFailed, IssueSubmissionUncertain, IssueConfirmationUnavailable, IssueBillingInactive, IssueSpendCapReached, IssueProfilePublishingLimitReached, IssueAgentPublishingLimitReached, IssueProfilePublishingLimitPending, IssueAgentPublishingLimitPending, IssueInsufficientCredit, IssueProviderRateLimited, IssueProviderUnavailable, IssuePermissionMissing, IssueTermAmbiguous, IssueMediaRejected, IssueMediaUploadUncertain, IssueChangedOnSite, IssueTrashNotSupported, IssueWordpressFinalizeRefused, IssueCategoryNotFound, IssueTagNotFound:
 		*e = Issue(value)
 		return nil
 	}
