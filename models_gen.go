@@ -5290,8 +5290,15 @@ type MetricReading struct {
 	ReconnectRequired *bool              `json:"reconnectRequired,omitempty"`
 	RetryAfter        *string            `json:"retryAfter,omitempty"`
 	ObservedAt        *string            `json:"observedAt,omitempty"`
+	Window            *MetricWindow      `json:"window,omitempty"`
 	Total             Nullable[float64]  `json:"total,omitzero"`
 	Breakdown         map[string]float64 `json:"breakdown,omitzero"`
+}
+
+// MetricWindow is a PubNio API object.
+type MetricWindow struct {
+	From string `json:"from"`
+	To   string `json:"to"`
 }
 
 // Money is a PubNio API object.

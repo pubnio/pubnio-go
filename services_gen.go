@@ -4460,7 +4460,7 @@ func (s *AnalyticsService) GetPostSeries(ctx context.Context, postID string, par
 
 // CreateRefresh calls analytics.refreshes.create: Queue a priority analytics refresh.
 //
-// Requires the workspace.read permission.
+// Requires the post.publish permission.
 func (s *AnalyticsService) CreateRefresh(ctx context.Context, body *AnalyticsRefreshRequest, opts ...RequestOption) (*AnalyticsRefresh, error) {
 	call := newCall(opts)
 	workspaceID, err := s.workspace(call)
@@ -7926,6 +7926,8 @@ type PostsListParams struct {
 	Limit *int
 	// One of: scheduled, queued, submitting, confirming, published, provider_draft, failed, unresolved, cancelled, removed.
 	DeliveryStatus *DeliveryStatusStatus
+	// Filter to posts with a destination in any listed state; repeat the parameter to list several. Takes precedence over deliveryStatus when both are sent.
+	DeliveryStatuses []DeliveryStatusStatus
 	// Filter to posts waiting for approval.
 	// One of: pending.
 	ApprovalStatus *AdConnectLaunchStatus
@@ -7963,6 +7965,9 @@ func (s *PostsService) List(ctx context.Context, params *PostsListParams, opts .
 	}
 	if p.DeliveryStatus != nil {
 		query.Set("deliveryStatus", string(*p.DeliveryStatus))
+	}
+	for _, value := range p.DeliveryStatuses {
+		query.Add("deliveryStatuses", string(value))
 	}
 	if p.ApprovalStatus != nil {
 		query.Set("approvalStatus", string(*p.ApprovalStatus))

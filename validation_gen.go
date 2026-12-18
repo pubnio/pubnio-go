@@ -4633,6 +4633,16 @@ func (x *MetricReading) UnmarshalJSON(data []byte) error {
 	return unmarshalObject(data, (*alias)(x), &rulesMetricReading)
 }
 
+var rulesMetricWindow = objectRule{
+	name:     "MetricWindow",
+	required: []string{"from", "to"},
+}
+
+func (x *MetricWindow) UnmarshalJSON(data []byte) error {
+	type alias MetricWindow
+	return unmarshalObject(data, (*alias)(x), &rulesMetricWindow)
+}
+
 var rulesMoney = objectRule{
 	name:     "Money",
 	required: []string{"amountMinor", "currency"},
