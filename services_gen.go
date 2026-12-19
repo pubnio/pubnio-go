@@ -4461,7 +4461,7 @@ func (s *AnalyticsService) GetPostSeries(ctx context.Context, postID string, par
 // CreateRefresh calls analytics.refreshes.create: Queue a priority analytics refresh.
 //
 // Requires the post.publish permission.
-func (s *AnalyticsService) CreateRefresh(ctx context.Context, body *AnalyticsRefreshRequest, opts ...RequestOption) (*AnalyticsRefresh, error) {
+func (s *AnalyticsService) CreateRefresh(ctx context.Context, body *AnalyticsRefreshRequest, opts ...RequestOption) ([]AnalyticsRefresh, error) {
 	call := newCall(opts)
 	workspaceID, err := s.workspace(call)
 	if err != nil {
@@ -4477,7 +4477,7 @@ func (s *AnalyticsService) CreateRefresh(ctx context.Context, body *AnalyticsRef
 	if payload.WorkspaceID == "" {
 		payload.WorkspaceID = workspaceID
 	}
-	var out AnalyticsRefresh
+	var out []AnalyticsRefresh
 	if err := s.client.transport.send(ctx, &request{
 		operation: "analytics.refreshes.create",
 		method:    "POST",
@@ -4488,7 +4488,7 @@ func (s *AnalyticsService) CreateRefresh(ctx context.Context, body *AnalyticsRef
 	}, call, &out); err != nil {
 		return nil, err
 	}
-	return &out, nil
+	return out, nil
 }
 
 // GetRefresh calls analytics.refreshes.get: Read an analytics refresh status.

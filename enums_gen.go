@@ -2285,6 +2285,37 @@ func (e *AnalyticsBenchmarksGroupsStatus) UnmarshalJSON(data []byte) error {
 	return fmt.Errorf("pubnio: invalid AnalyticsBenchmarksGroupsStatus %q", value)
 }
 
+// AnalyticsFreshnessStatus is a PubNio API enum.
+type AnalyticsFreshnessStatus string
+
+const (
+	AnalyticsFreshnessStatusFresh       AnalyticsFreshnessStatus = "fresh"
+	AnalyticsFreshnessStatusStale       AnalyticsFreshnessStatus = "stale"
+	AnalyticsFreshnessStatusPending     AnalyticsFreshnessStatus = "pending"
+	AnalyticsFreshnessStatusUnavailable AnalyticsFreshnessStatus = "unavailable"
+)
+
+func (e AnalyticsFreshnessStatus) MarshalJSON() ([]byte, error) {
+	switch e {
+	case AnalyticsFreshnessStatusFresh, AnalyticsFreshnessStatusStale, AnalyticsFreshnessStatusPending, AnalyticsFreshnessStatusUnavailable:
+		return json.Marshal(string(e))
+	}
+	return nil, fmt.Errorf("pubnio: invalid AnalyticsFreshnessStatus %q", string(e))
+}
+
+func (e *AnalyticsFreshnessStatus) UnmarshalJSON(data []byte) error {
+	var value string
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	switch AnalyticsFreshnessStatus(value) {
+	case AnalyticsFreshnessStatusFresh, AnalyticsFreshnessStatusStale, AnalyticsFreshnessStatusPending, AnalyticsFreshnessStatusUnavailable:
+		*e = AnalyticsFreshnessStatus(value)
+		return nil
+	}
+	return fmt.Errorf("pubnio: invalid AnalyticsFreshnessStatus %q", value)
+}
+
 // AnalyticsRefreshStatus is a PubNio API enum.
 type AnalyticsRefreshStatus string
 
@@ -2292,6 +2323,7 @@ const (
 	AnalyticsRefreshStatusQueued       AnalyticsRefreshStatus = "queued"
 	AnalyticsRefreshStatusRunning      AnalyticsRefreshStatus = "running"
 	AnalyticsRefreshStatusSucceeded    AnalyticsRefreshStatus = "succeeded"
+	AnalyticsRefreshStatusPartial      AnalyticsRefreshStatus = "partial"
 	AnalyticsRefreshStatusFailed       AnalyticsRefreshStatus = "failed"
 	AnalyticsRefreshStatusPaused       AnalyticsRefreshStatus = "paused"
 	AnalyticsRefreshStatusDeleted      AnalyticsRefreshStatus = "deleted"
@@ -2300,7 +2332,7 @@ const (
 
 func (e AnalyticsRefreshStatus) MarshalJSON() ([]byte, error) {
 	switch e {
-	case AnalyticsRefreshStatusQueued, AnalyticsRefreshStatusRunning, AnalyticsRefreshStatusSucceeded, AnalyticsRefreshStatusFailed, AnalyticsRefreshStatusPaused, AnalyticsRefreshStatusDeleted, AnalyticsRefreshStatusInaccessible:
+	case AnalyticsRefreshStatusQueued, AnalyticsRefreshStatusRunning, AnalyticsRefreshStatusSucceeded, AnalyticsRefreshStatusPartial, AnalyticsRefreshStatusFailed, AnalyticsRefreshStatusPaused, AnalyticsRefreshStatusDeleted, AnalyticsRefreshStatusInaccessible:
 		return json.Marshal(string(e))
 	}
 	return nil, fmt.Errorf("pubnio: invalid AnalyticsRefreshStatus %q", string(e))
@@ -2312,7 +2344,7 @@ func (e *AnalyticsRefreshStatus) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	switch AnalyticsRefreshStatus(value) {
-	case AnalyticsRefreshStatusQueued, AnalyticsRefreshStatusRunning, AnalyticsRefreshStatusSucceeded, AnalyticsRefreshStatusFailed, AnalyticsRefreshStatusPaused, AnalyticsRefreshStatusDeleted, AnalyticsRefreshStatusInaccessible:
+	case AnalyticsRefreshStatusQueued, AnalyticsRefreshStatusRunning, AnalyticsRefreshStatusSucceeded, AnalyticsRefreshStatusPartial, AnalyticsRefreshStatusFailed, AnalyticsRefreshStatusPaused, AnalyticsRefreshStatusDeleted, AnalyticsRefreshStatusInaccessible:
 		*e = AnalyticsRefreshStatus(value)
 		return nil
 	}

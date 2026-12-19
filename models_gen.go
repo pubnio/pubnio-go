@@ -63,7 +63,7 @@ type AccountHealth struct {
 	// One of: healthy, degraded, blocked.
 	Status    AccountHealthStatus `json:"status"`
 	Readiness AccountReadiness    `json:"readiness"`
-	// When repeated account-level failures restricted the account. A confirmed publish clears it.
+	// When repeated account-level failures restricted the account. A confirmed publish or a one-hour cool-off clears it.
 	RestrictedAt        *string `json:"restrictedAt"`
 	ConsecutiveFailures int     `json:"consecutiveFailures"`
 	// The latest provider-side delivery failure, cleared by the next confirmed publish. Billing and media problems are not account errors and never appear here.
@@ -2513,10 +2513,11 @@ type AnalyticsDateRange struct {
 
 // AnalyticsFreshness is a PubNio API object.
 type AnalyticsFreshness struct {
-	// One of: fresh, stale, pending, partial, unavailable.
-	Status     AdFreshnessStatus `json:"status"`
-	ObservedAt *string           `json:"observedAt"`
-	RetryAfter *string           `json:"retryAfter,omitempty"`
+	// One of: fresh, stale, pending, unavailable.
+	Status     AnalyticsFreshnessStatus `json:"status"`
+	ObservedAt *string                  `json:"observedAt"`
+	RetryAfter *string                  `json:"retryAfter,omitempty"`
+	Partial    bool                     `json:"partial"`
 }
 
 // AnalyticsInsights is a PubNio API object.
@@ -2526,6 +2527,7 @@ type AnalyticsInsights struct {
 	To        string                      `json:"to"`
 	CheckedAt string                      `json:"checkedAt"`
 	Timezone  string                      `json:"timezone"`
+	Warning   *string                     `json:"warning,omitempty"`
 	Accounts  []AnalyticsInsightsAccounts `json:"accounts"`
 }
 
@@ -2533,6 +2535,7 @@ type AnalyticsInsights struct {
 type AnalyticsInsightsAccounts struct {
 	AccountID         string                            `json:"accountId"`
 	Provider          AccountProvider                   `json:"provider"`
+	Formula           *string                           `json:"formula,omitempty"`
 	SampledTargets    int                               `json:"sampledTargets"`
 	Truncated         bool                              `json:"truncated"`
 	MinimumSampleSize int                               `json:"minimumSampleSize"`
@@ -2590,7 +2593,7 @@ type AnalyticsRefresh struct {
 	WorkspaceID string `json:"workspaceId"`
 	SubjectKind string `json:"subjectKind"`
 	SubjectID   string `json:"subjectId"`
-	// One of: queued, running, succeeded, failed, paused, deleted, inaccessible.
+	// One of: queued, running, succeeded, partial, failed, paused, deleted, inaccessible.
 	Status        AnalyticsRefreshStatus `json:"status"`
 	NextDueAt     *string                `json:"nextDueAt"`
 	LastSuccessAt *string                `json:"lastSuccessAt"`
@@ -5260,6 +5263,7 @@ type MetricCapability struct {
 	RenamedFrom  *string                   `json:"renamedFrom,omitempty"`
 	// One of: impressions, reach, views, likes, comments, shares, saves, clicks, link_clicks, profile_visits, page_views, follows, followers, follower_gained, follower_lost, watch_time_ms, avg_watch_time_ms, completion_rate, engagement, engagement_rate.
 	ReplacedBy *MetricKey `json:"replacedBy,omitempty"`
+	Formula    *string    `json:"formula,omitempty"`
 }
 
 // MetricDefinition is a PubNio API object.
@@ -5932,6 +5936,7 @@ type ProviderAccountDetails struct {
 	PageID             *string                `json:"pageId,omitempty"`
 	ClientBusinessID   *string                `json:"clientBusinessId,omitempty"`
 	ConfigID           *string                `json:"configId,omitempty"`
+	AppScopedUserID    *string                `json:"appScopedUserId,omitempty"`
 	ProfileID          *string                `json:"profileId,omitempty"`
 	OrganizationID     *string                `json:"organizationId,omitempty"`
 	IsBusiness         *bool                  `json:"isBusiness,omitempty"`
@@ -5974,6 +5979,7 @@ type ProviderCapabilities struct {
 	FirstAvailableAfterSeconds int                `json:"firstAvailableAfterSeconds"`
 	RequiredScopes             []string           `json:"requiredScopes"`
 	Comments                   bool               `json:"comments"`
+	Notes                      []string           `json:"notes,omitzero"`
 }
 
 // ProviderCapability is a PubNio API object.

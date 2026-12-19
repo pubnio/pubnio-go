@@ -2199,7 +2199,7 @@ func (x *AnalyticsDateRange) UnmarshalJSON(data []byte) error {
 
 var rulesAnalyticsFreshness = objectRule{
 	name:     "AnalyticsFreshness",
-	required: []string{"status", "observedAt"},
+	required: []string{"status", "observedAt", "partial"},
 	nullable: []string{"observedAt"},
 }
 
@@ -5251,7 +5251,7 @@ var rulesProviderAccountDetails = objectRule{
 			required: []string{"provider", "kind"},
 		},
 		{
-			fields:   []string{"provider", "kind", "username", "loginMethod", "accountType", "pageId", "clientBusinessId", "configId"},
+			fields:   []string{"provider", "kind", "username", "loginMethod", "accountType", "pageId", "clientBusinessId", "configId", "appScopedUserId"},
 			required: []string{"provider", "kind", "username"},
 		},
 		{
