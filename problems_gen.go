@@ -36,6 +36,7 @@ const (
 	ProblemBillingCustomerMissing       ProblemType = "https://pubnio.com/docs/problems/billing-customer-missing/"
 	ProblemBillingInactive              ProblemType = "https://pubnio.com/docs/problems/billing-inactive/"
 	ProblemBillingNotConfigured         ProblemType = "https://pubnio.com/docs/problems/billing-not-configured/"
+	ProblemBillingPaused                ProblemType = "https://pubnio.com/docs/problems/billing-paused/"
 	ProblemBillingProviderMismatch      ProblemType = "https://pubnio.com/docs/problems/billing-provider-mismatch/"
 	ProblemBillingRevisionConflict      ProblemType = "https://pubnio.com/docs/problems/billing-revision-conflict/"
 	ProblemBillingUnavailable           ProblemType = "https://pubnio.com/docs/problems/billing-unavailable/"
