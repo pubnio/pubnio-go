@@ -162,11 +162,11 @@ func newWebhookData(eventType string, data map[string]json.RawMessage) WebhookDa
 			return &WebhookPostDeliveryProviderDraftData{}
 		}
 	case "post.delivery.failed":
-		if hasWebhookFields(data, []webhookField{{name: "postId"}, {name: "targetId"}, {name: "attemptId"}, {name: "accountId"}, {name: "provider"}, {name: "placement"}, {name: "revision"}, {name: "status"}, {name: "issue"}, {name: "canRetry"}, {name: "nextAction"}, {name: "providerRef", optional: true, fields: []webhookField{{name: "id"}, {name: "kind"}}}}) {
+		if hasWebhookFields(data, []webhookField{{name: "postId"}, {name: "targetId"}, {name: "attemptId"}, {name: "accountId"}, {name: "provider"}, {name: "placement"}, {name: "revision"}, {name: "status"}, {name: "issue"}, {name: "providerError", optional: true, fields: []webhookField{}}, {name: "canRetry"}, {name: "nextAction"}, {name: "providerRef", optional: true, fields: []webhookField{{name: "id"}, {name: "kind"}}}}) {
 			return &WebhookPostDeliveryFailedData{}
 		}
 	case "post.delivery.unresolved":
-		if hasWebhookFields(data, []webhookField{{name: "postId"}, {name: "targetId"}, {name: "attemptId"}, {name: "accountId"}, {name: "provider"}, {name: "placement"}, {name: "revision"}, {name: "status"}, {name: "issue"}, {name: "canReconcile"}, {name: "nextAction"}, {name: "providerRef", optional: true, fields: []webhookField{{name: "id"}, {name: "kind"}}}}) {
+		if hasWebhookFields(data, []webhookField{{name: "postId"}, {name: "targetId"}, {name: "attemptId"}, {name: "accountId"}, {name: "provider"}, {name: "placement"}, {name: "revision"}, {name: "status"}, {name: "issue"}, {name: "providerError", optional: true, fields: []webhookField{}}, {name: "canReconcile"}, {name: "nextAction"}, {name: "providerRef", optional: true, fields: []webhookField{{name: "id"}, {name: "kind"}}}}) {
 			return &WebhookPostDeliveryUnresolvedData{}
 		}
 	case "post.delivery.cancelled":

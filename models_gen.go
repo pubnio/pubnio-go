@@ -5994,11 +5994,13 @@ type ProviderCapability struct {
 	RequiredScopes []string                       `json:"requiredScopes"`
 }
 
-// What the provider answered when it refused or failed this attempt. Omitted when it gave no status, code or message.
+// What the provider answered when it refused or failed this attempt. Omitted when it gave no status, code, subcode, request ID or message.
 type ProviderFailure struct {
-	Status  *int    `json:"status,omitempty"`
-	Code    *string `json:"code,omitempty"`
-	Message *string `json:"message,omitempty"`
+	Status    *int    `json:"status,omitempty"`
+	Code      *string `json:"code,omitempty"`
+	Subcode   *string `json:"subcode,omitempty"`
+	RequestID *string `json:"requestId,omitempty"`
+	Message   *string `json:"message,omitempty"`
 }
 
 // PublishAccepted is a PubNio API object.
@@ -7543,12 +7545,13 @@ type WebhookPostDeliveryFailedData struct {
 	Placement Placement `json:"placement"`
 	Revision  int       `json:"revision"`
 	// One of: failed.
-	Status      WebhookPostDeliveryFailedDataStatus `json:"status"`
-	Issue       Issue                               `json:"issue"`
-	CanRetry    bool                                `json:"canRetry"`
-	NextAction  string                              `json:"nextAction"`
-	ProviderRef *DeliveryProviderRef                `json:"providerRef,omitempty"`
-	URL         *string                             `json:"url,omitempty"`
+	Status        WebhookPostDeliveryFailedDataStatus `json:"status"`
+	Issue         Issue                               `json:"issue"`
+	ProviderError *ProviderFailure                    `json:"providerError,omitempty"`
+	CanRetry      bool                                `json:"canRetry"`
+	NextAction    string                              `json:"nextAction"`
+	ProviderRef   *DeliveryProviderRef                `json:"providerRef,omitempty"`
+	URL           *string                             `json:"url,omitempty"`
 }
 
 // WebhookPostDeliveryProviderDraftData is a PubNio API object.
@@ -7614,12 +7617,13 @@ type WebhookPostDeliveryUnresolvedData struct {
 	Placement Placement `json:"placement"`
 	Revision  int       `json:"revision"`
 	// One of: unresolved.
-	Status       WebhookPostDeliveryUnresolvedDataStatus `json:"status"`
-	Issue        Issue                                   `json:"issue"`
-	CanReconcile bool                                    `json:"canReconcile"`
-	NextAction   string                                  `json:"nextAction"`
-	ProviderRef  *DeliveryProviderRef                    `json:"providerRef,omitempty"`
-	URL          *string                                 `json:"url,omitempty"`
+	Status        WebhookPostDeliveryUnresolvedDataStatus `json:"status"`
+	Issue         Issue                                   `json:"issue"`
+	ProviderError *ProviderFailure                        `json:"providerError,omitempty"`
+	CanReconcile  bool                                    `json:"canReconcile"`
+	NextAction    string                                  `json:"nextAction"`
+	ProviderRef   *DeliveryProviderRef                    `json:"providerRef,omitempty"`
+	URL           *string                                 `json:"url,omitempty"`
 }
 
 // WebhookPostFailedData is a PubNio API object.
