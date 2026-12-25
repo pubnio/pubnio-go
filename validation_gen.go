@@ -2302,8 +2302,8 @@ func (x *AnalyticsRefreshRequest) UnmarshalJSON(data []byte) error {
 
 var rulesAPIKey = objectRule{
 	name:     "APIKey",
-	required: []string{"id", "workspaceId", "name", "prefix", "scopes", "profileIds", "createdAt", "updatedAt", "expiresAt", "revokedAt"},
-	nullable: []string{"profileIds", "expiresAt", "revokedAt"},
+	required: []string{"id", "workspaceId", "createdByUserId", "name", "prefix", "scopes", "profileIds", "status", "statusReason", "createdAt", "updatedAt", "expiresAt", "revokedAt"},
+	nullable: []string{"profileIds", "statusReason", "expiresAt", "revokedAt"},
 }
 
 func (x *APIKey) UnmarshalJSON(data []byte) error {

@@ -2611,16 +2611,21 @@ type AnalyticsRefreshRequest struct {
 
 // APIKey is a PubNio API object.
 type APIKey struct {
-	ID          string          `json:"id"`
-	WorkspaceID string          `json:"workspaceId"`
-	Name        string          `json:"name"`
-	Prefix      string          `json:"prefix"`
-	Scopes      []KeyPermission `json:"scopes"`
-	ProfileIDs  []string        `json:"profileIds"`
-	CreatedAt   string          `json:"createdAt"`
-	UpdatedAt   string          `json:"updatedAt"`
-	ExpiresAt   *string         `json:"expiresAt"`
-	RevokedAt   *string         `json:"revokedAt"`
+	ID              string          `json:"id"`
+	WorkspaceID     string          `json:"workspaceId"`
+	CreatedByUserID string          `json:"createdByUserId"`
+	Name            string          `json:"name"`
+	Prefix          string          `json:"prefix"`
+	Scopes          []KeyPermission `json:"scopes"`
+	ProfileIDs      []string        `json:"profileIds"`
+	// One of: active, expired, revoked, inactive.
+	Status APIKeyStatus `json:"status"`
+	// One of: expired, revoked, creator_removed, creator_role_insufficient.
+	StatusReason *APIKeyStatusReason `json:"statusReason"`
+	CreatedAt    string              `json:"createdAt"`
+	UpdatedAt    string              `json:"updatedAt"`
+	ExpiresAt    *string             `json:"expiresAt"`
+	RevokedAt    *string             `json:"revokedAt"`
 }
 
 // APILimits is a PubNio API object.

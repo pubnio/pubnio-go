@@ -2351,6 +2351,68 @@ func (e *AnalyticsRefreshStatus) UnmarshalJSON(data []byte) error {
 	return fmt.Errorf("pubnio: invalid AnalyticsRefreshStatus %q", value)
 }
 
+// APIKeyStatus is a PubNio API enum.
+type APIKeyStatus string
+
+const (
+	APIKeyStatusActive   APIKeyStatus = "active"
+	APIKeyStatusExpired  APIKeyStatus = "expired"
+	APIKeyStatusRevoked  APIKeyStatus = "revoked"
+	APIKeyStatusInactive APIKeyStatus = "inactive"
+)
+
+func (e APIKeyStatus) MarshalJSON() ([]byte, error) {
+	switch e {
+	case APIKeyStatusActive, APIKeyStatusExpired, APIKeyStatusRevoked, APIKeyStatusInactive:
+		return json.Marshal(string(e))
+	}
+	return nil, fmt.Errorf("pubnio: invalid APIKeyStatus %q", string(e))
+}
+
+func (e *APIKeyStatus) UnmarshalJSON(data []byte) error {
+	var value string
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	switch APIKeyStatus(value) {
+	case APIKeyStatusActive, APIKeyStatusExpired, APIKeyStatusRevoked, APIKeyStatusInactive:
+		*e = APIKeyStatus(value)
+		return nil
+	}
+	return fmt.Errorf("pubnio: invalid APIKeyStatus %q", value)
+}
+
+// APIKeyStatusReason is a PubNio API enum.
+type APIKeyStatusReason string
+
+const (
+	APIKeyStatusReasonExpired                 APIKeyStatusReason = "expired"
+	APIKeyStatusReasonRevoked                 APIKeyStatusReason = "revoked"
+	APIKeyStatusReasonCreatorRemoved          APIKeyStatusReason = "creator_removed"
+	APIKeyStatusReasonCreatorRoleInsufficient APIKeyStatusReason = "creator_role_insufficient"
+)
+
+func (e APIKeyStatusReason) MarshalJSON() ([]byte, error) {
+	switch e {
+	case APIKeyStatusReasonExpired, APIKeyStatusReasonRevoked, APIKeyStatusReasonCreatorRemoved, APIKeyStatusReasonCreatorRoleInsufficient:
+		return json.Marshal(string(e))
+	}
+	return nil, fmt.Errorf("pubnio: invalid APIKeyStatusReason %q", string(e))
+}
+
+func (e *APIKeyStatusReason) UnmarshalJSON(data []byte) error {
+	var value string
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	switch APIKeyStatusReason(value) {
+	case APIKeyStatusReasonExpired, APIKeyStatusReasonRevoked, APIKeyStatusReasonCreatorRemoved, APIKeyStatusReasonCreatorRoleInsufficient:
+		*e = APIKeyStatusReason(value)
+		return nil
+	}
+	return fmt.Errorf("pubnio: invalid APIKeyStatusReason %q", value)
+}
+
 // ApprovalStatus is a PubNio API enum.
 type ApprovalStatus string
 
@@ -6296,6 +6358,7 @@ type Issue string
 
 const (
 	IssueAuthorizationChanged          Issue = "authorization_changed"
+	IssueAPIKeyInvalid                 Issue = "api_key_invalid"
 	IssueAccountNotReady               Issue = "account_not_ready"
 	IssueCredentialUnavailable         Issue = "credential_unavailable"
 	IssueMediaPreparationFailed        Issue = "media_preparation_failed"
@@ -6331,7 +6394,7 @@ const (
 
 func (e Issue) MarshalJSON() ([]byte, error) {
 	switch e {
-	case IssueAuthorizationChanged, IssueAccountNotReady, IssueCredentialUnavailable, IssueMediaPreparationFailed, IssueVideoCompressionFailed, IssueAudioUnavailable, IssueProviderRejected, IssuePinterestAccessTier, IssuePostRejected, IssueTiktokSettingsUnavailable, IssueTiktokSettingsNotAllowed, IssueTiktokProcessingFailed, IssueSubmissionUncertain, IssueConfirmationUnavailable, IssueBillingInactive, IssueSpendCapReached, IssueProfilePublishingLimitReached, IssueAgentPublishingLimitReached, IssueProfilePublishingLimitPending, IssueAgentPublishingLimitPending, IssueInsufficientCredit, IssueProviderRateLimited, IssueProviderUnavailable, IssuePermissionMissing, IssueTermAmbiguous, IssueMediaRejected, IssueMediaUploadUncertain, IssueChangedOnSite, IssueTrashNotSupported, IssueWordpressFinalizeRefused, IssueCategoryNotFound, IssueTagNotFound:
+	case IssueAuthorizationChanged, IssueAPIKeyInvalid, IssueAccountNotReady, IssueCredentialUnavailable, IssueMediaPreparationFailed, IssueVideoCompressionFailed, IssueAudioUnavailable, IssueProviderRejected, IssuePinterestAccessTier, IssuePostRejected, IssueTiktokSettingsUnavailable, IssueTiktokSettingsNotAllowed, IssueTiktokProcessingFailed, IssueSubmissionUncertain, IssueConfirmationUnavailable, IssueBillingInactive, IssueSpendCapReached, IssueProfilePublishingLimitReached, IssueAgentPublishingLimitReached, IssueProfilePublishingLimitPending, IssueAgentPublishingLimitPending, IssueInsufficientCredit, IssueProviderRateLimited, IssueProviderUnavailable, IssuePermissionMissing, IssueTermAmbiguous, IssueMediaRejected, IssueMediaUploadUncertain, IssueChangedOnSite, IssueTrashNotSupported, IssueWordpressFinalizeRefused, IssueCategoryNotFound, IssueTagNotFound:
 		return json.Marshal(string(e))
 	}
 	return nil, fmt.Errorf("pubnio: invalid Issue %q", string(e))
@@ -6343,7 +6406,7 @@ func (e *Issue) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	switch Issue(value) {
-	case IssueAuthorizationChanged, IssueAccountNotReady, IssueCredentialUnavailable, IssueMediaPreparationFailed, IssueVideoCompressionFailed, IssueAudioUnavailable, IssueProviderRejected, IssuePinterestAccessTier, IssuePostRejected, IssueTiktokSettingsUnavailable, IssueTiktokSettingsNotAllowed, IssueTiktokProcessingFailed, IssueSubmissionUncertain, IssueConfirmationUnavailable, IssueBillingInactive, IssueSpendCapReached, IssueProfilePublishingLimitReached, IssueAgentPublishingLimitReached, IssueProfilePublishingLimitPending, IssueAgentPublishingLimitPending, IssueInsufficientCredit, IssueProviderRateLimited, IssueProviderUnavailable, IssuePermissionMissing, IssueTermAmbiguous, IssueMediaRejected, IssueMediaUploadUncertain, IssueChangedOnSite, IssueTrashNotSupported, IssueWordpressFinalizeRefused, IssueCategoryNotFound, IssueTagNotFound:
+	case IssueAuthorizationChanged, IssueAPIKeyInvalid, IssueAccountNotReady, IssueCredentialUnavailable, IssueMediaPreparationFailed, IssueVideoCompressionFailed, IssueAudioUnavailable, IssueProviderRejected, IssuePinterestAccessTier, IssuePostRejected, IssueTiktokSettingsUnavailable, IssueTiktokSettingsNotAllowed, IssueTiktokProcessingFailed, IssueSubmissionUncertain, IssueConfirmationUnavailable, IssueBillingInactive, IssueSpendCapReached, IssueProfilePublishingLimitReached, IssueAgentPublishingLimitReached, IssueProfilePublishingLimitPending, IssueAgentPublishingLimitPending, IssueInsufficientCredit, IssueProviderRateLimited, IssueProviderUnavailable, IssuePermissionMissing, IssueTermAmbiguous, IssueMediaRejected, IssueMediaUploadUncertain, IssueChangedOnSite, IssueTrashNotSupported, IssueWordpressFinalizeRefused, IssueCategoryNotFound, IssueTagNotFound:
 		*e = Issue(value)
 		return nil
 	}
@@ -7845,58 +7908,59 @@ func (e *PostChangeResult) UnmarshalJSON(data []byte) error {
 type PostIssueCode string
 
 const (
-	PostIssueCodeNoTargets                 PostIssueCode = "no_targets"
-	PostIssueCodeScheduleOutOfRange        PostIssueCode = "schedule_out_of_range"
-	PostIssueCodePublishingNotSupported    PostIssueCode = "publishing_not_supported"
-	PostIssueCodePublishPermissionRequired PostIssueCode = "publish_permission_required"
-	PostIssueCodeDuplicateTarget           PostIssueCode = "duplicate_target"
-	PostIssueCodeMixedProfileTargets       PostIssueCode = "mixed_profile_targets"
-	PostIssueCodeAccountNotFound           PostIssueCode = "account_not_found"
-	PostIssueCodeProviderMismatch          PostIssueCode = "provider_mismatch"
-	PostIssueCodeAccountNotReady           PostIssueCode = "account_not_ready"
-	PostIssueCodeAccountUnverified         PostIssueCode = "account_unverified"
-	PostIssueCodeCaptionTooLong            PostIssueCode = "caption_too_long"
-	PostIssueCodeEmptyContent              PostIssueCode = "empty_content"
-	PostIssueCodeMediaRequired             PostIssueCode = "media_required"
-	PostIssueCodeMediaUnresolved           PostIssueCode = "media_unresolved"
-	PostIssueCodeMediaNotReady             PostIssueCode = "media_not_ready"
-	PostIssueCodeMediaCount                PostIssueCode = "media_count"
-	PostIssueCodeMediaType                 PostIssueCode = "media_type"
-	PostIssueCodeMediaMimeType             PostIssueCode = "media_mime_type"
-	PostIssueCodeMediaTooLarge             PostIssueCode = "media_too_large"
-	PostIssueCodeMediaDuration             PostIssueCode = "media_duration"
-	PostIssueCodeMediaUploadRequired       PostIssueCode = "media_upload_required"
-	PostIssueCodeMediaUnverified           PostIssueCode = "media_unverified"
-	PostIssueCodeTranscode                 PostIssueCode = "transcode"
-	PostIssueCodeSettingsConflict          PostIssueCode = "settings_conflict"
-	PostIssueCodeTiktokPrivacyUnsupported  PostIssueCode = "tiktok_privacy_unsupported"
-	PostIssueCodeTiktokDisclosureRequired  PostIssueCode = "tiktok_disclosure_required"
-	PostIssueCodeTiktokUploadRequired      PostIssueCode = "tiktok_upload_required"
-	PostIssueCodeTooManyHashtags           PostIssueCode = "too_many_hashtags"
-	PostIssueCodeTooManyMentions           PostIssueCode = "too_many_mentions"
-	PostIssueCodeTooManyLinks              PostIssueCode = "too_many_links"
-	PostIssueCodeMediaAspectRatio          PostIssueCode = "media_aspect_ratio"
-	PostIssueCodeQueueAndTimeConflict      PostIssueCode = "queue_and_time_conflict"
-	PostIssueCodeQueueNotFound             PostIssueCode = "queue_not_found"
-	PostIssueCodeQueueUnavailable          PostIssueCode = "queue_unavailable"
-	PostIssueCodeInvalidField              PostIssueCode = "invalid_field"
-	PostIssueCodeAccountAmbiguous          PostIssueCode = "account_ambiguous"
-	PostIssueCodeUnsupportedPlacement      PostIssueCode = "unsupported_placement"
-	PostIssueCodeScheduleRequired          PostIssueCode = "schedule_required"
-	PostIssueCodeSelectorRequired          PostIssueCode = "selector_required"
-	PostIssueCodeSelectorConflict          PostIssueCode = "selector_conflict"
-	PostIssueCodeDuplicateContent          PostIssueCode = "duplicate_content"
-	PostIssueCodeDestinationsLocked        PostIssueCode = "destinations_locked"
-	PostIssueCodeTitleRequired             PostIssueCode = "title_required"
-	PostIssueCodeTitleFromHeading          PostIssueCode = "title_from_heading"
-	PostIssueCodeMediaAltMissing           PostIssueCode = "media_alt_missing"
-	PostIssueCodeMediaRejected             PostIssueCode = "media_rejected"
-	PostIssueCodePermissionMissing         PostIssueCode = "permission_missing"
+	PostIssueCodeNoTargets                   PostIssueCode = "no_targets"
+	PostIssueCodeScheduleOutOfRange          PostIssueCode = "schedule_out_of_range"
+	PostIssueCodePublishingNotSupported      PostIssueCode = "publishing_not_supported"
+	PostIssueCodePublishPermissionRequired   PostIssueCode = "publish_permission_required"
+	PostIssueCodeDuplicateTarget             PostIssueCode = "duplicate_target"
+	PostIssueCodeMixedProfileTargets         PostIssueCode = "mixed_profile_targets"
+	PostIssueCodeAccountNotFound             PostIssueCode = "account_not_found"
+	PostIssueCodeProviderMismatch            PostIssueCode = "provider_mismatch"
+	PostIssueCodeAccountNotReady             PostIssueCode = "account_not_ready"
+	PostIssueCodeAccountUnverified           PostIssueCode = "account_unverified"
+	PostIssueCodeCaptionTooLong              PostIssueCode = "caption_too_long"
+	PostIssueCodeEmptyContent                PostIssueCode = "empty_content"
+	PostIssueCodeMediaRequired               PostIssueCode = "media_required"
+	PostIssueCodeMediaUnresolved             PostIssueCode = "media_unresolved"
+	PostIssueCodeMediaNotReady               PostIssueCode = "media_not_ready"
+	PostIssueCodeMediaCount                  PostIssueCode = "media_count"
+	PostIssueCodeMediaType                   PostIssueCode = "media_type"
+	PostIssueCodeMediaMimeType               PostIssueCode = "media_mime_type"
+	PostIssueCodeMediaTooLarge               PostIssueCode = "media_too_large"
+	PostIssueCodeMediaDuration               PostIssueCode = "media_duration"
+	PostIssueCodeMediaUploadRequired         PostIssueCode = "media_upload_required"
+	PostIssueCodeMediaUnverified             PostIssueCode = "media_unverified"
+	PostIssueCodeTranscode                   PostIssueCode = "transcode"
+	PostIssueCodeSettingsConflict            PostIssueCode = "settings_conflict"
+	PostIssueCodeTiktokPrivacyUnsupported    PostIssueCode = "tiktok_privacy_unsupported"
+	PostIssueCodeTiktokDisclosureRequired    PostIssueCode = "tiktok_disclosure_required"
+	PostIssueCodeTiktokUploadRequired        PostIssueCode = "tiktok_upload_required"
+	PostIssueCodeTooManyHashtags             PostIssueCode = "too_many_hashtags"
+	PostIssueCodeTooManyMentions             PostIssueCode = "too_many_mentions"
+	PostIssueCodeTooManyLinks                PostIssueCode = "too_many_links"
+	PostIssueCodeMediaAspectRatio            PostIssueCode = "media_aspect_ratio"
+	PostIssueCodeQueueAndTimeConflict        PostIssueCode = "queue_and_time_conflict"
+	PostIssueCodeQueueNotFound               PostIssueCode = "queue_not_found"
+	PostIssueCodeQueueUnavailable            PostIssueCode = "queue_unavailable"
+	PostIssueCodeInvalidField                PostIssueCode = "invalid_field"
+	PostIssueCodeAccountAmbiguous            PostIssueCode = "account_ambiguous"
+	PostIssueCodeUnsupportedPlacement        PostIssueCode = "unsupported_placement"
+	PostIssueCodeScheduleRequired            PostIssueCode = "schedule_required"
+	PostIssueCodeSelectorRequired            PostIssueCode = "selector_required"
+	PostIssueCodeSelectorConflict            PostIssueCode = "selector_conflict"
+	PostIssueCodeDuplicateContent            PostIssueCode = "duplicate_content"
+	PostIssueCodeDestinationsLocked          PostIssueCode = "destinations_locked"
+	PostIssueCodeTitleRequired               PostIssueCode = "title_required"
+	PostIssueCodeTitleFromHeading            PostIssueCode = "title_from_heading"
+	PostIssueCodeMediaAltMissing             PostIssueCode = "media_alt_missing"
+	PostIssueCodeMediaRejected               PostIssueCode = "media_rejected"
+	PostIssueCodePermissionMissing           PostIssueCode = "permission_missing"
+	PostIssueCodeAPIKeyExpiresBeforeSchedule PostIssueCode = "api_key_expires_before_schedule"
 )
 
 func (e PostIssueCode) MarshalJSON() ([]byte, error) {
 	switch e {
-	case PostIssueCodeNoTargets, PostIssueCodeScheduleOutOfRange, PostIssueCodePublishingNotSupported, PostIssueCodePublishPermissionRequired, PostIssueCodeDuplicateTarget, PostIssueCodeMixedProfileTargets, PostIssueCodeAccountNotFound, PostIssueCodeProviderMismatch, PostIssueCodeAccountNotReady, PostIssueCodeAccountUnverified, PostIssueCodeCaptionTooLong, PostIssueCodeEmptyContent, PostIssueCodeMediaRequired, PostIssueCodeMediaUnresolved, PostIssueCodeMediaNotReady, PostIssueCodeMediaCount, PostIssueCodeMediaType, PostIssueCodeMediaMimeType, PostIssueCodeMediaTooLarge, PostIssueCodeMediaDuration, PostIssueCodeMediaUploadRequired, PostIssueCodeMediaUnverified, PostIssueCodeTranscode, PostIssueCodeSettingsConflict, PostIssueCodeTiktokPrivacyUnsupported, PostIssueCodeTiktokDisclosureRequired, PostIssueCodeTiktokUploadRequired, PostIssueCodeTooManyHashtags, PostIssueCodeTooManyMentions, PostIssueCodeTooManyLinks, PostIssueCodeMediaAspectRatio, PostIssueCodeQueueAndTimeConflict, PostIssueCodeQueueNotFound, PostIssueCodeQueueUnavailable, PostIssueCodeInvalidField, PostIssueCodeAccountAmbiguous, PostIssueCodeUnsupportedPlacement, PostIssueCodeScheduleRequired, PostIssueCodeSelectorRequired, PostIssueCodeSelectorConflict, PostIssueCodeDuplicateContent, PostIssueCodeDestinationsLocked, PostIssueCodeTitleRequired, PostIssueCodeTitleFromHeading, PostIssueCodeMediaAltMissing, PostIssueCodeMediaRejected, PostIssueCodePermissionMissing:
+	case PostIssueCodeNoTargets, PostIssueCodeScheduleOutOfRange, PostIssueCodePublishingNotSupported, PostIssueCodePublishPermissionRequired, PostIssueCodeDuplicateTarget, PostIssueCodeMixedProfileTargets, PostIssueCodeAccountNotFound, PostIssueCodeProviderMismatch, PostIssueCodeAccountNotReady, PostIssueCodeAccountUnverified, PostIssueCodeCaptionTooLong, PostIssueCodeEmptyContent, PostIssueCodeMediaRequired, PostIssueCodeMediaUnresolved, PostIssueCodeMediaNotReady, PostIssueCodeMediaCount, PostIssueCodeMediaType, PostIssueCodeMediaMimeType, PostIssueCodeMediaTooLarge, PostIssueCodeMediaDuration, PostIssueCodeMediaUploadRequired, PostIssueCodeMediaUnverified, PostIssueCodeTranscode, PostIssueCodeSettingsConflict, PostIssueCodeTiktokPrivacyUnsupported, PostIssueCodeTiktokDisclosureRequired, PostIssueCodeTiktokUploadRequired, PostIssueCodeTooManyHashtags, PostIssueCodeTooManyMentions, PostIssueCodeTooManyLinks, PostIssueCodeMediaAspectRatio, PostIssueCodeQueueAndTimeConflict, PostIssueCodeQueueNotFound, PostIssueCodeQueueUnavailable, PostIssueCodeInvalidField, PostIssueCodeAccountAmbiguous, PostIssueCodeUnsupportedPlacement, PostIssueCodeScheduleRequired, PostIssueCodeSelectorRequired, PostIssueCodeSelectorConflict, PostIssueCodeDuplicateContent, PostIssueCodeDestinationsLocked, PostIssueCodeTitleRequired, PostIssueCodeTitleFromHeading, PostIssueCodeMediaAltMissing, PostIssueCodeMediaRejected, PostIssueCodePermissionMissing, PostIssueCodeAPIKeyExpiresBeforeSchedule:
 		return json.Marshal(string(e))
 	}
 	return nil, fmt.Errorf("pubnio: invalid PostIssueCode %q", string(e))
@@ -7908,7 +7972,7 @@ func (e *PostIssueCode) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	switch PostIssueCode(value) {
-	case PostIssueCodeNoTargets, PostIssueCodeScheduleOutOfRange, PostIssueCodePublishingNotSupported, PostIssueCodePublishPermissionRequired, PostIssueCodeDuplicateTarget, PostIssueCodeMixedProfileTargets, PostIssueCodeAccountNotFound, PostIssueCodeProviderMismatch, PostIssueCodeAccountNotReady, PostIssueCodeAccountUnverified, PostIssueCodeCaptionTooLong, PostIssueCodeEmptyContent, PostIssueCodeMediaRequired, PostIssueCodeMediaUnresolved, PostIssueCodeMediaNotReady, PostIssueCodeMediaCount, PostIssueCodeMediaType, PostIssueCodeMediaMimeType, PostIssueCodeMediaTooLarge, PostIssueCodeMediaDuration, PostIssueCodeMediaUploadRequired, PostIssueCodeMediaUnverified, PostIssueCodeTranscode, PostIssueCodeSettingsConflict, PostIssueCodeTiktokPrivacyUnsupported, PostIssueCodeTiktokDisclosureRequired, PostIssueCodeTiktokUploadRequired, PostIssueCodeTooManyHashtags, PostIssueCodeTooManyMentions, PostIssueCodeTooManyLinks, PostIssueCodeMediaAspectRatio, PostIssueCodeQueueAndTimeConflict, PostIssueCodeQueueNotFound, PostIssueCodeQueueUnavailable, PostIssueCodeInvalidField, PostIssueCodeAccountAmbiguous, PostIssueCodeUnsupportedPlacement, PostIssueCodeScheduleRequired, PostIssueCodeSelectorRequired, PostIssueCodeSelectorConflict, PostIssueCodeDuplicateContent, PostIssueCodeDestinationsLocked, PostIssueCodeTitleRequired, PostIssueCodeTitleFromHeading, PostIssueCodeMediaAltMissing, PostIssueCodeMediaRejected, PostIssueCodePermissionMissing:
+	case PostIssueCodeNoTargets, PostIssueCodeScheduleOutOfRange, PostIssueCodePublishingNotSupported, PostIssueCodePublishPermissionRequired, PostIssueCodeDuplicateTarget, PostIssueCodeMixedProfileTargets, PostIssueCodeAccountNotFound, PostIssueCodeProviderMismatch, PostIssueCodeAccountNotReady, PostIssueCodeAccountUnverified, PostIssueCodeCaptionTooLong, PostIssueCodeEmptyContent, PostIssueCodeMediaRequired, PostIssueCodeMediaUnresolved, PostIssueCodeMediaNotReady, PostIssueCodeMediaCount, PostIssueCodeMediaType, PostIssueCodeMediaMimeType, PostIssueCodeMediaTooLarge, PostIssueCodeMediaDuration, PostIssueCodeMediaUploadRequired, PostIssueCodeMediaUnverified, PostIssueCodeTranscode, PostIssueCodeSettingsConflict, PostIssueCodeTiktokPrivacyUnsupported, PostIssueCodeTiktokDisclosureRequired, PostIssueCodeTiktokUploadRequired, PostIssueCodeTooManyHashtags, PostIssueCodeTooManyMentions, PostIssueCodeTooManyLinks, PostIssueCodeMediaAspectRatio, PostIssueCodeQueueAndTimeConflict, PostIssueCodeQueueNotFound, PostIssueCodeQueueUnavailable, PostIssueCodeInvalidField, PostIssueCodeAccountAmbiguous, PostIssueCodeUnsupportedPlacement, PostIssueCodeScheduleRequired, PostIssueCodeSelectorRequired, PostIssueCodeSelectorConflict, PostIssueCodeDuplicateContent, PostIssueCodeDestinationsLocked, PostIssueCodeTitleRequired, PostIssueCodeTitleFromHeading, PostIssueCodeMediaAltMissing, PostIssueCodeMediaRejected, PostIssueCodePermissionMissing, PostIssueCodeAPIKeyExpiresBeforeSchedule:
 		*e = PostIssueCode(value)
 		return nil
 	}
@@ -7956,70 +8020,71 @@ func (e *PostProblemCode) UnmarshalJSON(data []byte) error {
 type PostProblemIssuesCode string
 
 const (
-	PostProblemIssuesCodeInvalidTimezone           PostProblemIssuesCode = "invalid_timezone"
-	PostProblemIssuesCodeInvalidSlotTime           PostProblemIssuesCode = "invalid_slot_time"
-	PostProblemIssuesCodeDuplicateSlot             PostProblemIssuesCode = "duplicate_slot"
-	PostProblemIssuesCodeTooManySlots              PostProblemIssuesCode = "too_many_slots"
-	PostProblemIssuesCodeSlotGapTooShort           PostProblemIssuesCode = "slot_gap_too_short"
-	PostProblemIssuesCodeLimitAboveProviderDefault PostProblemIssuesCode = "limit_above_provider_default"
-	PostProblemIssuesCodeQueueAccountMismatch      PostProblemIssuesCode = "queue_account_mismatch"
-	PostProblemIssuesCodeQueueAndTimeConflict      PostProblemIssuesCode = "queue_and_time_conflict"
-	PostProblemIssuesCodeQueueArchived             PostProblemIssuesCode = "queue_archived"
-	PostProblemIssuesCodeStaleAssignment           PostProblemIssuesCode = "stale_assignment"
-	PostProblemIssuesCodeOccurrenceInPast          PostProblemIssuesCode = "occurrence_in_past"
-	PostProblemIssuesCodeOccurrenceOutsideHorizon  PostProblemIssuesCode = "occurrence_outside_horizon"
-	PostProblemIssuesCodeInvalidBlackoutRange      PostProblemIssuesCode = "invalid_blackout_range"
-	PostProblemIssuesCodeNoTargets                 PostProblemIssuesCode = "no_targets"
-	PostProblemIssuesCodeScheduleOutOfRange        PostProblemIssuesCode = "schedule_out_of_range"
-	PostProblemIssuesCodePublishingNotSupported    PostProblemIssuesCode = "publishing_not_supported"
-	PostProblemIssuesCodePublishPermissionRequired PostProblemIssuesCode = "publish_permission_required"
-	PostProblemIssuesCodeDuplicateTarget           PostProblemIssuesCode = "duplicate_target"
-	PostProblemIssuesCodeMixedProfileTargets       PostProblemIssuesCode = "mixed_profile_targets"
-	PostProblemIssuesCodeAccountNotFound           PostProblemIssuesCode = "account_not_found"
-	PostProblemIssuesCodeProviderMismatch          PostProblemIssuesCode = "provider_mismatch"
-	PostProblemIssuesCodeAccountNotReady           PostProblemIssuesCode = "account_not_ready"
-	PostProblemIssuesCodeAccountUnverified         PostProblemIssuesCode = "account_unverified"
-	PostProblemIssuesCodeCaptionTooLong            PostProblemIssuesCode = "caption_too_long"
-	PostProblemIssuesCodeEmptyContent              PostProblemIssuesCode = "empty_content"
-	PostProblemIssuesCodeMediaRequired             PostProblemIssuesCode = "media_required"
-	PostProblemIssuesCodeMediaUnresolved           PostProblemIssuesCode = "media_unresolved"
-	PostProblemIssuesCodeMediaNotReady             PostProblemIssuesCode = "media_not_ready"
-	PostProblemIssuesCodeMediaCount                PostProblemIssuesCode = "media_count"
-	PostProblemIssuesCodeMediaType                 PostProblemIssuesCode = "media_type"
-	PostProblemIssuesCodeMediaMimeType             PostProblemIssuesCode = "media_mime_type"
-	PostProblemIssuesCodeMediaTooLarge             PostProblemIssuesCode = "media_too_large"
-	PostProblemIssuesCodeMediaDuration             PostProblemIssuesCode = "media_duration"
-	PostProblemIssuesCodeMediaUploadRequired       PostProblemIssuesCode = "media_upload_required"
-	PostProblemIssuesCodeMediaUnverified           PostProblemIssuesCode = "media_unverified"
-	PostProblemIssuesCodeTranscode                 PostProblemIssuesCode = "transcode"
-	PostProblemIssuesCodeSettingsConflict          PostProblemIssuesCode = "settings_conflict"
-	PostProblemIssuesCodeTiktokPrivacyUnsupported  PostProblemIssuesCode = "tiktok_privacy_unsupported"
-	PostProblemIssuesCodeTiktokDisclosureRequired  PostProblemIssuesCode = "tiktok_disclosure_required"
-	PostProblemIssuesCodeTiktokUploadRequired      PostProblemIssuesCode = "tiktok_upload_required"
-	PostProblemIssuesCodeTooManyHashtags           PostProblemIssuesCode = "too_many_hashtags"
-	PostProblemIssuesCodeTooManyMentions           PostProblemIssuesCode = "too_many_mentions"
-	PostProblemIssuesCodeTooManyLinks              PostProblemIssuesCode = "too_many_links"
-	PostProblemIssuesCodeMediaAspectRatio          PostProblemIssuesCode = "media_aspect_ratio"
-	PostProblemIssuesCodeQueueNotFound             PostProblemIssuesCode = "queue_not_found"
-	PostProblemIssuesCodeQueueUnavailable          PostProblemIssuesCode = "queue_unavailable"
-	PostProblemIssuesCodeInvalidField              PostProblemIssuesCode = "invalid_field"
-	PostProblemIssuesCodeAccountAmbiguous          PostProblemIssuesCode = "account_ambiguous"
-	PostProblemIssuesCodeUnsupportedPlacement      PostProblemIssuesCode = "unsupported_placement"
-	PostProblemIssuesCodeScheduleRequired          PostProblemIssuesCode = "schedule_required"
-	PostProblemIssuesCodeSelectorRequired          PostProblemIssuesCode = "selector_required"
-	PostProblemIssuesCodeSelectorConflict          PostProblemIssuesCode = "selector_conflict"
-	PostProblemIssuesCodeDuplicateContent          PostProblemIssuesCode = "duplicate_content"
-	PostProblemIssuesCodeDestinationsLocked        PostProblemIssuesCode = "destinations_locked"
-	PostProblemIssuesCodeTitleRequired             PostProblemIssuesCode = "title_required"
-	PostProblemIssuesCodeTitleFromHeading          PostProblemIssuesCode = "title_from_heading"
-	PostProblemIssuesCodeMediaAltMissing           PostProblemIssuesCode = "media_alt_missing"
-	PostProblemIssuesCodeMediaRejected             PostProblemIssuesCode = "media_rejected"
-	PostProblemIssuesCodePermissionMissing         PostProblemIssuesCode = "permission_missing"
+	PostProblemIssuesCodeInvalidTimezone             PostProblemIssuesCode = "invalid_timezone"
+	PostProblemIssuesCodeInvalidSlotTime             PostProblemIssuesCode = "invalid_slot_time"
+	PostProblemIssuesCodeDuplicateSlot               PostProblemIssuesCode = "duplicate_slot"
+	PostProblemIssuesCodeTooManySlots                PostProblemIssuesCode = "too_many_slots"
+	PostProblemIssuesCodeSlotGapTooShort             PostProblemIssuesCode = "slot_gap_too_short"
+	PostProblemIssuesCodeLimitAboveProviderDefault   PostProblemIssuesCode = "limit_above_provider_default"
+	PostProblemIssuesCodeQueueAccountMismatch        PostProblemIssuesCode = "queue_account_mismatch"
+	PostProblemIssuesCodeQueueAndTimeConflict        PostProblemIssuesCode = "queue_and_time_conflict"
+	PostProblemIssuesCodeQueueArchived               PostProblemIssuesCode = "queue_archived"
+	PostProblemIssuesCodeStaleAssignment             PostProblemIssuesCode = "stale_assignment"
+	PostProblemIssuesCodeOccurrenceInPast            PostProblemIssuesCode = "occurrence_in_past"
+	PostProblemIssuesCodeOccurrenceOutsideHorizon    PostProblemIssuesCode = "occurrence_outside_horizon"
+	PostProblemIssuesCodeInvalidBlackoutRange        PostProblemIssuesCode = "invalid_blackout_range"
+	PostProblemIssuesCodeNoTargets                   PostProblemIssuesCode = "no_targets"
+	PostProblemIssuesCodeScheduleOutOfRange          PostProblemIssuesCode = "schedule_out_of_range"
+	PostProblemIssuesCodePublishingNotSupported      PostProblemIssuesCode = "publishing_not_supported"
+	PostProblemIssuesCodePublishPermissionRequired   PostProblemIssuesCode = "publish_permission_required"
+	PostProblemIssuesCodeDuplicateTarget             PostProblemIssuesCode = "duplicate_target"
+	PostProblemIssuesCodeMixedProfileTargets         PostProblemIssuesCode = "mixed_profile_targets"
+	PostProblemIssuesCodeAccountNotFound             PostProblemIssuesCode = "account_not_found"
+	PostProblemIssuesCodeProviderMismatch            PostProblemIssuesCode = "provider_mismatch"
+	PostProblemIssuesCodeAccountNotReady             PostProblemIssuesCode = "account_not_ready"
+	PostProblemIssuesCodeAccountUnverified           PostProblemIssuesCode = "account_unverified"
+	PostProblemIssuesCodeCaptionTooLong              PostProblemIssuesCode = "caption_too_long"
+	PostProblemIssuesCodeEmptyContent                PostProblemIssuesCode = "empty_content"
+	PostProblemIssuesCodeMediaRequired               PostProblemIssuesCode = "media_required"
+	PostProblemIssuesCodeMediaUnresolved             PostProblemIssuesCode = "media_unresolved"
+	PostProblemIssuesCodeMediaNotReady               PostProblemIssuesCode = "media_not_ready"
+	PostProblemIssuesCodeMediaCount                  PostProblemIssuesCode = "media_count"
+	PostProblemIssuesCodeMediaType                   PostProblemIssuesCode = "media_type"
+	PostProblemIssuesCodeMediaMimeType               PostProblemIssuesCode = "media_mime_type"
+	PostProblemIssuesCodeMediaTooLarge               PostProblemIssuesCode = "media_too_large"
+	PostProblemIssuesCodeMediaDuration               PostProblemIssuesCode = "media_duration"
+	PostProblemIssuesCodeMediaUploadRequired         PostProblemIssuesCode = "media_upload_required"
+	PostProblemIssuesCodeMediaUnverified             PostProblemIssuesCode = "media_unverified"
+	PostProblemIssuesCodeTranscode                   PostProblemIssuesCode = "transcode"
+	PostProblemIssuesCodeSettingsConflict            PostProblemIssuesCode = "settings_conflict"
+	PostProblemIssuesCodeTiktokPrivacyUnsupported    PostProblemIssuesCode = "tiktok_privacy_unsupported"
+	PostProblemIssuesCodeTiktokDisclosureRequired    PostProblemIssuesCode = "tiktok_disclosure_required"
+	PostProblemIssuesCodeTiktokUploadRequired        PostProblemIssuesCode = "tiktok_upload_required"
+	PostProblemIssuesCodeTooManyHashtags             PostProblemIssuesCode = "too_many_hashtags"
+	PostProblemIssuesCodeTooManyMentions             PostProblemIssuesCode = "too_many_mentions"
+	PostProblemIssuesCodeTooManyLinks                PostProblemIssuesCode = "too_many_links"
+	PostProblemIssuesCodeMediaAspectRatio            PostProblemIssuesCode = "media_aspect_ratio"
+	PostProblemIssuesCodeQueueNotFound               PostProblemIssuesCode = "queue_not_found"
+	PostProblemIssuesCodeQueueUnavailable            PostProblemIssuesCode = "queue_unavailable"
+	PostProblemIssuesCodeInvalidField                PostProblemIssuesCode = "invalid_field"
+	PostProblemIssuesCodeAccountAmbiguous            PostProblemIssuesCode = "account_ambiguous"
+	PostProblemIssuesCodeUnsupportedPlacement        PostProblemIssuesCode = "unsupported_placement"
+	PostProblemIssuesCodeScheduleRequired            PostProblemIssuesCode = "schedule_required"
+	PostProblemIssuesCodeSelectorRequired            PostProblemIssuesCode = "selector_required"
+	PostProblemIssuesCodeSelectorConflict            PostProblemIssuesCode = "selector_conflict"
+	PostProblemIssuesCodeDuplicateContent            PostProblemIssuesCode = "duplicate_content"
+	PostProblemIssuesCodeDestinationsLocked          PostProblemIssuesCode = "destinations_locked"
+	PostProblemIssuesCodeTitleRequired               PostProblemIssuesCode = "title_required"
+	PostProblemIssuesCodeTitleFromHeading            PostProblemIssuesCode = "title_from_heading"
+	PostProblemIssuesCodeMediaAltMissing             PostProblemIssuesCode = "media_alt_missing"
+	PostProblemIssuesCodeMediaRejected               PostProblemIssuesCode = "media_rejected"
+	PostProblemIssuesCodePermissionMissing           PostProblemIssuesCode = "permission_missing"
+	PostProblemIssuesCodeAPIKeyExpiresBeforeSchedule PostProblemIssuesCode = "api_key_expires_before_schedule"
 )
 
 func (e PostProblemIssuesCode) MarshalJSON() ([]byte, error) {
 	switch e {
-	case PostProblemIssuesCodeInvalidTimezone, PostProblemIssuesCodeInvalidSlotTime, PostProblemIssuesCodeDuplicateSlot, PostProblemIssuesCodeTooManySlots, PostProblemIssuesCodeSlotGapTooShort, PostProblemIssuesCodeLimitAboveProviderDefault, PostProblemIssuesCodeQueueAccountMismatch, PostProblemIssuesCodeQueueAndTimeConflict, PostProblemIssuesCodeQueueArchived, PostProblemIssuesCodeStaleAssignment, PostProblemIssuesCodeOccurrenceInPast, PostProblemIssuesCodeOccurrenceOutsideHorizon, PostProblemIssuesCodeInvalidBlackoutRange, PostProblemIssuesCodeNoTargets, PostProblemIssuesCodeScheduleOutOfRange, PostProblemIssuesCodePublishingNotSupported, PostProblemIssuesCodePublishPermissionRequired, PostProblemIssuesCodeDuplicateTarget, PostProblemIssuesCodeMixedProfileTargets, PostProblemIssuesCodeAccountNotFound, PostProblemIssuesCodeProviderMismatch, PostProblemIssuesCodeAccountNotReady, PostProblemIssuesCodeAccountUnverified, PostProblemIssuesCodeCaptionTooLong, PostProblemIssuesCodeEmptyContent, PostProblemIssuesCodeMediaRequired, PostProblemIssuesCodeMediaUnresolved, PostProblemIssuesCodeMediaNotReady, PostProblemIssuesCodeMediaCount, PostProblemIssuesCodeMediaType, PostProblemIssuesCodeMediaMimeType, PostProblemIssuesCodeMediaTooLarge, PostProblemIssuesCodeMediaDuration, PostProblemIssuesCodeMediaUploadRequired, PostProblemIssuesCodeMediaUnverified, PostProblemIssuesCodeTranscode, PostProblemIssuesCodeSettingsConflict, PostProblemIssuesCodeTiktokPrivacyUnsupported, PostProblemIssuesCodeTiktokDisclosureRequired, PostProblemIssuesCodeTiktokUploadRequired, PostProblemIssuesCodeTooManyHashtags, PostProblemIssuesCodeTooManyMentions, PostProblemIssuesCodeTooManyLinks, PostProblemIssuesCodeMediaAspectRatio, PostProblemIssuesCodeQueueNotFound, PostProblemIssuesCodeQueueUnavailable, PostProblemIssuesCodeInvalidField, PostProblemIssuesCodeAccountAmbiguous, PostProblemIssuesCodeUnsupportedPlacement, PostProblemIssuesCodeScheduleRequired, PostProblemIssuesCodeSelectorRequired, PostProblemIssuesCodeSelectorConflict, PostProblemIssuesCodeDuplicateContent, PostProblemIssuesCodeDestinationsLocked, PostProblemIssuesCodeTitleRequired, PostProblemIssuesCodeTitleFromHeading, PostProblemIssuesCodeMediaAltMissing, PostProblemIssuesCodeMediaRejected, PostProblemIssuesCodePermissionMissing:
+	case PostProblemIssuesCodeInvalidTimezone, PostProblemIssuesCodeInvalidSlotTime, PostProblemIssuesCodeDuplicateSlot, PostProblemIssuesCodeTooManySlots, PostProblemIssuesCodeSlotGapTooShort, PostProblemIssuesCodeLimitAboveProviderDefault, PostProblemIssuesCodeQueueAccountMismatch, PostProblemIssuesCodeQueueAndTimeConflict, PostProblemIssuesCodeQueueArchived, PostProblemIssuesCodeStaleAssignment, PostProblemIssuesCodeOccurrenceInPast, PostProblemIssuesCodeOccurrenceOutsideHorizon, PostProblemIssuesCodeInvalidBlackoutRange, PostProblemIssuesCodeNoTargets, PostProblemIssuesCodeScheduleOutOfRange, PostProblemIssuesCodePublishingNotSupported, PostProblemIssuesCodePublishPermissionRequired, PostProblemIssuesCodeDuplicateTarget, PostProblemIssuesCodeMixedProfileTargets, PostProblemIssuesCodeAccountNotFound, PostProblemIssuesCodeProviderMismatch, PostProblemIssuesCodeAccountNotReady, PostProblemIssuesCodeAccountUnverified, PostProblemIssuesCodeCaptionTooLong, PostProblemIssuesCodeEmptyContent, PostProblemIssuesCodeMediaRequired, PostProblemIssuesCodeMediaUnresolved, PostProblemIssuesCodeMediaNotReady, PostProblemIssuesCodeMediaCount, PostProblemIssuesCodeMediaType, PostProblemIssuesCodeMediaMimeType, PostProblemIssuesCodeMediaTooLarge, PostProblemIssuesCodeMediaDuration, PostProblemIssuesCodeMediaUploadRequired, PostProblemIssuesCodeMediaUnverified, PostProblemIssuesCodeTranscode, PostProblemIssuesCodeSettingsConflict, PostProblemIssuesCodeTiktokPrivacyUnsupported, PostProblemIssuesCodeTiktokDisclosureRequired, PostProblemIssuesCodeTiktokUploadRequired, PostProblemIssuesCodeTooManyHashtags, PostProblemIssuesCodeTooManyMentions, PostProblemIssuesCodeTooManyLinks, PostProblemIssuesCodeMediaAspectRatio, PostProblemIssuesCodeQueueNotFound, PostProblemIssuesCodeQueueUnavailable, PostProblemIssuesCodeInvalidField, PostProblemIssuesCodeAccountAmbiguous, PostProblemIssuesCodeUnsupportedPlacement, PostProblemIssuesCodeScheduleRequired, PostProblemIssuesCodeSelectorRequired, PostProblemIssuesCodeSelectorConflict, PostProblemIssuesCodeDuplicateContent, PostProblemIssuesCodeDestinationsLocked, PostProblemIssuesCodeTitleRequired, PostProblemIssuesCodeTitleFromHeading, PostProblemIssuesCodeMediaAltMissing, PostProblemIssuesCodeMediaRejected, PostProblemIssuesCodePermissionMissing, PostProblemIssuesCodeAPIKeyExpiresBeforeSchedule:
 		return json.Marshal(string(e))
 	}
 	return nil, fmt.Errorf("pubnio: invalid PostProblemIssuesCode %q", string(e))
@@ -8031,7 +8096,7 @@ func (e *PostProblemIssuesCode) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	switch PostProblemIssuesCode(value) {
-	case PostProblemIssuesCodeInvalidTimezone, PostProblemIssuesCodeInvalidSlotTime, PostProblemIssuesCodeDuplicateSlot, PostProblemIssuesCodeTooManySlots, PostProblemIssuesCodeSlotGapTooShort, PostProblemIssuesCodeLimitAboveProviderDefault, PostProblemIssuesCodeQueueAccountMismatch, PostProblemIssuesCodeQueueAndTimeConflict, PostProblemIssuesCodeQueueArchived, PostProblemIssuesCodeStaleAssignment, PostProblemIssuesCodeOccurrenceInPast, PostProblemIssuesCodeOccurrenceOutsideHorizon, PostProblemIssuesCodeInvalidBlackoutRange, PostProblemIssuesCodeNoTargets, PostProblemIssuesCodeScheduleOutOfRange, PostProblemIssuesCodePublishingNotSupported, PostProblemIssuesCodePublishPermissionRequired, PostProblemIssuesCodeDuplicateTarget, PostProblemIssuesCodeMixedProfileTargets, PostProblemIssuesCodeAccountNotFound, PostProblemIssuesCodeProviderMismatch, PostProblemIssuesCodeAccountNotReady, PostProblemIssuesCodeAccountUnverified, PostProblemIssuesCodeCaptionTooLong, PostProblemIssuesCodeEmptyContent, PostProblemIssuesCodeMediaRequired, PostProblemIssuesCodeMediaUnresolved, PostProblemIssuesCodeMediaNotReady, PostProblemIssuesCodeMediaCount, PostProblemIssuesCodeMediaType, PostProblemIssuesCodeMediaMimeType, PostProblemIssuesCodeMediaTooLarge, PostProblemIssuesCodeMediaDuration, PostProblemIssuesCodeMediaUploadRequired, PostProblemIssuesCodeMediaUnverified, PostProblemIssuesCodeTranscode, PostProblemIssuesCodeSettingsConflict, PostProblemIssuesCodeTiktokPrivacyUnsupported, PostProblemIssuesCodeTiktokDisclosureRequired, PostProblemIssuesCodeTiktokUploadRequired, PostProblemIssuesCodeTooManyHashtags, PostProblemIssuesCodeTooManyMentions, PostProblemIssuesCodeTooManyLinks, PostProblemIssuesCodeMediaAspectRatio, PostProblemIssuesCodeQueueNotFound, PostProblemIssuesCodeQueueUnavailable, PostProblemIssuesCodeInvalidField, PostProblemIssuesCodeAccountAmbiguous, PostProblemIssuesCodeUnsupportedPlacement, PostProblemIssuesCodeScheduleRequired, PostProblemIssuesCodeSelectorRequired, PostProblemIssuesCodeSelectorConflict, PostProblemIssuesCodeDuplicateContent, PostProblemIssuesCodeDestinationsLocked, PostProblemIssuesCodeTitleRequired, PostProblemIssuesCodeTitleFromHeading, PostProblemIssuesCodeMediaAltMissing, PostProblemIssuesCodeMediaRejected, PostProblemIssuesCodePermissionMissing:
+	case PostProblemIssuesCodeInvalidTimezone, PostProblemIssuesCodeInvalidSlotTime, PostProblemIssuesCodeDuplicateSlot, PostProblemIssuesCodeTooManySlots, PostProblemIssuesCodeSlotGapTooShort, PostProblemIssuesCodeLimitAboveProviderDefault, PostProblemIssuesCodeQueueAccountMismatch, PostProblemIssuesCodeQueueAndTimeConflict, PostProblemIssuesCodeQueueArchived, PostProblemIssuesCodeStaleAssignment, PostProblemIssuesCodeOccurrenceInPast, PostProblemIssuesCodeOccurrenceOutsideHorizon, PostProblemIssuesCodeInvalidBlackoutRange, PostProblemIssuesCodeNoTargets, PostProblemIssuesCodeScheduleOutOfRange, PostProblemIssuesCodePublishingNotSupported, PostProblemIssuesCodePublishPermissionRequired, PostProblemIssuesCodeDuplicateTarget, PostProblemIssuesCodeMixedProfileTargets, PostProblemIssuesCodeAccountNotFound, PostProblemIssuesCodeProviderMismatch, PostProblemIssuesCodeAccountNotReady, PostProblemIssuesCodeAccountUnverified, PostProblemIssuesCodeCaptionTooLong, PostProblemIssuesCodeEmptyContent, PostProblemIssuesCodeMediaRequired, PostProblemIssuesCodeMediaUnresolved, PostProblemIssuesCodeMediaNotReady, PostProblemIssuesCodeMediaCount, PostProblemIssuesCodeMediaType, PostProblemIssuesCodeMediaMimeType, PostProblemIssuesCodeMediaTooLarge, PostProblemIssuesCodeMediaDuration, PostProblemIssuesCodeMediaUploadRequired, PostProblemIssuesCodeMediaUnverified, PostProblemIssuesCodeTranscode, PostProblemIssuesCodeSettingsConflict, PostProblemIssuesCodeTiktokPrivacyUnsupported, PostProblemIssuesCodeTiktokDisclosureRequired, PostProblemIssuesCodeTiktokUploadRequired, PostProblemIssuesCodeTooManyHashtags, PostProblemIssuesCodeTooManyMentions, PostProblemIssuesCodeTooManyLinks, PostProblemIssuesCodeMediaAspectRatio, PostProblemIssuesCodeQueueNotFound, PostProblemIssuesCodeQueueUnavailable, PostProblemIssuesCodeInvalidField, PostProblemIssuesCodeAccountAmbiguous, PostProblemIssuesCodeUnsupportedPlacement, PostProblemIssuesCodeScheduleRequired, PostProblemIssuesCodeSelectorRequired, PostProblemIssuesCodeSelectorConflict, PostProblemIssuesCodeDuplicateContent, PostProblemIssuesCodeDestinationsLocked, PostProblemIssuesCodeTitleRequired, PostProblemIssuesCodeTitleFromHeading, PostProblemIssuesCodeMediaAltMissing, PostProblemIssuesCodeMediaRejected, PostProblemIssuesCodePermissionMissing, PostProblemIssuesCodeAPIKeyExpiresBeforeSchedule:
 		*e = PostProblemIssuesCode(value)
 		return nil
 	}

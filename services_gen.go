@@ -20,7 +20,8 @@ type AccountsService struct {
 type AccountsConnectParams struct {
 	ProfileID *string
 	// One of: instagram_login, facebook_login, unified_login.
-	LoginMethod  *LoginMethod
+	LoginMethod *LoginMethod
+	// Recorded on the connection attempt only; does not change OAuth consent scopes requested from the provider.
 	Capabilities []Limited
 	RedirectURL  *string
 	// Seconds until the URL expires, 300 to 172800. Defaults to 3600 for a key, 600 for an owner.
@@ -313,7 +314,8 @@ func (s *AccountsService) Readiness(ctx context.Context, params *AccountsReadine
 type AccountsReconnectParams struct {
 	ProfileID *string
 	// One of: instagram_login, facebook_login, unified_login.
-	LoginMethod  *LoginMethod
+	LoginMethod *LoginMethod
+	// Recorded on the connection attempt only; does not change OAuth consent scopes requested from the provider.
 	Capabilities []Limited
 	RedirectURL  *string
 	// Seconds until the URL expires, 300 to 172800. Defaults to 3600 for a key, 600 for an owner.
