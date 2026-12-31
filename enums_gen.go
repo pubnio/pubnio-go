@@ -1894,6 +1894,35 @@ func (e *AdRuleMetric) UnmarshalJSON(data []byte) error {
 	return fmt.Errorf("pubnio: invalid AdRuleMetric %q", value)
 }
 
+// AdRuleMode is a PubNio API enum.
+type AdRuleMode string
+
+const (
+	AdRuleModeAutomatic AdRuleMode = "automatic"
+	AdRuleModeApproval  AdRuleMode = "approval"
+)
+
+func (e AdRuleMode) MarshalJSON() ([]byte, error) {
+	switch e {
+	case AdRuleModeAutomatic, AdRuleModeApproval:
+		return json.Marshal(string(e))
+	}
+	return nil, fmt.Errorf("pubnio: invalid AdRuleMode %q", string(e))
+}
+
+func (e *AdRuleMode) UnmarshalJSON(data []byte) error {
+	var value string
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	switch AdRuleMode(value) {
+	case AdRuleModeAutomatic, AdRuleModeApproval:
+		*e = AdRuleMode(value)
+		return nil
+	}
+	return fmt.Errorf("pubnio: invalid AdRuleMode %q", value)
+}
+
 // AdRulePreviewMatchOutcome is a PubNio API enum.
 type AdRulePreviewMatchOutcome string
 
@@ -2594,6 +2623,8 @@ const (
 	AuditActionAccountEnabled                 AuditAction = "account.enabled"
 	AuditActionAccountDisabled                AuditAction = "account.disabled"
 	AuditActionAccountMoved                   AuditAction = "account.moved"
+	AuditActionOauthAppUpdated                AuditAction = "oauth_app.updated"
+	AuditActionOauthAppRemoved                AuditAction = "oauth_app.removed"
 	AuditActionProfileCreated                 AuditAction = "profile.created"
 	AuditActionProfileUpdated                 AuditAction = "profile.updated"
 	AuditActionProfileArchived                AuditAction = "profile.archived"
@@ -2639,7 +2670,7 @@ const (
 
 func (e AuditAction) MarshalJSON() ([]byte, error) {
 	switch e {
-	case AuditActionWorkspaceUpdated, AuditActionWorkspaceArchived, AuditActionWorkspaceRoleChanged, AuditActionWorkspaceMemberRoleUpdated, AuditActionWorkspaceMemberRemoved, AuditActionWorkspaceInviteCreated, AuditActionWorkspaceInviteResent, AuditActionWorkspaceInviteRevoked, AuditActionWorkspaceInviteAccepted, AuditActionWorkspaceInviteDeclined, AuditActionAPIKeyCreated, AuditActionAPIKeyUpdated, AuditActionAPIKeyRevoked, AuditActionDeviceAuthorizationApproved, AuditActionConversionDestinationCreated, AuditActionConversionDestinationUpdated, AuditActionConversionDestinationDeleted, AuditActionWebhookEndpointCreated, AuditActionWebhookEndpointUpdated, AuditActionWebhookEndpointDeleted, AuditActionWebhookDeliveryReplayed, AuditActionAccountConnected, AuditActionAccountReconnected, AuditActionAccountDisconnected, AuditActionAccountDeleted, AuditActionAccountEnabled, AuditActionAccountDisabled, AuditActionAccountMoved, AuditActionProfileCreated, AuditActionProfileUpdated, AuditActionProfileArchived, AuditActionPostApprovalRequested, AuditActionPostApprovalApproved, AuditActionPostApprovalRejected, AuditActionPostApprovalWithdrawn, AuditActionQueueCreated, AuditActionQueueUpdated, AuditActionQueuePaused, AuditActionQueueResumed, AuditActionQueueArchived, AuditActionQueueSlotsReplaced, AuditActionQueueSkipCreated, AuditActionQueueSkipDeleted, AuditActionQueueBlackoutCreated, AuditActionQueueBlackoutDeleted, AuditActionBillingSubscriptionUpdated, AuditActionBillingCreditToppedUp, AuditActionBillingSpendControlsUpdated, AuditActionAdsSpendPolicyUpdated, AuditActionAdsKillSwitchActivated, AuditActionAdsKillSwitchCleared, AuditActionAdsAudienceTermsAccepted, AuditActionAdsLeadSyncEnabled, AuditActionAdsLeadSyncDisabled, AuditActionAdsLeadsConverted, AuditActionAdsCampaignActivationRequested, AuditActionAdsChangeStaged, AuditActionAdsChangeApproved, AuditActionAdsChangeRejected, AuditActionAdsChangeUndone, AuditActionAdsRuleCreated, AuditActionAdsRuleUpdated, AuditActionAdsRuleArchived, AuditActionAdsOperationSucceeded, AuditActionAdsOperationFailed, AuditActionAdsNativeStaged, AuditActionAdsNativeApproved, AuditActionAdsNativeRejected, AuditActionAdsNativeCalled:
+	case AuditActionWorkspaceUpdated, AuditActionWorkspaceArchived, AuditActionWorkspaceRoleChanged, AuditActionWorkspaceMemberRoleUpdated, AuditActionWorkspaceMemberRemoved, AuditActionWorkspaceInviteCreated, AuditActionWorkspaceInviteResent, AuditActionWorkspaceInviteRevoked, AuditActionWorkspaceInviteAccepted, AuditActionWorkspaceInviteDeclined, AuditActionAPIKeyCreated, AuditActionAPIKeyUpdated, AuditActionAPIKeyRevoked, AuditActionDeviceAuthorizationApproved, AuditActionConversionDestinationCreated, AuditActionConversionDestinationUpdated, AuditActionConversionDestinationDeleted, AuditActionWebhookEndpointCreated, AuditActionWebhookEndpointUpdated, AuditActionWebhookEndpointDeleted, AuditActionWebhookDeliveryReplayed, AuditActionAccountConnected, AuditActionAccountReconnected, AuditActionAccountDisconnected, AuditActionAccountDeleted, AuditActionAccountEnabled, AuditActionAccountDisabled, AuditActionAccountMoved, AuditActionOauthAppUpdated, AuditActionOauthAppRemoved, AuditActionProfileCreated, AuditActionProfileUpdated, AuditActionProfileArchived, AuditActionPostApprovalRequested, AuditActionPostApprovalApproved, AuditActionPostApprovalRejected, AuditActionPostApprovalWithdrawn, AuditActionQueueCreated, AuditActionQueueUpdated, AuditActionQueuePaused, AuditActionQueueResumed, AuditActionQueueArchived, AuditActionQueueSlotsReplaced, AuditActionQueueSkipCreated, AuditActionQueueSkipDeleted, AuditActionQueueBlackoutCreated, AuditActionQueueBlackoutDeleted, AuditActionBillingSubscriptionUpdated, AuditActionBillingCreditToppedUp, AuditActionBillingSpendControlsUpdated, AuditActionAdsSpendPolicyUpdated, AuditActionAdsKillSwitchActivated, AuditActionAdsKillSwitchCleared, AuditActionAdsAudienceTermsAccepted, AuditActionAdsLeadSyncEnabled, AuditActionAdsLeadSyncDisabled, AuditActionAdsLeadsConverted, AuditActionAdsCampaignActivationRequested, AuditActionAdsChangeStaged, AuditActionAdsChangeApproved, AuditActionAdsChangeRejected, AuditActionAdsChangeUndone, AuditActionAdsRuleCreated, AuditActionAdsRuleUpdated, AuditActionAdsRuleArchived, AuditActionAdsOperationSucceeded, AuditActionAdsOperationFailed, AuditActionAdsNativeStaged, AuditActionAdsNativeApproved, AuditActionAdsNativeRejected, AuditActionAdsNativeCalled:
 		return json.Marshal(string(e))
 	}
 	return nil, fmt.Errorf("pubnio: invalid AuditAction %q", string(e))
@@ -2651,7 +2682,7 @@ func (e *AuditAction) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	switch AuditAction(value) {
-	case AuditActionWorkspaceUpdated, AuditActionWorkspaceArchived, AuditActionWorkspaceRoleChanged, AuditActionWorkspaceMemberRoleUpdated, AuditActionWorkspaceMemberRemoved, AuditActionWorkspaceInviteCreated, AuditActionWorkspaceInviteResent, AuditActionWorkspaceInviteRevoked, AuditActionWorkspaceInviteAccepted, AuditActionWorkspaceInviteDeclined, AuditActionAPIKeyCreated, AuditActionAPIKeyUpdated, AuditActionAPIKeyRevoked, AuditActionDeviceAuthorizationApproved, AuditActionConversionDestinationCreated, AuditActionConversionDestinationUpdated, AuditActionConversionDestinationDeleted, AuditActionWebhookEndpointCreated, AuditActionWebhookEndpointUpdated, AuditActionWebhookEndpointDeleted, AuditActionWebhookDeliveryReplayed, AuditActionAccountConnected, AuditActionAccountReconnected, AuditActionAccountDisconnected, AuditActionAccountDeleted, AuditActionAccountEnabled, AuditActionAccountDisabled, AuditActionAccountMoved, AuditActionProfileCreated, AuditActionProfileUpdated, AuditActionProfileArchived, AuditActionPostApprovalRequested, AuditActionPostApprovalApproved, AuditActionPostApprovalRejected, AuditActionPostApprovalWithdrawn, AuditActionQueueCreated, AuditActionQueueUpdated, AuditActionQueuePaused, AuditActionQueueResumed, AuditActionQueueArchived, AuditActionQueueSlotsReplaced, AuditActionQueueSkipCreated, AuditActionQueueSkipDeleted, AuditActionQueueBlackoutCreated, AuditActionQueueBlackoutDeleted, AuditActionBillingSubscriptionUpdated, AuditActionBillingCreditToppedUp, AuditActionBillingSpendControlsUpdated, AuditActionAdsSpendPolicyUpdated, AuditActionAdsKillSwitchActivated, AuditActionAdsKillSwitchCleared, AuditActionAdsAudienceTermsAccepted, AuditActionAdsLeadSyncEnabled, AuditActionAdsLeadSyncDisabled, AuditActionAdsLeadsConverted, AuditActionAdsCampaignActivationRequested, AuditActionAdsChangeStaged, AuditActionAdsChangeApproved, AuditActionAdsChangeRejected, AuditActionAdsChangeUndone, AuditActionAdsRuleCreated, AuditActionAdsRuleUpdated, AuditActionAdsRuleArchived, AuditActionAdsOperationSucceeded, AuditActionAdsOperationFailed, AuditActionAdsNativeStaged, AuditActionAdsNativeApproved, AuditActionAdsNativeRejected, AuditActionAdsNativeCalled:
+	case AuditActionWorkspaceUpdated, AuditActionWorkspaceArchived, AuditActionWorkspaceRoleChanged, AuditActionWorkspaceMemberRoleUpdated, AuditActionWorkspaceMemberRemoved, AuditActionWorkspaceInviteCreated, AuditActionWorkspaceInviteResent, AuditActionWorkspaceInviteRevoked, AuditActionWorkspaceInviteAccepted, AuditActionWorkspaceInviteDeclined, AuditActionAPIKeyCreated, AuditActionAPIKeyUpdated, AuditActionAPIKeyRevoked, AuditActionDeviceAuthorizationApproved, AuditActionConversionDestinationCreated, AuditActionConversionDestinationUpdated, AuditActionConversionDestinationDeleted, AuditActionWebhookEndpointCreated, AuditActionWebhookEndpointUpdated, AuditActionWebhookEndpointDeleted, AuditActionWebhookDeliveryReplayed, AuditActionAccountConnected, AuditActionAccountReconnected, AuditActionAccountDisconnected, AuditActionAccountDeleted, AuditActionAccountEnabled, AuditActionAccountDisabled, AuditActionAccountMoved, AuditActionOauthAppUpdated, AuditActionOauthAppRemoved, AuditActionProfileCreated, AuditActionProfileUpdated, AuditActionProfileArchived, AuditActionPostApprovalRequested, AuditActionPostApprovalApproved, AuditActionPostApprovalRejected, AuditActionPostApprovalWithdrawn, AuditActionQueueCreated, AuditActionQueueUpdated, AuditActionQueuePaused, AuditActionQueueResumed, AuditActionQueueArchived, AuditActionQueueSlotsReplaced, AuditActionQueueSkipCreated, AuditActionQueueSkipDeleted, AuditActionQueueBlackoutCreated, AuditActionQueueBlackoutDeleted, AuditActionBillingSubscriptionUpdated, AuditActionBillingCreditToppedUp, AuditActionBillingSpendControlsUpdated, AuditActionAdsSpendPolicyUpdated, AuditActionAdsKillSwitchActivated, AuditActionAdsKillSwitchCleared, AuditActionAdsAudienceTermsAccepted, AuditActionAdsLeadSyncEnabled, AuditActionAdsLeadSyncDisabled, AuditActionAdsLeadsConverted, AuditActionAdsCampaignActivationRequested, AuditActionAdsChangeStaged, AuditActionAdsChangeApproved, AuditActionAdsChangeRejected, AuditActionAdsChangeUndone, AuditActionAdsRuleCreated, AuditActionAdsRuleUpdated, AuditActionAdsRuleArchived, AuditActionAdsOperationSucceeded, AuditActionAdsOperationFailed, AuditActionAdsNativeStaged, AuditActionAdsNativeApproved, AuditActionAdsNativeRejected, AuditActionAdsNativeCalled:
 		*e = AuditAction(value)
 		return nil
 	}
@@ -2732,6 +2763,7 @@ const (
 	AuditTargetKindWebhookDelivery       AuditTargetKind = "webhook_delivery"
 	AuditTargetKindIntegrationConnection AuditTargetKind = "integration_connection"
 	AuditTargetKindProviderAccount       AuditTargetKind = "provider_account"
+	AuditTargetKindWorkspaceOauthApp     AuditTargetKind = "workspace_oauth_app"
 	AuditTargetKindPost                  AuditTargetKind = "post"
 	AuditTargetKindScheduleQueue         AuditTargetKind = "schedule_queue"
 	AuditTargetKindScheduleQueueSkip     AuditTargetKind = "schedule_queue_skip"
@@ -2747,7 +2779,7 @@ const (
 
 func (e AuditTargetKind) MarshalJSON() ([]byte, error) {
 	switch e {
-	case AuditTargetKindWorkspace, AuditTargetKindWorkspaceMember, AuditTargetKindWorkspaceInvite, AuditTargetKindWorkspaceProfile, AuditTargetKindAPIKey, AuditTargetKindDeviceAuthorization, AuditTargetKindConversionDestination, AuditTargetKindWebhookEndpoint, AuditTargetKindWebhookDelivery, AuditTargetKindIntegrationConnection, AuditTargetKindProviderAccount, AuditTargetKindPost, AuditTargetKindScheduleQueue, AuditTargetKindScheduleQueueSkip, AuditTargetKindScheduleQueueBlackout, AuditTargetKindWorkspaceBilling, AuditTargetKindAdAccount, AuditTargetKindAdCampaign, AuditTargetKindAdChange, AuditTargetKindAdNativeCall, AuditTargetKindAdRule, AuditTargetKindAdOperation:
+	case AuditTargetKindWorkspace, AuditTargetKindWorkspaceMember, AuditTargetKindWorkspaceInvite, AuditTargetKindWorkspaceProfile, AuditTargetKindAPIKey, AuditTargetKindDeviceAuthorization, AuditTargetKindConversionDestination, AuditTargetKindWebhookEndpoint, AuditTargetKindWebhookDelivery, AuditTargetKindIntegrationConnection, AuditTargetKindProviderAccount, AuditTargetKindWorkspaceOauthApp, AuditTargetKindPost, AuditTargetKindScheduleQueue, AuditTargetKindScheduleQueueSkip, AuditTargetKindScheduleQueueBlackout, AuditTargetKindWorkspaceBilling, AuditTargetKindAdAccount, AuditTargetKindAdCampaign, AuditTargetKindAdChange, AuditTargetKindAdNativeCall, AuditTargetKindAdRule, AuditTargetKindAdOperation:
 		return json.Marshal(string(e))
 	}
 	return nil, fmt.Errorf("pubnio: invalid AuditTargetKind %q", string(e))
@@ -2759,7 +2791,7 @@ func (e *AuditTargetKind) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	switch AuditTargetKind(value) {
-	case AuditTargetKindWorkspace, AuditTargetKindWorkspaceMember, AuditTargetKindWorkspaceInvite, AuditTargetKindWorkspaceProfile, AuditTargetKindAPIKey, AuditTargetKindDeviceAuthorization, AuditTargetKindConversionDestination, AuditTargetKindWebhookEndpoint, AuditTargetKindWebhookDelivery, AuditTargetKindIntegrationConnection, AuditTargetKindProviderAccount, AuditTargetKindPost, AuditTargetKindScheduleQueue, AuditTargetKindScheduleQueueSkip, AuditTargetKindScheduleQueueBlackout, AuditTargetKindWorkspaceBilling, AuditTargetKindAdAccount, AuditTargetKindAdCampaign, AuditTargetKindAdChange, AuditTargetKindAdNativeCall, AuditTargetKindAdRule, AuditTargetKindAdOperation:
+	case AuditTargetKindWorkspace, AuditTargetKindWorkspaceMember, AuditTargetKindWorkspaceInvite, AuditTargetKindWorkspaceProfile, AuditTargetKindAPIKey, AuditTargetKindDeviceAuthorization, AuditTargetKindConversionDestination, AuditTargetKindWebhookEndpoint, AuditTargetKindWebhookDelivery, AuditTargetKindIntegrationConnection, AuditTargetKindProviderAccount, AuditTargetKindWorkspaceOauthApp, AuditTargetKindPost, AuditTargetKindScheduleQueue, AuditTargetKindScheduleQueueSkip, AuditTargetKindScheduleQueueBlackout, AuditTargetKindWorkspaceBilling, AuditTargetKindAdAccount, AuditTargetKindAdCampaign, AuditTargetKindAdChange, AuditTargetKindAdNativeCall, AuditTargetKindAdRule, AuditTargetKindAdOperation:
 		*e = AuditTargetKind(value)
 		return nil
 	}
@@ -3506,6 +3538,39 @@ func (e *Change) UnmarshalJSON(data []byte) error {
 		return nil
 	}
 	return fmt.Errorf("pubnio: invalid Change %q", value)
+}
+
+// Code is a PubNio API enum.
+type Code string
+
+const (
+	CodePlanRequired         Code = "plan_required"
+	CodeBillingInactive      Code = "billing_inactive"
+	CodeInsufficientCredit   Code = "insufficient_credit"
+	CodeSpendCapReached      Code = "spend_cap_reached"
+	CodeMediaProcessingLimit Code = "media_processing_limit"
+	CodeMediaProcessingBusy  Code = "media_processing_busy"
+)
+
+func (e Code) MarshalJSON() ([]byte, error) {
+	switch e {
+	case CodePlanRequired, CodeBillingInactive, CodeInsufficientCredit, CodeSpendCapReached, CodeMediaProcessingLimit, CodeMediaProcessingBusy:
+		return json.Marshal(string(e))
+	}
+	return nil, fmt.Errorf("pubnio: invalid Code %q", string(e))
+}
+
+func (e *Code) UnmarshalJSON(data []byte) error {
+	var value string
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	switch Code(value) {
+	case CodePlanRequired, CodeBillingInactive, CodeInsufficientCredit, CodeSpendCapReached, CodeMediaProcessingLimit, CodeMediaProcessingBusy:
+		*e = Code(value)
+		return nil
+	}
+	return fmt.Errorf("pubnio: invalid Code %q", value)
 }
 
 // CommentCreatedStatus is a PubNio API enum.
@@ -5679,6 +5744,35 @@ func (e *Font) UnmarshalJSON(data []byte) error {
 	return fmt.Errorf("pubnio: invalid Font %q", value)
 }
 
+// Framing is a PubNio API enum.
+type Framing string
+
+const (
+	FramingCrop Framing = "crop"
+	FramingPad  Framing = "pad"
+)
+
+func (e Framing) MarshalJSON() ([]byte, error) {
+	switch e {
+	case FramingCrop, FramingPad:
+		return json.Marshal(string(e))
+	}
+	return nil, fmt.Errorf("pubnio: invalid Framing %q", string(e))
+}
+
+func (e *Framing) UnmarshalJSON(data []byte) error {
+	var value string
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	switch Framing(value) {
+	case FramingCrop, FramingPad:
+		*e = Framing(value)
+		return nil
+	}
+	return fmt.Errorf("pubnio: invalid Framing %q", value)
+}
+
 // Freshness is a PubNio API enum.
 type Freshness string
 
@@ -6380,6 +6474,9 @@ const (
 	IssueProfilePublishingLimitPending Issue = "profile_publishing_limit_pending"
 	IssueAgentPublishingLimitPending   Issue = "agent_publishing_limit_pending"
 	IssueInsufficientCredit            Issue = "insufficient_credit"
+	IssuePlanRequired                  Issue = "plan_required"
+	IssueMediaProcessingLimit          Issue = "media_processing_limit"
+	IssueMediaProcessingBusy           Issue = "media_processing_busy"
 	IssueProviderRateLimited           Issue = "provider_rate_limited"
 	IssueProviderUnavailable           Issue = "provider_unavailable"
 	IssuePermissionMissing             Issue = "permission_missing"
@@ -6395,7 +6492,7 @@ const (
 
 func (e Issue) MarshalJSON() ([]byte, error) {
 	switch e {
-	case IssueAuthorizationChanged, IssueAPIKeyInvalid, IssueAccountNotReady, IssueCredentialUnavailable, IssueMediaPreparationFailed, IssueVideoCompressionFailed, IssueAudioUnavailable, IssueProviderRejected, IssuePinterestAccessTier, IssuePostRejected, IssueTiktokSettingsUnavailable, IssueTiktokSettingsNotAllowed, IssueTiktokProcessingFailed, IssueSubmissionUncertain, IssueConfirmationUnavailable, IssueBillingInactive, IssueSpendCapReached, IssueProfilePublishingLimitReached, IssueAgentPublishingLimitReached, IssueProfilePublishingLimitPending, IssueAgentPublishingLimitPending, IssueInsufficientCredit, IssueProviderRateLimited, IssueProviderUnavailable, IssuePermissionMissing, IssueTermAmbiguous, IssueMediaRejected, IssueMediaUploadUncertain, IssueChangedOnSite, IssueTrashNotSupported, IssueWordpressFinalizeRefused, IssueCategoryNotFound, IssueTagNotFound:
+	case IssueAuthorizationChanged, IssueAPIKeyInvalid, IssueAccountNotReady, IssueCredentialUnavailable, IssueMediaPreparationFailed, IssueVideoCompressionFailed, IssueAudioUnavailable, IssueProviderRejected, IssuePinterestAccessTier, IssuePostRejected, IssueTiktokSettingsUnavailable, IssueTiktokSettingsNotAllowed, IssueTiktokProcessingFailed, IssueSubmissionUncertain, IssueConfirmationUnavailable, IssueBillingInactive, IssueSpendCapReached, IssueProfilePublishingLimitReached, IssueAgentPublishingLimitReached, IssueProfilePublishingLimitPending, IssueAgentPublishingLimitPending, IssueInsufficientCredit, IssuePlanRequired, IssueMediaProcessingLimit, IssueMediaProcessingBusy, IssueProviderRateLimited, IssueProviderUnavailable, IssuePermissionMissing, IssueTermAmbiguous, IssueMediaRejected, IssueMediaUploadUncertain, IssueChangedOnSite, IssueTrashNotSupported, IssueWordpressFinalizeRefused, IssueCategoryNotFound, IssueTagNotFound:
 		return json.Marshal(string(e))
 	}
 	return nil, fmt.Errorf("pubnio: invalid Issue %q", string(e))
@@ -6407,7 +6504,7 @@ func (e *Issue) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	switch Issue(value) {
-	case IssueAuthorizationChanged, IssueAPIKeyInvalid, IssueAccountNotReady, IssueCredentialUnavailable, IssueMediaPreparationFailed, IssueVideoCompressionFailed, IssueAudioUnavailable, IssueProviderRejected, IssuePinterestAccessTier, IssuePostRejected, IssueTiktokSettingsUnavailable, IssueTiktokSettingsNotAllowed, IssueTiktokProcessingFailed, IssueSubmissionUncertain, IssueConfirmationUnavailable, IssueBillingInactive, IssueSpendCapReached, IssueProfilePublishingLimitReached, IssueAgentPublishingLimitReached, IssueProfilePublishingLimitPending, IssueAgentPublishingLimitPending, IssueInsufficientCredit, IssueProviderRateLimited, IssueProviderUnavailable, IssuePermissionMissing, IssueTermAmbiguous, IssueMediaRejected, IssueMediaUploadUncertain, IssueChangedOnSite, IssueTrashNotSupported, IssueWordpressFinalizeRefused, IssueCategoryNotFound, IssueTagNotFound:
+	case IssueAuthorizationChanged, IssueAPIKeyInvalid, IssueAccountNotReady, IssueCredentialUnavailable, IssueMediaPreparationFailed, IssueVideoCompressionFailed, IssueAudioUnavailable, IssueProviderRejected, IssuePinterestAccessTier, IssuePostRejected, IssueTiktokSettingsUnavailable, IssueTiktokSettingsNotAllowed, IssueTiktokProcessingFailed, IssueSubmissionUncertain, IssueConfirmationUnavailable, IssueBillingInactive, IssueSpendCapReached, IssueProfilePublishingLimitReached, IssueAgentPublishingLimitReached, IssueProfilePublishingLimitPending, IssueAgentPublishingLimitPending, IssueInsufficientCredit, IssuePlanRequired, IssueMediaProcessingLimit, IssueMediaProcessingBusy, IssueProviderRateLimited, IssueProviderUnavailable, IssuePermissionMissing, IssueTermAmbiguous, IssueMediaRejected, IssueMediaUploadUncertain, IssueChangedOnSite, IssueTrashNotSupported, IssueWordpressFinalizeRefused, IssueCategoryNotFound, IssueTagNotFound:
 		*e = Issue(value)
 		return nil
 	}
@@ -6815,6 +6912,37 @@ func (e *MatchKeys) UnmarshalJSON(data []byte) error {
 	return fmt.Errorf("pubnio: invalid MatchKeys %q", value)
 }
 
+// MediaAdaptationSummaryKind is a PubNio API enum.
+type MediaAdaptationSummaryKind string
+
+const (
+	MediaAdaptationSummaryKindReuse       MediaAdaptationSummaryKind = "reuse"
+	MediaAdaptationSummaryKindVideo       MediaAdaptationSummaryKind = "video"
+	MediaAdaptationSummaryKindLinkedinPdf MediaAdaptationSummaryKind = "linkedin_pdf"
+	MediaAdaptationSummaryKindBlocked     MediaAdaptationSummaryKind = "blocked"
+)
+
+func (e MediaAdaptationSummaryKind) MarshalJSON() ([]byte, error) {
+	switch e {
+	case MediaAdaptationSummaryKindReuse, MediaAdaptationSummaryKindVideo, MediaAdaptationSummaryKindLinkedinPdf, MediaAdaptationSummaryKindBlocked:
+		return json.Marshal(string(e))
+	}
+	return nil, fmt.Errorf("pubnio: invalid MediaAdaptationSummaryKind %q", string(e))
+}
+
+func (e *MediaAdaptationSummaryKind) UnmarshalJSON(data []byte) error {
+	var value string
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	switch MediaAdaptationSummaryKind(value) {
+	case MediaAdaptationSummaryKindReuse, MediaAdaptationSummaryKindVideo, MediaAdaptationSummaryKindLinkedinPdf, MediaAdaptationSummaryKindBlocked:
+		*e = MediaAdaptationSummaryKind(value)
+		return nil
+	}
+	return fmt.Errorf("pubnio: invalid MediaAdaptationSummaryKind %q", value)
+}
+
 // MediaIntakeIssueCode is a PubNio API enum.
 type MediaIntakeIssueCode string
 
@@ -6909,6 +7037,67 @@ func (e *MediaPreparationTargetAction) UnmarshalJSON(data []byte) error {
 	return fmt.Errorf("pubnio: invalid MediaPreparationTargetAction %q", value)
 }
 
+// MediaTransformationKind is a PubNio API enum.
+type MediaTransformationKind string
+
+const (
+	MediaTransformationKindVideoFraming MediaTransformationKind = "video_framing"
+	MediaTransformationKindVideoCover   MediaTransformationKind = "video_cover"
+	MediaTransformationKindLinkedinPdf  MediaTransformationKind = "linkedin_pdf"
+)
+
+func (e MediaTransformationKind) MarshalJSON() ([]byte, error) {
+	switch e {
+	case MediaTransformationKindVideoFraming, MediaTransformationKindVideoCover, MediaTransformationKindLinkedinPdf:
+		return json.Marshal(string(e))
+	}
+	return nil, fmt.Errorf("pubnio: invalid MediaTransformationKind %q", string(e))
+}
+
+func (e *MediaTransformationKind) UnmarshalJSON(data []byte) error {
+	var value string
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	switch MediaTransformationKind(value) {
+	case MediaTransformationKindVideoFraming, MediaTransformationKindVideoCover, MediaTransformationKindLinkedinPdf:
+		*e = MediaTransformationKind(value)
+		return nil
+	}
+	return fmt.Errorf("pubnio: invalid MediaTransformationKind %q", value)
+}
+
+// MediaTransformationMode is a PubNio API enum.
+type MediaTransformationMode string
+
+const (
+	MediaTransformationModeCrop   MediaTransformationMode = "crop"
+	MediaTransformationModePad    MediaTransformationMode = "pad"
+	MediaTransformationModeImage  MediaTransformationMode = "image"
+	MediaTransformationModeOffset MediaTransformationMode = "offset"
+)
+
+func (e MediaTransformationMode) MarshalJSON() ([]byte, error) {
+	switch e {
+	case MediaTransformationModeCrop, MediaTransformationModePad, MediaTransformationModeImage, MediaTransformationModeOffset:
+		return json.Marshal(string(e))
+	}
+	return nil, fmt.Errorf("pubnio: invalid MediaTransformationMode %q", string(e))
+}
+
+func (e *MediaTransformationMode) UnmarshalJSON(data []byte) error {
+	var value string
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	switch MediaTransformationMode(value) {
+	case MediaTransformationModeCrop, MediaTransformationModePad, MediaTransformationModeImage, MediaTransformationModeOffset:
+		*e = MediaTransformationMode(value)
+		return nil
+	}
+	return fmt.Errorf("pubnio: invalid MediaTransformationMode %q", value)
+}
+
 // MediaTypes is a PubNio API enum.
 type MediaTypes string
 
@@ -6949,11 +7138,12 @@ const (
 	MeterManagedAd        Meter = "managed_ad"
 	MeterInboxReply       Meter = "inbox_reply"
 	MeterAutomationRun    Meter = "automation_run"
+	MeterMediaProcessing  Meter = "media_processing"
 )
 
 func (e Meter) MarshalJSON() ([]byte, error) {
 	switch e {
-	case MeterConfirmedPublish, MeterXPassthrough, MeterXRead, MeterManagedAd, MeterInboxReply, MeterAutomationRun:
+	case MeterConfirmedPublish, MeterXPassthrough, MeterXRead, MeterManagedAd, MeterInboxReply, MeterAutomationRun, MeterMediaProcessing:
 		return json.Marshal(string(e))
 	}
 	return nil, fmt.Errorf("pubnio: invalid Meter %q", string(e))
@@ -6965,7 +7155,7 @@ func (e *Meter) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	switch Meter(value) {
-	case MeterConfirmedPublish, MeterXPassthrough, MeterXRead, MeterManagedAd, MeterInboxReply, MeterAutomationRun:
+	case MeterConfirmedPublish, MeterXPassthrough, MeterXRead, MeterManagedAd, MeterInboxReply, MeterAutomationRun, MeterMediaProcessing:
 		*e = Meter(value)
 		return nil
 	}
@@ -7201,35 +7391,6 @@ func (e *MissingCapabilities) UnmarshalJSON(data []byte) error {
 	return fmt.Errorf("pubnio: invalid MissingCapabilities %q", value)
 }
 
-// Mode is a PubNio API enum.
-type Mode string
-
-const (
-	ModeAutomatic Mode = "automatic"
-	ModeApproval  Mode = "approval"
-)
-
-func (e Mode) MarshalJSON() ([]byte, error) {
-	switch e {
-	case ModeAutomatic, ModeApproval:
-		return json.Marshal(string(e))
-	}
-	return nil, fmt.Errorf("pubnio: invalid Mode %q", string(e))
-}
-
-func (e *Mode) UnmarshalJSON(data []byte) error {
-	var value string
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	switch Mode(value) {
-	case ModeAutomatic, ModeApproval:
-		*e = Mode(value)
-		return nil
-	}
-	return fmt.Errorf("pubnio: invalid Mode %q", value)
-}
-
 // Model is a PubNio API enum.
 type Model string
 
@@ -7351,6 +7512,44 @@ func (e *NextStep) UnmarshalJSON(data []byte) error {
 		return nil
 	}
 	return fmt.Errorf("pubnio: invalid NextStep %q", value)
+}
+
+// OAuthAppProvider is a PubNio API enum.
+type OAuthAppProvider string
+
+const (
+	OAuthAppProviderFacebook       OAuthAppProvider = "facebook"
+	OAuthAppProviderInstagram      OAuthAppProvider = "instagram"
+	OAuthAppProviderLinkedin       OAuthAppProvider = "linkedin"
+	OAuthAppProviderPinterest      OAuthAppProvider = "pinterest"
+	OAuthAppProviderReddit         OAuthAppProvider = "reddit"
+	OAuthAppProviderSnapchat       OAuthAppProvider = "snapchat"
+	OAuthAppProviderTiktok         OAuthAppProvider = "tiktok"
+	OAuthAppProviderThreads        OAuthAppProvider = "threads"
+	OAuthAppProviderX              OAuthAppProvider = "x"
+	OAuthAppProviderYoutube        OAuthAppProvider = "youtube"
+	OAuthAppProviderGoogleBusiness OAuthAppProvider = "google_business"
+)
+
+func (e OAuthAppProvider) MarshalJSON() ([]byte, error) {
+	switch e {
+	case OAuthAppProviderFacebook, OAuthAppProviderInstagram, OAuthAppProviderLinkedin, OAuthAppProviderPinterest, OAuthAppProviderReddit, OAuthAppProviderSnapchat, OAuthAppProviderTiktok, OAuthAppProviderThreads, OAuthAppProviderX, OAuthAppProviderYoutube, OAuthAppProviderGoogleBusiness:
+		return json.Marshal(string(e))
+	}
+	return nil, fmt.Errorf("pubnio: invalid OAuthAppProvider %q", string(e))
+}
+
+func (e *OAuthAppProvider) UnmarshalJSON(data []byte) error {
+	var value string
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	switch OAuthAppProvider(value) {
+	case OAuthAppProviderFacebook, OAuthAppProviderInstagram, OAuthAppProviderLinkedin, OAuthAppProviderPinterest, OAuthAppProviderReddit, OAuthAppProviderSnapchat, OAuthAppProviderTiktok, OAuthAppProviderThreads, OAuthAppProviderX, OAuthAppProviderYoutube, OAuthAppProviderGoogleBusiness:
+		*e = OAuthAppProvider(value)
+		return nil
+	}
+	return fmt.Errorf("pubnio: invalid OAuthAppProvider %q", value)
 }
 
 // Objective is a PubNio API enum.
@@ -7839,36 +8038,6 @@ func (e *PostAnalyticsTargetState) UnmarshalJSON(data []byte) error {
 	return fmt.Errorf("pubnio: invalid PostAnalyticsTargetState %q", value)
 }
 
-// PostBillingEstimateBlockedCode is a PubNio API enum.
-type PostBillingEstimateBlockedCode string
-
-const (
-	PostBillingEstimateBlockedCodeInsufficientCredit PostBillingEstimateBlockedCode = "insufficient_credit"
-	PostBillingEstimateBlockedCodeSpendCapReached    PostBillingEstimateBlockedCode = "spend_cap_reached"
-	PostBillingEstimateBlockedCodeBillingInactive    PostBillingEstimateBlockedCode = "billing_inactive"
-)
-
-func (e PostBillingEstimateBlockedCode) MarshalJSON() ([]byte, error) {
-	switch e {
-	case PostBillingEstimateBlockedCodeInsufficientCredit, PostBillingEstimateBlockedCodeSpendCapReached, PostBillingEstimateBlockedCodeBillingInactive:
-		return json.Marshal(string(e))
-	}
-	return nil, fmt.Errorf("pubnio: invalid PostBillingEstimateBlockedCode %q", string(e))
-}
-
-func (e *PostBillingEstimateBlockedCode) UnmarshalJSON(data []byte) error {
-	var value string
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	switch PostBillingEstimateBlockedCode(value) {
-	case PostBillingEstimateBlockedCodeInsufficientCredit, PostBillingEstimateBlockedCodeSpendCapReached, PostBillingEstimateBlockedCodeBillingInactive:
-		*e = PostBillingEstimateBlockedCode(value)
-		return nil
-	}
-	return fmt.Errorf("pubnio: invalid PostBillingEstimateBlockedCode %q", value)
-}
-
 // PostChangeResult is a PubNio API enum.
 type PostChangeResult string
 
@@ -7940,6 +8109,7 @@ const (
 	PostIssueCodeTooManyMentions             PostIssueCode = "too_many_mentions"
 	PostIssueCodeTooManyLinks                PostIssueCode = "too_many_links"
 	PostIssueCodeMediaAspectRatio            PostIssueCode = "media_aspect_ratio"
+	PostIssueCodeMediaProcessingLimit        PostIssueCode = "media_processing_limit"
 	PostIssueCodeQueueAndTimeConflict        PostIssueCode = "queue_and_time_conflict"
 	PostIssueCodeQueueNotFound               PostIssueCode = "queue_not_found"
 	PostIssueCodeQueueUnavailable            PostIssueCode = "queue_unavailable"
@@ -7961,7 +8131,7 @@ const (
 
 func (e PostIssueCode) MarshalJSON() ([]byte, error) {
 	switch e {
-	case PostIssueCodeNoTargets, PostIssueCodeScheduleOutOfRange, PostIssueCodePublishingNotSupported, PostIssueCodePublishPermissionRequired, PostIssueCodeDuplicateTarget, PostIssueCodeMixedProfileTargets, PostIssueCodeAccountNotFound, PostIssueCodeProviderMismatch, PostIssueCodeAccountNotReady, PostIssueCodeAccountUnverified, PostIssueCodeCaptionTooLong, PostIssueCodeEmptyContent, PostIssueCodeMediaRequired, PostIssueCodeMediaUnresolved, PostIssueCodeMediaNotReady, PostIssueCodeMediaCount, PostIssueCodeMediaType, PostIssueCodeMediaMimeType, PostIssueCodeMediaTooLarge, PostIssueCodeMediaDuration, PostIssueCodeMediaUploadRequired, PostIssueCodeMediaUnverified, PostIssueCodeTranscode, PostIssueCodeSettingsConflict, PostIssueCodeTiktokPrivacyUnsupported, PostIssueCodeTiktokDisclosureRequired, PostIssueCodeTiktokUploadRequired, PostIssueCodeTooManyHashtags, PostIssueCodeTooManyMentions, PostIssueCodeTooManyLinks, PostIssueCodeMediaAspectRatio, PostIssueCodeQueueAndTimeConflict, PostIssueCodeQueueNotFound, PostIssueCodeQueueUnavailable, PostIssueCodeInvalidField, PostIssueCodeAccountAmbiguous, PostIssueCodeUnsupportedPlacement, PostIssueCodeScheduleRequired, PostIssueCodeSelectorRequired, PostIssueCodeSelectorConflict, PostIssueCodeDuplicateContent, PostIssueCodeDestinationsLocked, PostIssueCodeTitleRequired, PostIssueCodeTitleFromHeading, PostIssueCodeMediaAltMissing, PostIssueCodeMediaRejected, PostIssueCodePermissionMissing, PostIssueCodeAPIKeyExpiresBeforeSchedule:
+	case PostIssueCodeNoTargets, PostIssueCodeScheduleOutOfRange, PostIssueCodePublishingNotSupported, PostIssueCodePublishPermissionRequired, PostIssueCodeDuplicateTarget, PostIssueCodeMixedProfileTargets, PostIssueCodeAccountNotFound, PostIssueCodeProviderMismatch, PostIssueCodeAccountNotReady, PostIssueCodeAccountUnverified, PostIssueCodeCaptionTooLong, PostIssueCodeEmptyContent, PostIssueCodeMediaRequired, PostIssueCodeMediaUnresolved, PostIssueCodeMediaNotReady, PostIssueCodeMediaCount, PostIssueCodeMediaType, PostIssueCodeMediaMimeType, PostIssueCodeMediaTooLarge, PostIssueCodeMediaDuration, PostIssueCodeMediaUploadRequired, PostIssueCodeMediaUnverified, PostIssueCodeTranscode, PostIssueCodeSettingsConflict, PostIssueCodeTiktokPrivacyUnsupported, PostIssueCodeTiktokDisclosureRequired, PostIssueCodeTiktokUploadRequired, PostIssueCodeTooManyHashtags, PostIssueCodeTooManyMentions, PostIssueCodeTooManyLinks, PostIssueCodeMediaAspectRatio, PostIssueCodeMediaProcessingLimit, PostIssueCodeQueueAndTimeConflict, PostIssueCodeQueueNotFound, PostIssueCodeQueueUnavailable, PostIssueCodeInvalidField, PostIssueCodeAccountAmbiguous, PostIssueCodeUnsupportedPlacement, PostIssueCodeScheduleRequired, PostIssueCodeSelectorRequired, PostIssueCodeSelectorConflict, PostIssueCodeDuplicateContent, PostIssueCodeDestinationsLocked, PostIssueCodeTitleRequired, PostIssueCodeTitleFromHeading, PostIssueCodeMediaAltMissing, PostIssueCodeMediaRejected, PostIssueCodePermissionMissing, PostIssueCodeAPIKeyExpiresBeforeSchedule:
 		return json.Marshal(string(e))
 	}
 	return nil, fmt.Errorf("pubnio: invalid PostIssueCode %q", string(e))
@@ -7973,7 +8143,7 @@ func (e *PostIssueCode) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	switch PostIssueCode(value) {
-	case PostIssueCodeNoTargets, PostIssueCodeScheduleOutOfRange, PostIssueCodePublishingNotSupported, PostIssueCodePublishPermissionRequired, PostIssueCodeDuplicateTarget, PostIssueCodeMixedProfileTargets, PostIssueCodeAccountNotFound, PostIssueCodeProviderMismatch, PostIssueCodeAccountNotReady, PostIssueCodeAccountUnverified, PostIssueCodeCaptionTooLong, PostIssueCodeEmptyContent, PostIssueCodeMediaRequired, PostIssueCodeMediaUnresolved, PostIssueCodeMediaNotReady, PostIssueCodeMediaCount, PostIssueCodeMediaType, PostIssueCodeMediaMimeType, PostIssueCodeMediaTooLarge, PostIssueCodeMediaDuration, PostIssueCodeMediaUploadRequired, PostIssueCodeMediaUnverified, PostIssueCodeTranscode, PostIssueCodeSettingsConflict, PostIssueCodeTiktokPrivacyUnsupported, PostIssueCodeTiktokDisclosureRequired, PostIssueCodeTiktokUploadRequired, PostIssueCodeTooManyHashtags, PostIssueCodeTooManyMentions, PostIssueCodeTooManyLinks, PostIssueCodeMediaAspectRatio, PostIssueCodeQueueAndTimeConflict, PostIssueCodeQueueNotFound, PostIssueCodeQueueUnavailable, PostIssueCodeInvalidField, PostIssueCodeAccountAmbiguous, PostIssueCodeUnsupportedPlacement, PostIssueCodeScheduleRequired, PostIssueCodeSelectorRequired, PostIssueCodeSelectorConflict, PostIssueCodeDuplicateContent, PostIssueCodeDestinationsLocked, PostIssueCodeTitleRequired, PostIssueCodeTitleFromHeading, PostIssueCodeMediaAltMissing, PostIssueCodeMediaRejected, PostIssueCodePermissionMissing, PostIssueCodeAPIKeyExpiresBeforeSchedule:
+	case PostIssueCodeNoTargets, PostIssueCodeScheduleOutOfRange, PostIssueCodePublishingNotSupported, PostIssueCodePublishPermissionRequired, PostIssueCodeDuplicateTarget, PostIssueCodeMixedProfileTargets, PostIssueCodeAccountNotFound, PostIssueCodeProviderMismatch, PostIssueCodeAccountNotReady, PostIssueCodeAccountUnverified, PostIssueCodeCaptionTooLong, PostIssueCodeEmptyContent, PostIssueCodeMediaRequired, PostIssueCodeMediaUnresolved, PostIssueCodeMediaNotReady, PostIssueCodeMediaCount, PostIssueCodeMediaType, PostIssueCodeMediaMimeType, PostIssueCodeMediaTooLarge, PostIssueCodeMediaDuration, PostIssueCodeMediaUploadRequired, PostIssueCodeMediaUnverified, PostIssueCodeTranscode, PostIssueCodeSettingsConflict, PostIssueCodeTiktokPrivacyUnsupported, PostIssueCodeTiktokDisclosureRequired, PostIssueCodeTiktokUploadRequired, PostIssueCodeTooManyHashtags, PostIssueCodeTooManyMentions, PostIssueCodeTooManyLinks, PostIssueCodeMediaAspectRatio, PostIssueCodeMediaProcessingLimit, PostIssueCodeQueueAndTimeConflict, PostIssueCodeQueueNotFound, PostIssueCodeQueueUnavailable, PostIssueCodeInvalidField, PostIssueCodeAccountAmbiguous, PostIssueCodeUnsupportedPlacement, PostIssueCodeScheduleRequired, PostIssueCodeSelectorRequired, PostIssueCodeSelectorConflict, PostIssueCodeDuplicateContent, PostIssueCodeDestinationsLocked, PostIssueCodeTitleRequired, PostIssueCodeTitleFromHeading, PostIssueCodeMediaAltMissing, PostIssueCodeMediaRejected, PostIssueCodePermissionMissing, PostIssueCodeAPIKeyExpiresBeforeSchedule:
 		*e = PostIssueCode(value)
 		return nil
 	}
@@ -7990,6 +8160,7 @@ const (
 	PostProblemCodeInsufficientCredit    PostProblemCode = "insufficient_credit"
 	PostProblemCodeSpendCapReached       PostProblemCode = "spend_cap_reached"
 	PostProblemCodeBillingInactive       PostProblemCode = "billing_inactive"
+	PostProblemCodePlanRequired          PostProblemCode = "plan_required"
 	PostProblemCodeInvalidPublication    PostProblemCode = "invalid_publication"
 	PostProblemCodeDuplicateContent      PostProblemCode = "duplicate_content"
 	PostProblemCodeIdempotencyConflict   PostProblemCode = "idempotency_conflict"
@@ -7998,7 +8169,7 @@ const (
 
 func (e PostProblemCode) MarshalJSON() ([]byte, error) {
 	switch e {
-	case PostProblemCodeInvalidCursor, PostProblemCodeUnsupportedAPIVersion, PostProblemCodeQueueDefaultRequired, PostProblemCodeInsufficientCredit, PostProblemCodeSpendCapReached, PostProblemCodeBillingInactive, PostProblemCodeInvalidPublication, PostProblemCodeDuplicateContent, PostProblemCodeIdempotencyConflict, PostProblemCodeApprovalRequired:
+	case PostProblemCodeInvalidCursor, PostProblemCodeUnsupportedAPIVersion, PostProblemCodeQueueDefaultRequired, PostProblemCodeInsufficientCredit, PostProblemCodeSpendCapReached, PostProblemCodeBillingInactive, PostProblemCodePlanRequired, PostProblemCodeInvalidPublication, PostProblemCodeDuplicateContent, PostProblemCodeIdempotencyConflict, PostProblemCodeApprovalRequired:
 		return json.Marshal(string(e))
 	}
 	return nil, fmt.Errorf("pubnio: invalid PostProblemCode %q", string(e))
@@ -8010,11 +8181,45 @@ func (e *PostProblemCode) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	switch PostProblemCode(value) {
-	case PostProblemCodeInvalidCursor, PostProblemCodeUnsupportedAPIVersion, PostProblemCodeQueueDefaultRequired, PostProblemCodeInsufficientCredit, PostProblemCodeSpendCapReached, PostProblemCodeBillingInactive, PostProblemCodeInvalidPublication, PostProblemCodeDuplicateContent, PostProblemCodeIdempotencyConflict, PostProblemCodeApprovalRequired:
+	case PostProblemCodeInvalidCursor, PostProblemCodeUnsupportedAPIVersion, PostProblemCodeQueueDefaultRequired, PostProblemCodeInsufficientCredit, PostProblemCodeSpendCapReached, PostProblemCodeBillingInactive, PostProblemCodePlanRequired, PostProblemCodeInvalidPublication, PostProblemCodeDuplicateContent, PostProblemCodeIdempotencyConflict, PostProblemCodeApprovalRequired:
 		*e = PostProblemCode(value)
 		return nil
 	}
 	return fmt.Errorf("pubnio: invalid PostProblemCode %q", value)
+}
+
+// PostProblemEntitlement is a PubNio API enum.
+type PostProblemEntitlement string
+
+const (
+	PostProblemEntitlementAdsInsights         PostProblemEntitlement = "adsInsights"
+	PostProblemEntitlementAdsWrite            PostProblemEntitlement = "adsWrite"
+	PostProblemEntitlementAnalyticsHistory    PostProblemEntitlement = "analyticsHistory"
+	PostProblemEntitlementBrandedConnectPages PostProblemEntitlement = "brandedConnectPages"
+	PostProblemEntitlementOwnOAuthApps        PostProblemEntitlement = "ownOAuthApps"
+	PostProblemEntitlementWhatsapp            PostProblemEntitlement = "whatsapp"
+	PostProblemEntitlementAutoAdaptMedia      PostProblemEntitlement = "autoAdaptMedia"
+)
+
+func (e PostProblemEntitlement) MarshalJSON() ([]byte, error) {
+	switch e {
+	case PostProblemEntitlementAdsInsights, PostProblemEntitlementAdsWrite, PostProblemEntitlementAnalyticsHistory, PostProblemEntitlementBrandedConnectPages, PostProblemEntitlementOwnOAuthApps, PostProblemEntitlementWhatsapp, PostProblemEntitlementAutoAdaptMedia:
+		return json.Marshal(string(e))
+	}
+	return nil, fmt.Errorf("pubnio: invalid PostProblemEntitlement %q", string(e))
+}
+
+func (e *PostProblemEntitlement) UnmarshalJSON(data []byte) error {
+	var value string
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	switch PostProblemEntitlement(value) {
+	case PostProblemEntitlementAdsInsights, PostProblemEntitlementAdsWrite, PostProblemEntitlementAnalyticsHistory, PostProblemEntitlementBrandedConnectPages, PostProblemEntitlementOwnOAuthApps, PostProblemEntitlementWhatsapp, PostProblemEntitlementAutoAdaptMedia:
+		*e = PostProblemEntitlement(value)
+		return nil
+	}
+	return fmt.Errorf("pubnio: invalid PostProblemEntitlement %q", value)
 }
 
 // PostProblemIssuesCode is a PubNio API enum.
@@ -8065,6 +8270,7 @@ const (
 	PostProblemIssuesCodeTooManyMentions             PostProblemIssuesCode = "too_many_mentions"
 	PostProblemIssuesCodeTooManyLinks                PostProblemIssuesCode = "too_many_links"
 	PostProblemIssuesCodeMediaAspectRatio            PostProblemIssuesCode = "media_aspect_ratio"
+	PostProblemIssuesCodeMediaProcessingLimit        PostProblemIssuesCode = "media_processing_limit"
 	PostProblemIssuesCodeQueueNotFound               PostProblemIssuesCode = "queue_not_found"
 	PostProblemIssuesCodeQueueUnavailable            PostProblemIssuesCode = "queue_unavailable"
 	PostProblemIssuesCodeInvalidField                PostProblemIssuesCode = "invalid_field"
@@ -8085,7 +8291,7 @@ const (
 
 func (e PostProblemIssuesCode) MarshalJSON() ([]byte, error) {
 	switch e {
-	case PostProblemIssuesCodeInvalidTimezone, PostProblemIssuesCodeInvalidSlotTime, PostProblemIssuesCodeDuplicateSlot, PostProblemIssuesCodeTooManySlots, PostProblemIssuesCodeSlotGapTooShort, PostProblemIssuesCodeLimitAboveProviderDefault, PostProblemIssuesCodeQueueAccountMismatch, PostProblemIssuesCodeQueueAndTimeConflict, PostProblemIssuesCodeQueueArchived, PostProblemIssuesCodeStaleAssignment, PostProblemIssuesCodeOccurrenceInPast, PostProblemIssuesCodeOccurrenceOutsideHorizon, PostProblemIssuesCodeInvalidBlackoutRange, PostProblemIssuesCodeNoTargets, PostProblemIssuesCodeScheduleOutOfRange, PostProblemIssuesCodePublishingNotSupported, PostProblemIssuesCodePublishPermissionRequired, PostProblemIssuesCodeDuplicateTarget, PostProblemIssuesCodeMixedProfileTargets, PostProblemIssuesCodeAccountNotFound, PostProblemIssuesCodeProviderMismatch, PostProblemIssuesCodeAccountNotReady, PostProblemIssuesCodeAccountUnverified, PostProblemIssuesCodeCaptionTooLong, PostProblemIssuesCodeEmptyContent, PostProblemIssuesCodeMediaRequired, PostProblemIssuesCodeMediaUnresolved, PostProblemIssuesCodeMediaNotReady, PostProblemIssuesCodeMediaCount, PostProblemIssuesCodeMediaType, PostProblemIssuesCodeMediaMimeType, PostProblemIssuesCodeMediaTooLarge, PostProblemIssuesCodeMediaDuration, PostProblemIssuesCodeMediaUploadRequired, PostProblemIssuesCodeMediaUnverified, PostProblemIssuesCodeTranscode, PostProblemIssuesCodeSettingsConflict, PostProblemIssuesCodeTiktokPrivacyUnsupported, PostProblemIssuesCodeTiktokDisclosureRequired, PostProblemIssuesCodeTiktokUploadRequired, PostProblemIssuesCodeTooManyHashtags, PostProblemIssuesCodeTooManyMentions, PostProblemIssuesCodeTooManyLinks, PostProblemIssuesCodeMediaAspectRatio, PostProblemIssuesCodeQueueNotFound, PostProblemIssuesCodeQueueUnavailable, PostProblemIssuesCodeInvalidField, PostProblemIssuesCodeAccountAmbiguous, PostProblemIssuesCodeUnsupportedPlacement, PostProblemIssuesCodeScheduleRequired, PostProblemIssuesCodeSelectorRequired, PostProblemIssuesCodeSelectorConflict, PostProblemIssuesCodeDuplicateContent, PostProblemIssuesCodeDestinationsLocked, PostProblemIssuesCodeTitleRequired, PostProblemIssuesCodeTitleFromHeading, PostProblemIssuesCodeMediaAltMissing, PostProblemIssuesCodeMediaRejected, PostProblemIssuesCodePermissionMissing, PostProblemIssuesCodeAPIKeyExpiresBeforeSchedule:
+	case PostProblemIssuesCodeInvalidTimezone, PostProblemIssuesCodeInvalidSlotTime, PostProblemIssuesCodeDuplicateSlot, PostProblemIssuesCodeTooManySlots, PostProblemIssuesCodeSlotGapTooShort, PostProblemIssuesCodeLimitAboveProviderDefault, PostProblemIssuesCodeQueueAccountMismatch, PostProblemIssuesCodeQueueAndTimeConflict, PostProblemIssuesCodeQueueArchived, PostProblemIssuesCodeStaleAssignment, PostProblemIssuesCodeOccurrenceInPast, PostProblemIssuesCodeOccurrenceOutsideHorizon, PostProblemIssuesCodeInvalidBlackoutRange, PostProblemIssuesCodeNoTargets, PostProblemIssuesCodeScheduleOutOfRange, PostProblemIssuesCodePublishingNotSupported, PostProblemIssuesCodePublishPermissionRequired, PostProblemIssuesCodeDuplicateTarget, PostProblemIssuesCodeMixedProfileTargets, PostProblemIssuesCodeAccountNotFound, PostProblemIssuesCodeProviderMismatch, PostProblemIssuesCodeAccountNotReady, PostProblemIssuesCodeAccountUnverified, PostProblemIssuesCodeCaptionTooLong, PostProblemIssuesCodeEmptyContent, PostProblemIssuesCodeMediaRequired, PostProblemIssuesCodeMediaUnresolved, PostProblemIssuesCodeMediaNotReady, PostProblemIssuesCodeMediaCount, PostProblemIssuesCodeMediaType, PostProblemIssuesCodeMediaMimeType, PostProblemIssuesCodeMediaTooLarge, PostProblemIssuesCodeMediaDuration, PostProblemIssuesCodeMediaUploadRequired, PostProblemIssuesCodeMediaUnverified, PostProblemIssuesCodeTranscode, PostProblemIssuesCodeSettingsConflict, PostProblemIssuesCodeTiktokPrivacyUnsupported, PostProblemIssuesCodeTiktokDisclosureRequired, PostProblemIssuesCodeTiktokUploadRequired, PostProblemIssuesCodeTooManyHashtags, PostProblemIssuesCodeTooManyMentions, PostProblemIssuesCodeTooManyLinks, PostProblemIssuesCodeMediaAspectRatio, PostProblemIssuesCodeMediaProcessingLimit, PostProblemIssuesCodeQueueNotFound, PostProblemIssuesCodeQueueUnavailable, PostProblemIssuesCodeInvalidField, PostProblemIssuesCodeAccountAmbiguous, PostProblemIssuesCodeUnsupportedPlacement, PostProblemIssuesCodeScheduleRequired, PostProblemIssuesCodeSelectorRequired, PostProblemIssuesCodeSelectorConflict, PostProblemIssuesCodeDuplicateContent, PostProblemIssuesCodeDestinationsLocked, PostProblemIssuesCodeTitleRequired, PostProblemIssuesCodeTitleFromHeading, PostProblemIssuesCodeMediaAltMissing, PostProblemIssuesCodeMediaRejected, PostProblemIssuesCodePermissionMissing, PostProblemIssuesCodeAPIKeyExpiresBeforeSchedule:
 		return json.Marshal(string(e))
 	}
 	return nil, fmt.Errorf("pubnio: invalid PostProblemIssuesCode %q", string(e))
@@ -8097,7 +8303,7 @@ func (e *PostProblemIssuesCode) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	switch PostProblemIssuesCode(value) {
-	case PostProblemIssuesCodeInvalidTimezone, PostProblemIssuesCodeInvalidSlotTime, PostProblemIssuesCodeDuplicateSlot, PostProblemIssuesCodeTooManySlots, PostProblemIssuesCodeSlotGapTooShort, PostProblemIssuesCodeLimitAboveProviderDefault, PostProblemIssuesCodeQueueAccountMismatch, PostProblemIssuesCodeQueueAndTimeConflict, PostProblemIssuesCodeQueueArchived, PostProblemIssuesCodeStaleAssignment, PostProblemIssuesCodeOccurrenceInPast, PostProblemIssuesCodeOccurrenceOutsideHorizon, PostProblemIssuesCodeInvalidBlackoutRange, PostProblemIssuesCodeNoTargets, PostProblemIssuesCodeScheduleOutOfRange, PostProblemIssuesCodePublishingNotSupported, PostProblemIssuesCodePublishPermissionRequired, PostProblemIssuesCodeDuplicateTarget, PostProblemIssuesCodeMixedProfileTargets, PostProblemIssuesCodeAccountNotFound, PostProblemIssuesCodeProviderMismatch, PostProblemIssuesCodeAccountNotReady, PostProblemIssuesCodeAccountUnverified, PostProblemIssuesCodeCaptionTooLong, PostProblemIssuesCodeEmptyContent, PostProblemIssuesCodeMediaRequired, PostProblemIssuesCodeMediaUnresolved, PostProblemIssuesCodeMediaNotReady, PostProblemIssuesCodeMediaCount, PostProblemIssuesCodeMediaType, PostProblemIssuesCodeMediaMimeType, PostProblemIssuesCodeMediaTooLarge, PostProblemIssuesCodeMediaDuration, PostProblemIssuesCodeMediaUploadRequired, PostProblemIssuesCodeMediaUnverified, PostProblemIssuesCodeTranscode, PostProblemIssuesCodeSettingsConflict, PostProblemIssuesCodeTiktokPrivacyUnsupported, PostProblemIssuesCodeTiktokDisclosureRequired, PostProblemIssuesCodeTiktokUploadRequired, PostProblemIssuesCodeTooManyHashtags, PostProblemIssuesCodeTooManyMentions, PostProblemIssuesCodeTooManyLinks, PostProblemIssuesCodeMediaAspectRatio, PostProblemIssuesCodeQueueNotFound, PostProblemIssuesCodeQueueUnavailable, PostProblemIssuesCodeInvalidField, PostProblemIssuesCodeAccountAmbiguous, PostProblemIssuesCodeUnsupportedPlacement, PostProblemIssuesCodeScheduleRequired, PostProblemIssuesCodeSelectorRequired, PostProblemIssuesCodeSelectorConflict, PostProblemIssuesCodeDuplicateContent, PostProblemIssuesCodeDestinationsLocked, PostProblemIssuesCodeTitleRequired, PostProblemIssuesCodeTitleFromHeading, PostProblemIssuesCodeMediaAltMissing, PostProblemIssuesCodeMediaRejected, PostProblemIssuesCodePermissionMissing, PostProblemIssuesCodeAPIKeyExpiresBeforeSchedule:
+	case PostProblemIssuesCodeInvalidTimezone, PostProblemIssuesCodeInvalidSlotTime, PostProblemIssuesCodeDuplicateSlot, PostProblemIssuesCodeTooManySlots, PostProblemIssuesCodeSlotGapTooShort, PostProblemIssuesCodeLimitAboveProviderDefault, PostProblemIssuesCodeQueueAccountMismatch, PostProblemIssuesCodeQueueAndTimeConflict, PostProblemIssuesCodeQueueArchived, PostProblemIssuesCodeStaleAssignment, PostProblemIssuesCodeOccurrenceInPast, PostProblemIssuesCodeOccurrenceOutsideHorizon, PostProblemIssuesCodeInvalidBlackoutRange, PostProblemIssuesCodeNoTargets, PostProblemIssuesCodeScheduleOutOfRange, PostProblemIssuesCodePublishingNotSupported, PostProblemIssuesCodePublishPermissionRequired, PostProblemIssuesCodeDuplicateTarget, PostProblemIssuesCodeMixedProfileTargets, PostProblemIssuesCodeAccountNotFound, PostProblemIssuesCodeProviderMismatch, PostProblemIssuesCodeAccountNotReady, PostProblemIssuesCodeAccountUnverified, PostProblemIssuesCodeCaptionTooLong, PostProblemIssuesCodeEmptyContent, PostProblemIssuesCodeMediaRequired, PostProblemIssuesCodeMediaUnresolved, PostProblemIssuesCodeMediaNotReady, PostProblemIssuesCodeMediaCount, PostProblemIssuesCodeMediaType, PostProblemIssuesCodeMediaMimeType, PostProblemIssuesCodeMediaTooLarge, PostProblemIssuesCodeMediaDuration, PostProblemIssuesCodeMediaUploadRequired, PostProblemIssuesCodeMediaUnverified, PostProblemIssuesCodeTranscode, PostProblemIssuesCodeSettingsConflict, PostProblemIssuesCodeTiktokPrivacyUnsupported, PostProblemIssuesCodeTiktokDisclosureRequired, PostProblemIssuesCodeTiktokUploadRequired, PostProblemIssuesCodeTooManyHashtags, PostProblemIssuesCodeTooManyMentions, PostProblemIssuesCodeTooManyLinks, PostProblemIssuesCodeMediaAspectRatio, PostProblemIssuesCodeMediaProcessingLimit, PostProblemIssuesCodeQueueNotFound, PostProblemIssuesCodeQueueUnavailable, PostProblemIssuesCodeInvalidField, PostProblemIssuesCodeAccountAmbiguous, PostProblemIssuesCodeUnsupportedPlacement, PostProblemIssuesCodeScheduleRequired, PostProblemIssuesCodeSelectorRequired, PostProblemIssuesCodeSelectorConflict, PostProblemIssuesCodeDuplicateContent, PostProblemIssuesCodeDestinationsLocked, PostProblemIssuesCodeTitleRequired, PostProblemIssuesCodeTitleFromHeading, PostProblemIssuesCodeMediaAltMissing, PostProblemIssuesCodeMediaRejected, PostProblemIssuesCodePermissionMissing, PostProblemIssuesCodeAPIKeyExpiresBeforeSchedule:
 		*e = PostProblemIssuesCode(value)
 		return nil
 	}
@@ -8160,6 +8366,7 @@ const (
 	PostProblemTitleInsufficientPrepaidCredit   PostProblemTitle = "Insufficient prepaid credit"
 	PostProblemTitleMonthlySpendCapReached      PostProblemTitle = "Monthly spend cap reached"
 	PostProblemTitleWorkspaceBillingIsInactive  PostProblemTitle = "Workspace billing is inactive"
+	PostProblemTitlePlanUpgradeRequired         PostProblemTitle = "Plan upgrade required"
 	PostProblemTitleInvalidPublication          PostProblemTitle = "Invalid publication"
 	PostProblemTitleDestinationAlreadySubmitted PostProblemTitle = "Destination already submitted"
 	PostProblemTitleDuplicateContent            PostProblemTitle = "Duplicate content"
@@ -8170,7 +8377,7 @@ const (
 
 func (e PostProblemTitle) MarshalJSON() ([]byte, error) {
 	switch e {
-	case PostProblemTitleNotFound, PostProblemTitleConflict, PostProblemTitleServiceUnavailable, PostProblemTitleInvalidCursor, PostProblemTitleUnsupportedAPIVersion, PostProblemTitleProviderPermissionRequired, PostProblemTitleProviderReconnectRequired, PostProblemTitleProviderRateLimited, PostProblemTitleProviderUnavailable, PostProblemTitleCapabilityUnsupported, PostProblemTitleCapabilityUnverified, PostProblemTitleQueueNotFound, PostProblemTitleQueueAlreadyExists, PostProblemTitleQueueDefaultRequired, PostProblemTitleQueueVersionChanged, PostProblemTitleQueueUnavailable, PostProblemTitleQueueCapacityReached, PostProblemTitleNoQueueSlotAvailable, PostProblemTitleQueueSlotConflict, PostProblemTitleInvalidQueue, PostProblemTitleScheduleRangeTooWide, PostProblemTitleInsufficientPrepaidCredit, PostProblemTitleMonthlySpendCapReached, PostProblemTitleWorkspaceBillingIsInactive, PostProblemTitleInvalidPublication, PostProblemTitleDestinationAlreadySubmitted, PostProblemTitleDuplicateContent, PostProblemTitleIdempotencyKeyAlreadyUsed, PostProblemTitlePostRevisionChanged, PostProblemTitleApprovalRequired:
+	case PostProblemTitleNotFound, PostProblemTitleConflict, PostProblemTitleServiceUnavailable, PostProblemTitleInvalidCursor, PostProblemTitleUnsupportedAPIVersion, PostProblemTitleProviderPermissionRequired, PostProblemTitleProviderReconnectRequired, PostProblemTitleProviderRateLimited, PostProblemTitleProviderUnavailable, PostProblemTitleCapabilityUnsupported, PostProblemTitleCapabilityUnverified, PostProblemTitleQueueNotFound, PostProblemTitleQueueAlreadyExists, PostProblemTitleQueueDefaultRequired, PostProblemTitleQueueVersionChanged, PostProblemTitleQueueUnavailable, PostProblemTitleQueueCapacityReached, PostProblemTitleNoQueueSlotAvailable, PostProblemTitleQueueSlotConflict, PostProblemTitleInvalidQueue, PostProblemTitleScheduleRangeTooWide, PostProblemTitleInsufficientPrepaidCredit, PostProblemTitleMonthlySpendCapReached, PostProblemTitleWorkspaceBillingIsInactive, PostProblemTitlePlanUpgradeRequired, PostProblemTitleInvalidPublication, PostProblemTitleDestinationAlreadySubmitted, PostProblemTitleDuplicateContent, PostProblemTitleIdempotencyKeyAlreadyUsed, PostProblemTitlePostRevisionChanged, PostProblemTitleApprovalRequired:
 		return json.Marshal(string(e))
 	}
 	return nil, fmt.Errorf("pubnio: invalid PostProblemTitle %q", string(e))
@@ -8182,7 +8389,7 @@ func (e *PostProblemTitle) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	switch PostProblemTitle(value) {
-	case PostProblemTitleNotFound, PostProblemTitleConflict, PostProblemTitleServiceUnavailable, PostProblemTitleInvalidCursor, PostProblemTitleUnsupportedAPIVersion, PostProblemTitleProviderPermissionRequired, PostProblemTitleProviderReconnectRequired, PostProblemTitleProviderRateLimited, PostProblemTitleProviderUnavailable, PostProblemTitleCapabilityUnsupported, PostProblemTitleCapabilityUnverified, PostProblemTitleQueueNotFound, PostProblemTitleQueueAlreadyExists, PostProblemTitleQueueDefaultRequired, PostProblemTitleQueueVersionChanged, PostProblemTitleQueueUnavailable, PostProblemTitleQueueCapacityReached, PostProblemTitleNoQueueSlotAvailable, PostProblemTitleQueueSlotConflict, PostProblemTitleInvalidQueue, PostProblemTitleScheduleRangeTooWide, PostProblemTitleInsufficientPrepaidCredit, PostProblemTitleMonthlySpendCapReached, PostProblemTitleWorkspaceBillingIsInactive, PostProblemTitleInvalidPublication, PostProblemTitleDestinationAlreadySubmitted, PostProblemTitleDuplicateContent, PostProblemTitleIdempotencyKeyAlreadyUsed, PostProblemTitlePostRevisionChanged, PostProblemTitleApprovalRequired:
+	case PostProblemTitleNotFound, PostProblemTitleConflict, PostProblemTitleServiceUnavailable, PostProblemTitleInvalidCursor, PostProblemTitleUnsupportedAPIVersion, PostProblemTitleProviderPermissionRequired, PostProblemTitleProviderReconnectRequired, PostProblemTitleProviderRateLimited, PostProblemTitleProviderUnavailable, PostProblemTitleCapabilityUnsupported, PostProblemTitleCapabilityUnverified, PostProblemTitleQueueNotFound, PostProblemTitleQueueAlreadyExists, PostProblemTitleQueueDefaultRequired, PostProblemTitleQueueVersionChanged, PostProblemTitleQueueUnavailable, PostProblemTitleQueueCapacityReached, PostProblemTitleNoQueueSlotAvailable, PostProblemTitleQueueSlotConflict, PostProblemTitleInvalidQueue, PostProblemTitleScheduleRangeTooWide, PostProblemTitleInsufficientPrepaidCredit, PostProblemTitleMonthlySpendCapReached, PostProblemTitleWorkspaceBillingIsInactive, PostProblemTitlePlanUpgradeRequired, PostProblemTitleInvalidPublication, PostProblemTitleDestinationAlreadySubmitted, PostProblemTitleDuplicateContent, PostProblemTitleIdempotencyKeyAlreadyUsed, PostProblemTitlePostRevisionChanged, PostProblemTitleApprovalRequired:
 		*e = PostProblemTitle(value)
 		return nil
 	}
@@ -8217,6 +8424,7 @@ const (
 	PostProblemTypeHTTPSPubnioComDocsProblemsInsufficientCredit          PostProblemType = "https://pubnio.com/docs/problems/insufficient-credit/"
 	PostProblemTypeHTTPSPubnioComDocsProblemsSpendCapReached             PostProblemType = "https://pubnio.com/docs/problems/spend-cap-reached/"
 	PostProblemTypeHTTPSPubnioComDocsProblemsBillingInactive             PostProblemType = "https://pubnio.com/docs/problems/billing-inactive/"
+	PostProblemTypeHTTPSPubnioComDocsProblemsPlanRequired                PostProblemType = "https://pubnio.com/docs/problems/plan-required/"
 	PostProblemTypeHTTPSPubnioComDocsProblemsInvalidPublication          PostProblemType = "https://pubnio.com/docs/problems/invalid-publication/"
 	PostProblemTypeHTTPSPubnioComDocsProblemsDestinationAlreadySubmitted PostProblemType = "https://pubnio.com/docs/problems/destination-already-submitted/"
 	PostProblemTypeHTTPSPubnioComDocsProblemsDuplicateContent            PostProblemType = "https://pubnio.com/docs/problems/duplicate-content/"
@@ -8227,7 +8435,7 @@ const (
 
 func (e PostProblemType) MarshalJSON() ([]byte, error) {
 	switch e {
-	case PostProblemTypeHTTPSPubnioComDocsProblemsNotFound, PostProblemTypeHTTPSPubnioComDocsProblemsConflict, PostProblemTypeHTTPSPubnioComDocsProblemsUnavailable, PostProblemTypeHTTPSPubnioComDocsProblemsInvalidCursor, PostProblemTypeHTTPSPubnioComDocsProblemsUnsupportedAPIVersion, PostProblemTypeHTTPSPubnioComDocsProblemsProviderPermissionRequired, PostProblemTypeHTTPSPubnioComDocsProblemsProviderReconnectRequired, PostProblemTypeHTTPSPubnioComDocsProblemsProviderRateLimited, PostProblemTypeHTTPSPubnioComDocsProblemsProviderUnavailable, PostProblemTypeHTTPSPubnioComDocsProblemsCapabilityUnsupported, PostProblemTypeHTTPSPubnioComDocsProblemsCapabilityUnverified, PostProblemTypeHTTPSPubnioComDocsProblemsQueueNotFound, PostProblemTypeHTTPSPubnioComDocsProblemsQueueAlreadyExists, PostProblemTypeHTTPSPubnioComDocsProblemsQueueDefaultRequired, PostProblemTypeHTTPSPubnioComDocsProblemsQueueVersionConflict, PostProblemTypeHTTPSPubnioComDocsProblemsQueueUnavailable, PostProblemTypeHTTPSPubnioComDocsProblemsQueueCapacityReached, PostProblemTypeHTTPSPubnioComDocsProblemsQueueNoSlotAvailable, PostProblemTypeHTTPSPubnioComDocsProblemsQueueSlotConflict, PostProblemTypeHTTPSPubnioComDocsProblemsInvalidQueue, PostProblemTypeHTTPSPubnioComDocsProblemsScheduleRangeTooWide, PostProblemTypeHTTPSPubnioComDocsProblemsInsufficientCredit, PostProblemTypeHTTPSPubnioComDocsProblemsSpendCapReached, PostProblemTypeHTTPSPubnioComDocsProblemsBillingInactive, PostProblemTypeHTTPSPubnioComDocsProblemsInvalidPublication, PostProblemTypeHTTPSPubnioComDocsProblemsDestinationAlreadySubmitted, PostProblemTypeHTTPSPubnioComDocsProblemsDuplicateContent, PostProblemTypeHTTPSPubnioComDocsProblemsIdempotencyConflict, PostProblemTypeHTTPSPubnioComDocsProblemsPostRevisionConflict, PostProblemTypeHTTPSPubnioComDocsProblemsApprovalRequired:
+	case PostProblemTypeHTTPSPubnioComDocsProblemsNotFound, PostProblemTypeHTTPSPubnioComDocsProblemsConflict, PostProblemTypeHTTPSPubnioComDocsProblemsUnavailable, PostProblemTypeHTTPSPubnioComDocsProblemsInvalidCursor, PostProblemTypeHTTPSPubnioComDocsProblemsUnsupportedAPIVersion, PostProblemTypeHTTPSPubnioComDocsProblemsProviderPermissionRequired, PostProblemTypeHTTPSPubnioComDocsProblemsProviderReconnectRequired, PostProblemTypeHTTPSPubnioComDocsProblemsProviderRateLimited, PostProblemTypeHTTPSPubnioComDocsProblemsProviderUnavailable, PostProblemTypeHTTPSPubnioComDocsProblemsCapabilityUnsupported, PostProblemTypeHTTPSPubnioComDocsProblemsCapabilityUnverified, PostProblemTypeHTTPSPubnioComDocsProblemsQueueNotFound, PostProblemTypeHTTPSPubnioComDocsProblemsQueueAlreadyExists, PostProblemTypeHTTPSPubnioComDocsProblemsQueueDefaultRequired, PostProblemTypeHTTPSPubnioComDocsProblemsQueueVersionConflict, PostProblemTypeHTTPSPubnioComDocsProblemsQueueUnavailable, PostProblemTypeHTTPSPubnioComDocsProblemsQueueCapacityReached, PostProblemTypeHTTPSPubnioComDocsProblemsQueueNoSlotAvailable, PostProblemTypeHTTPSPubnioComDocsProblemsQueueSlotConflict, PostProblemTypeHTTPSPubnioComDocsProblemsInvalidQueue, PostProblemTypeHTTPSPubnioComDocsProblemsScheduleRangeTooWide, PostProblemTypeHTTPSPubnioComDocsProblemsInsufficientCredit, PostProblemTypeHTTPSPubnioComDocsProblemsSpendCapReached, PostProblemTypeHTTPSPubnioComDocsProblemsBillingInactive, PostProblemTypeHTTPSPubnioComDocsProblemsPlanRequired, PostProblemTypeHTTPSPubnioComDocsProblemsInvalidPublication, PostProblemTypeHTTPSPubnioComDocsProblemsDestinationAlreadySubmitted, PostProblemTypeHTTPSPubnioComDocsProblemsDuplicateContent, PostProblemTypeHTTPSPubnioComDocsProblemsIdempotencyConflict, PostProblemTypeHTTPSPubnioComDocsProblemsPostRevisionConflict, PostProblemTypeHTTPSPubnioComDocsProblemsApprovalRequired:
 		return json.Marshal(string(e))
 	}
 	return nil, fmt.Errorf("pubnio: invalid PostProblemType %q", string(e))
@@ -8239,7 +8447,7 @@ func (e *PostProblemType) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	switch PostProblemType(value) {
-	case PostProblemTypeHTTPSPubnioComDocsProblemsNotFound, PostProblemTypeHTTPSPubnioComDocsProblemsConflict, PostProblemTypeHTTPSPubnioComDocsProblemsUnavailable, PostProblemTypeHTTPSPubnioComDocsProblemsInvalidCursor, PostProblemTypeHTTPSPubnioComDocsProblemsUnsupportedAPIVersion, PostProblemTypeHTTPSPubnioComDocsProblemsProviderPermissionRequired, PostProblemTypeHTTPSPubnioComDocsProblemsProviderReconnectRequired, PostProblemTypeHTTPSPubnioComDocsProblemsProviderRateLimited, PostProblemTypeHTTPSPubnioComDocsProblemsProviderUnavailable, PostProblemTypeHTTPSPubnioComDocsProblemsCapabilityUnsupported, PostProblemTypeHTTPSPubnioComDocsProblemsCapabilityUnverified, PostProblemTypeHTTPSPubnioComDocsProblemsQueueNotFound, PostProblemTypeHTTPSPubnioComDocsProblemsQueueAlreadyExists, PostProblemTypeHTTPSPubnioComDocsProblemsQueueDefaultRequired, PostProblemTypeHTTPSPubnioComDocsProblemsQueueVersionConflict, PostProblemTypeHTTPSPubnioComDocsProblemsQueueUnavailable, PostProblemTypeHTTPSPubnioComDocsProblemsQueueCapacityReached, PostProblemTypeHTTPSPubnioComDocsProblemsQueueNoSlotAvailable, PostProblemTypeHTTPSPubnioComDocsProblemsQueueSlotConflict, PostProblemTypeHTTPSPubnioComDocsProblemsInvalidQueue, PostProblemTypeHTTPSPubnioComDocsProblemsScheduleRangeTooWide, PostProblemTypeHTTPSPubnioComDocsProblemsInsufficientCredit, PostProblemTypeHTTPSPubnioComDocsProblemsSpendCapReached, PostProblemTypeHTTPSPubnioComDocsProblemsBillingInactive, PostProblemTypeHTTPSPubnioComDocsProblemsInvalidPublication, PostProblemTypeHTTPSPubnioComDocsProblemsDestinationAlreadySubmitted, PostProblemTypeHTTPSPubnioComDocsProblemsDuplicateContent, PostProblemTypeHTTPSPubnioComDocsProblemsIdempotencyConflict, PostProblemTypeHTTPSPubnioComDocsProblemsPostRevisionConflict, PostProblemTypeHTTPSPubnioComDocsProblemsApprovalRequired:
+	case PostProblemTypeHTTPSPubnioComDocsProblemsNotFound, PostProblemTypeHTTPSPubnioComDocsProblemsConflict, PostProblemTypeHTTPSPubnioComDocsProblemsUnavailable, PostProblemTypeHTTPSPubnioComDocsProblemsInvalidCursor, PostProblemTypeHTTPSPubnioComDocsProblemsUnsupportedAPIVersion, PostProblemTypeHTTPSPubnioComDocsProblemsProviderPermissionRequired, PostProblemTypeHTTPSPubnioComDocsProblemsProviderReconnectRequired, PostProblemTypeHTTPSPubnioComDocsProblemsProviderRateLimited, PostProblemTypeHTTPSPubnioComDocsProblemsProviderUnavailable, PostProblemTypeHTTPSPubnioComDocsProblemsCapabilityUnsupported, PostProblemTypeHTTPSPubnioComDocsProblemsCapabilityUnverified, PostProblemTypeHTTPSPubnioComDocsProblemsQueueNotFound, PostProblemTypeHTTPSPubnioComDocsProblemsQueueAlreadyExists, PostProblemTypeHTTPSPubnioComDocsProblemsQueueDefaultRequired, PostProblemTypeHTTPSPubnioComDocsProblemsQueueVersionConflict, PostProblemTypeHTTPSPubnioComDocsProblemsQueueUnavailable, PostProblemTypeHTTPSPubnioComDocsProblemsQueueCapacityReached, PostProblemTypeHTTPSPubnioComDocsProblemsQueueNoSlotAvailable, PostProblemTypeHTTPSPubnioComDocsProblemsQueueSlotConflict, PostProblemTypeHTTPSPubnioComDocsProblemsInvalidQueue, PostProblemTypeHTTPSPubnioComDocsProblemsScheduleRangeTooWide, PostProblemTypeHTTPSPubnioComDocsProblemsInsufficientCredit, PostProblemTypeHTTPSPubnioComDocsProblemsSpendCapReached, PostProblemTypeHTTPSPubnioComDocsProblemsBillingInactive, PostProblemTypeHTTPSPubnioComDocsProblemsPlanRequired, PostProblemTypeHTTPSPubnioComDocsProblemsInvalidPublication, PostProblemTypeHTTPSPubnioComDocsProblemsDestinationAlreadySubmitted, PostProblemTypeHTTPSPubnioComDocsProblemsDuplicateContent, PostProblemTypeHTTPSPubnioComDocsProblemsIdempotencyConflict, PostProblemTypeHTTPSPubnioComDocsProblemsPostRevisionConflict, PostProblemTypeHTTPSPubnioComDocsProblemsApprovalRequired:
 		*e = PostProblemType(value)
 		return nil
 	}
@@ -8749,18 +8957,20 @@ func (e *Readiness) UnmarshalJSON(data []byte) error {
 type Reasons string
 
 const (
-	ReasonsContainer  Reasons = "container"
-	ReasonsVideoCodec Reasons = "video_codec"
-	ReasonsAudioCodec Reasons = "audio_codec"
-	ReasonsDimensions Reasons = "dimensions"
-	ReasonsFrameRate  Reasons = "frame_rate"
-	ReasonsSize       Reasons = "size"
-	ReasonsMute       Reasons = "mute"
+	ReasonsContainer   Reasons = "container"
+	ReasonsVideoCodec  Reasons = "video_codec"
+	ReasonsAudioCodec  Reasons = "audio_codec"
+	ReasonsDimensions  Reasons = "dimensions"
+	ReasonsFrameRate   Reasons = "frame_rate"
+	ReasonsSize        Reasons = "size"
+	ReasonsMute        Reasons = "mute"
+	ReasonsAspectRatio Reasons = "aspect_ratio"
+	ReasonsCover       Reasons = "cover"
 )
 
 func (e Reasons) MarshalJSON() ([]byte, error) {
 	switch e {
-	case ReasonsContainer, ReasonsVideoCodec, ReasonsAudioCodec, ReasonsDimensions, ReasonsFrameRate, ReasonsSize, ReasonsMute:
+	case ReasonsContainer, ReasonsVideoCodec, ReasonsAudioCodec, ReasonsDimensions, ReasonsFrameRate, ReasonsSize, ReasonsMute, ReasonsAspectRatio, ReasonsCover:
 		return json.Marshal(string(e))
 	}
 	return nil, fmt.Errorf("pubnio: invalid Reasons %q", string(e))
@@ -8772,7 +8982,7 @@ func (e *Reasons) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	switch Reasons(value) {
-	case ReasonsContainer, ReasonsVideoCodec, ReasonsAudioCodec, ReasonsDimensions, ReasonsFrameRate, ReasonsSize, ReasonsMute:
+	case ReasonsContainer, ReasonsVideoCodec, ReasonsAudioCodec, ReasonsDimensions, ReasonsFrameRate, ReasonsSize, ReasonsMute, ReasonsAspectRatio, ReasonsCover:
 		*e = Reasons(value)
 		return nil
 	}
@@ -10518,6 +10728,7 @@ const (
 	WebhookEventTypeAccountPermissionsChanged            WebhookEventType = "account.permissions_changed"
 	WebhookEventTypeAccountRestricted                    WebhookEventType = "account.restricted"
 	WebhookEventTypeAccountRecovered                     WebhookEventType = "account.recovered"
+	WebhookEventTypeAccountTokenExpiring                 WebhookEventType = "account.token_expiring"
 	WebhookEventTypeBillingSubscriptionUpdated           WebhookEventType = "billing.subscription.updated"
 	WebhookEventTypeBillingCreditToppedUp                WebhookEventType = "billing.credit.topped_up"
 	WebhookEventTypeBillingCreditLow                     WebhookEventType = "billing.credit.low"
@@ -10531,7 +10742,7 @@ const (
 
 func (e WebhookEventType) MarshalJSON() ([]byte, error) {
 	switch e {
-	case WebhookEventTypePostDeliveryPublished, WebhookEventTypePostDeliveryProviderDraft, WebhookEventTypePostDeliveryFailed, WebhookEventTypePostDeliveryUnresolved, WebhookEventTypePostDeliveryCancelled, WebhookEventTypePostDeliveryRemoved, WebhookEventTypePostDeliveryChangeFailed, WebhookEventTypePostDeliveryEdited, WebhookEventTypePostScheduled, WebhookEventTypePostPublished, WebhookEventTypePostPartial, WebhookEventTypePostFailed, WebhookEventTypePostCancelled, WebhookEventTypePostApprovalRequested, WebhookEventTypePostApprovalApproved, WebhookEventTypePostApprovalRejected, WebhookEventTypePostApprovalWithdrawn, WebhookEventTypePostPlatformDeleted, WebhookEventTypeInboxMessageReceived, WebhookEventTypeInboxCommentReceived, WebhookEventTypeInboxReviewNew, WebhookEventTypeInboxReviewUpdated, WebhookEventTypeInboxReviewDeleted, WebhookEventTypeInboxReviewRestored, WebhookEventTypeInboxReviewReplied, WebhookEventTypeInboxMentionReceived, WebhookEventTypeInboxMessageSent, WebhookEventTypeInboxMessageDelivered, WebhookEventTypeInboxMessageFailed, WebhookEventTypeInboxMessageRead, WebhookEventTypeInboxMessageEdited, WebhookEventTypeInboxMessageDeleted, WebhookEventTypeInboxReactionReceived, WebhookEventTypeInboxReferralReceived, WebhookEventTypeInboxConversationStarted, WebhookEventTypeAnalyticsPostSynced, WebhookEventTypeAnalyticsAccountSynced, WebhookEventTypeAdsOperationSucceeded, WebhookEventTypeAdsOperationFailed, WebhookEventTypeAdsCampaignActivated, WebhookEventTypeAdsCampaignPaused, WebhookEventTypeAdsBudgetChanged, WebhookEventTypeAdsSpendNearCap, WebhookEventTypeAdsCampaignPlanCompleted, WebhookEventTypeAdsCampaignPlanPartial, WebhookEventTypeAdsCampaignPlanFailed, WebhookEventTypeAdsKillSwitchActivated, WebhookEventTypeAdsLeadReceived, WebhookEventTypeAdsCampaignStatusChanged, WebhookEventTypeAdsAdGroupStatusChanged, WebhookEventTypeAdsAdStatusChanged, WebhookEventTypeAdsAdAccountStatusChanged, WebhookEventTypeAdsAdReviewApproved, WebhookEventTypeAdsAdReviewRejected, WebhookEventTypeAdsSyncFailed, WebhookEventTypeAdsSyncRecovered, WebhookEventTypeAdsInitialSyncCompleted, WebhookEventTypeAdsDeliveryStopped, WebhookEventTypeAdsDeliveryResumed, WebhookEventTypeAdsEntityChanged, WebhookEventTypeConversionsDeliveryFailed, WebhookEventTypeAdsRuleTriggered, WebhookEventTypeAdsChangeRequested, WebhookEventTypeAdsChangeApproved, WebhookEventTypeAdsChangeReviewDue, WebhookEventTypeAdsChangeEvaluated, WebhookEventTypeAdsChangeRejected, WebhookEventTypeAdsChangeUndone, WebhookEventTypeScheduleAssignmentChanged, WebhookEventTypeAccountConnected, WebhookEventTypeAccountDisconnected, WebhookEventTypeAccountPermissionsChanged, WebhookEventTypeAccountRestricted, WebhookEventTypeAccountRecovered, WebhookEventTypeBillingSubscriptionUpdated, WebhookEventTypeBillingCreditToppedUp, WebhookEventTypeBillingCreditLow, WebhookEventTypeBillingSpendCapReached, WebhookEventTypeBillingInvoicePaymentFailed, WebhookEventTypeBillingSubscriptionDuplicateRefunded, WebhookEventTypeAutomationFired, WebhookEventTypeAutomationPaused, WebhookEventTypeWebhookTest:
+	case WebhookEventTypePostDeliveryPublished, WebhookEventTypePostDeliveryProviderDraft, WebhookEventTypePostDeliveryFailed, WebhookEventTypePostDeliveryUnresolved, WebhookEventTypePostDeliveryCancelled, WebhookEventTypePostDeliveryRemoved, WebhookEventTypePostDeliveryChangeFailed, WebhookEventTypePostDeliveryEdited, WebhookEventTypePostScheduled, WebhookEventTypePostPublished, WebhookEventTypePostPartial, WebhookEventTypePostFailed, WebhookEventTypePostCancelled, WebhookEventTypePostApprovalRequested, WebhookEventTypePostApprovalApproved, WebhookEventTypePostApprovalRejected, WebhookEventTypePostApprovalWithdrawn, WebhookEventTypePostPlatformDeleted, WebhookEventTypeInboxMessageReceived, WebhookEventTypeInboxCommentReceived, WebhookEventTypeInboxReviewNew, WebhookEventTypeInboxReviewUpdated, WebhookEventTypeInboxReviewDeleted, WebhookEventTypeInboxReviewRestored, WebhookEventTypeInboxReviewReplied, WebhookEventTypeInboxMentionReceived, WebhookEventTypeInboxMessageSent, WebhookEventTypeInboxMessageDelivered, WebhookEventTypeInboxMessageFailed, WebhookEventTypeInboxMessageRead, WebhookEventTypeInboxMessageEdited, WebhookEventTypeInboxMessageDeleted, WebhookEventTypeInboxReactionReceived, WebhookEventTypeInboxReferralReceived, WebhookEventTypeInboxConversationStarted, WebhookEventTypeAnalyticsPostSynced, WebhookEventTypeAnalyticsAccountSynced, WebhookEventTypeAdsOperationSucceeded, WebhookEventTypeAdsOperationFailed, WebhookEventTypeAdsCampaignActivated, WebhookEventTypeAdsCampaignPaused, WebhookEventTypeAdsBudgetChanged, WebhookEventTypeAdsSpendNearCap, WebhookEventTypeAdsCampaignPlanCompleted, WebhookEventTypeAdsCampaignPlanPartial, WebhookEventTypeAdsCampaignPlanFailed, WebhookEventTypeAdsKillSwitchActivated, WebhookEventTypeAdsLeadReceived, WebhookEventTypeAdsCampaignStatusChanged, WebhookEventTypeAdsAdGroupStatusChanged, WebhookEventTypeAdsAdStatusChanged, WebhookEventTypeAdsAdAccountStatusChanged, WebhookEventTypeAdsAdReviewApproved, WebhookEventTypeAdsAdReviewRejected, WebhookEventTypeAdsSyncFailed, WebhookEventTypeAdsSyncRecovered, WebhookEventTypeAdsInitialSyncCompleted, WebhookEventTypeAdsDeliveryStopped, WebhookEventTypeAdsDeliveryResumed, WebhookEventTypeAdsEntityChanged, WebhookEventTypeConversionsDeliveryFailed, WebhookEventTypeAdsRuleTriggered, WebhookEventTypeAdsChangeRequested, WebhookEventTypeAdsChangeApproved, WebhookEventTypeAdsChangeReviewDue, WebhookEventTypeAdsChangeEvaluated, WebhookEventTypeAdsChangeRejected, WebhookEventTypeAdsChangeUndone, WebhookEventTypeScheduleAssignmentChanged, WebhookEventTypeAccountConnected, WebhookEventTypeAccountDisconnected, WebhookEventTypeAccountPermissionsChanged, WebhookEventTypeAccountRestricted, WebhookEventTypeAccountRecovered, WebhookEventTypeAccountTokenExpiring, WebhookEventTypeBillingSubscriptionUpdated, WebhookEventTypeBillingCreditToppedUp, WebhookEventTypeBillingCreditLow, WebhookEventTypeBillingSpendCapReached, WebhookEventTypeBillingInvoicePaymentFailed, WebhookEventTypeBillingSubscriptionDuplicateRefunded, WebhookEventTypeAutomationFired, WebhookEventTypeAutomationPaused, WebhookEventTypeWebhookTest:
 		return json.Marshal(string(e))
 	}
 	return nil, fmt.Errorf("pubnio: invalid WebhookEventType %q", string(e))
@@ -10543,7 +10754,7 @@ func (e *WebhookEventType) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	switch WebhookEventType(value) {
-	case WebhookEventTypePostDeliveryPublished, WebhookEventTypePostDeliveryProviderDraft, WebhookEventTypePostDeliveryFailed, WebhookEventTypePostDeliveryUnresolved, WebhookEventTypePostDeliveryCancelled, WebhookEventTypePostDeliveryRemoved, WebhookEventTypePostDeliveryChangeFailed, WebhookEventTypePostDeliveryEdited, WebhookEventTypePostScheduled, WebhookEventTypePostPublished, WebhookEventTypePostPartial, WebhookEventTypePostFailed, WebhookEventTypePostCancelled, WebhookEventTypePostApprovalRequested, WebhookEventTypePostApprovalApproved, WebhookEventTypePostApprovalRejected, WebhookEventTypePostApprovalWithdrawn, WebhookEventTypePostPlatformDeleted, WebhookEventTypeInboxMessageReceived, WebhookEventTypeInboxCommentReceived, WebhookEventTypeInboxReviewNew, WebhookEventTypeInboxReviewUpdated, WebhookEventTypeInboxReviewDeleted, WebhookEventTypeInboxReviewRestored, WebhookEventTypeInboxReviewReplied, WebhookEventTypeInboxMentionReceived, WebhookEventTypeInboxMessageSent, WebhookEventTypeInboxMessageDelivered, WebhookEventTypeInboxMessageFailed, WebhookEventTypeInboxMessageRead, WebhookEventTypeInboxMessageEdited, WebhookEventTypeInboxMessageDeleted, WebhookEventTypeInboxReactionReceived, WebhookEventTypeInboxReferralReceived, WebhookEventTypeInboxConversationStarted, WebhookEventTypeAnalyticsPostSynced, WebhookEventTypeAnalyticsAccountSynced, WebhookEventTypeAdsOperationSucceeded, WebhookEventTypeAdsOperationFailed, WebhookEventTypeAdsCampaignActivated, WebhookEventTypeAdsCampaignPaused, WebhookEventTypeAdsBudgetChanged, WebhookEventTypeAdsSpendNearCap, WebhookEventTypeAdsCampaignPlanCompleted, WebhookEventTypeAdsCampaignPlanPartial, WebhookEventTypeAdsCampaignPlanFailed, WebhookEventTypeAdsKillSwitchActivated, WebhookEventTypeAdsLeadReceived, WebhookEventTypeAdsCampaignStatusChanged, WebhookEventTypeAdsAdGroupStatusChanged, WebhookEventTypeAdsAdStatusChanged, WebhookEventTypeAdsAdAccountStatusChanged, WebhookEventTypeAdsAdReviewApproved, WebhookEventTypeAdsAdReviewRejected, WebhookEventTypeAdsSyncFailed, WebhookEventTypeAdsSyncRecovered, WebhookEventTypeAdsInitialSyncCompleted, WebhookEventTypeAdsDeliveryStopped, WebhookEventTypeAdsDeliveryResumed, WebhookEventTypeAdsEntityChanged, WebhookEventTypeConversionsDeliveryFailed, WebhookEventTypeAdsRuleTriggered, WebhookEventTypeAdsChangeRequested, WebhookEventTypeAdsChangeApproved, WebhookEventTypeAdsChangeReviewDue, WebhookEventTypeAdsChangeEvaluated, WebhookEventTypeAdsChangeRejected, WebhookEventTypeAdsChangeUndone, WebhookEventTypeScheduleAssignmentChanged, WebhookEventTypeAccountConnected, WebhookEventTypeAccountDisconnected, WebhookEventTypeAccountPermissionsChanged, WebhookEventTypeAccountRestricted, WebhookEventTypeAccountRecovered, WebhookEventTypeBillingSubscriptionUpdated, WebhookEventTypeBillingCreditToppedUp, WebhookEventTypeBillingCreditLow, WebhookEventTypeBillingSpendCapReached, WebhookEventTypeBillingInvoicePaymentFailed, WebhookEventTypeBillingSubscriptionDuplicateRefunded, WebhookEventTypeAutomationFired, WebhookEventTypeAutomationPaused, WebhookEventTypeWebhookTest:
+	case WebhookEventTypePostDeliveryPublished, WebhookEventTypePostDeliveryProviderDraft, WebhookEventTypePostDeliveryFailed, WebhookEventTypePostDeliveryUnresolved, WebhookEventTypePostDeliveryCancelled, WebhookEventTypePostDeliveryRemoved, WebhookEventTypePostDeliveryChangeFailed, WebhookEventTypePostDeliveryEdited, WebhookEventTypePostScheduled, WebhookEventTypePostPublished, WebhookEventTypePostPartial, WebhookEventTypePostFailed, WebhookEventTypePostCancelled, WebhookEventTypePostApprovalRequested, WebhookEventTypePostApprovalApproved, WebhookEventTypePostApprovalRejected, WebhookEventTypePostApprovalWithdrawn, WebhookEventTypePostPlatformDeleted, WebhookEventTypeInboxMessageReceived, WebhookEventTypeInboxCommentReceived, WebhookEventTypeInboxReviewNew, WebhookEventTypeInboxReviewUpdated, WebhookEventTypeInboxReviewDeleted, WebhookEventTypeInboxReviewRestored, WebhookEventTypeInboxReviewReplied, WebhookEventTypeInboxMentionReceived, WebhookEventTypeInboxMessageSent, WebhookEventTypeInboxMessageDelivered, WebhookEventTypeInboxMessageFailed, WebhookEventTypeInboxMessageRead, WebhookEventTypeInboxMessageEdited, WebhookEventTypeInboxMessageDeleted, WebhookEventTypeInboxReactionReceived, WebhookEventTypeInboxReferralReceived, WebhookEventTypeInboxConversationStarted, WebhookEventTypeAnalyticsPostSynced, WebhookEventTypeAnalyticsAccountSynced, WebhookEventTypeAdsOperationSucceeded, WebhookEventTypeAdsOperationFailed, WebhookEventTypeAdsCampaignActivated, WebhookEventTypeAdsCampaignPaused, WebhookEventTypeAdsBudgetChanged, WebhookEventTypeAdsSpendNearCap, WebhookEventTypeAdsCampaignPlanCompleted, WebhookEventTypeAdsCampaignPlanPartial, WebhookEventTypeAdsCampaignPlanFailed, WebhookEventTypeAdsKillSwitchActivated, WebhookEventTypeAdsLeadReceived, WebhookEventTypeAdsCampaignStatusChanged, WebhookEventTypeAdsAdGroupStatusChanged, WebhookEventTypeAdsAdStatusChanged, WebhookEventTypeAdsAdAccountStatusChanged, WebhookEventTypeAdsAdReviewApproved, WebhookEventTypeAdsAdReviewRejected, WebhookEventTypeAdsSyncFailed, WebhookEventTypeAdsSyncRecovered, WebhookEventTypeAdsInitialSyncCompleted, WebhookEventTypeAdsDeliveryStopped, WebhookEventTypeAdsDeliveryResumed, WebhookEventTypeAdsEntityChanged, WebhookEventTypeConversionsDeliveryFailed, WebhookEventTypeAdsRuleTriggered, WebhookEventTypeAdsChangeRequested, WebhookEventTypeAdsChangeApproved, WebhookEventTypeAdsChangeReviewDue, WebhookEventTypeAdsChangeEvaluated, WebhookEventTypeAdsChangeRejected, WebhookEventTypeAdsChangeUndone, WebhookEventTypeScheduleAssignmentChanged, WebhookEventTypeAccountConnected, WebhookEventTypeAccountDisconnected, WebhookEventTypeAccountPermissionsChanged, WebhookEventTypeAccountRestricted, WebhookEventTypeAccountRecovered, WebhookEventTypeAccountTokenExpiring, WebhookEventTypeBillingSubscriptionUpdated, WebhookEventTypeBillingCreditToppedUp, WebhookEventTypeBillingCreditLow, WebhookEventTypeBillingSpendCapReached, WebhookEventTypeBillingInvoicePaymentFailed, WebhookEventTypeBillingSubscriptionDuplicateRefunded, WebhookEventTypeAutomationFired, WebhookEventTypeAutomationPaused, WebhookEventTypeWebhookTest:
 		*e = WebhookEventType(value)
 		return nil
 	}
@@ -10970,6 +11181,7 @@ const (
 	WorkspaceEventTypeAccountPermissionsChanged            WorkspaceEventType = "account.permissions_changed"
 	WorkspaceEventTypeAccountRestricted                    WorkspaceEventType = "account.restricted"
 	WorkspaceEventTypeAccountRecovered                     WorkspaceEventType = "account.recovered"
+	WorkspaceEventTypeAccountTokenExpiring                 WorkspaceEventType = "account.token_expiring"
 	WorkspaceEventTypeBillingSubscriptionUpdated           WorkspaceEventType = "billing.subscription.updated"
 	WorkspaceEventTypeBillingCreditToppedUp                WorkspaceEventType = "billing.credit.topped_up"
 	WorkspaceEventTypeBillingCreditLow                     WorkspaceEventType = "billing.credit.low"
@@ -10982,7 +11194,7 @@ const (
 
 func (e WorkspaceEventType) MarshalJSON() ([]byte, error) {
 	switch e {
-	case WorkspaceEventTypePostDeliveryPublished, WorkspaceEventTypePostDeliveryProviderDraft, WorkspaceEventTypePostDeliveryFailed, WorkspaceEventTypePostDeliveryUnresolved, WorkspaceEventTypePostDeliveryCancelled, WorkspaceEventTypePostDeliveryRemoved, WorkspaceEventTypePostDeliveryChangeFailed, WorkspaceEventTypePostDeliveryEdited, WorkspaceEventTypePostScheduled, WorkspaceEventTypePostPublished, WorkspaceEventTypePostPartial, WorkspaceEventTypePostFailed, WorkspaceEventTypePostCancelled, WorkspaceEventTypePostApprovalRequested, WorkspaceEventTypePostApprovalApproved, WorkspaceEventTypePostApprovalRejected, WorkspaceEventTypePostApprovalWithdrawn, WorkspaceEventTypePostPlatformDeleted, WorkspaceEventTypeInboxMessageReceived, WorkspaceEventTypeInboxCommentReceived, WorkspaceEventTypeInboxReviewNew, WorkspaceEventTypeInboxReviewUpdated, WorkspaceEventTypeInboxReviewDeleted, WorkspaceEventTypeInboxReviewRestored, WorkspaceEventTypeInboxReviewReplied, WorkspaceEventTypeInboxMentionReceived, WorkspaceEventTypeInboxMessageSent, WorkspaceEventTypeInboxMessageDelivered, WorkspaceEventTypeInboxMessageFailed, WorkspaceEventTypeInboxMessageRead, WorkspaceEventTypeInboxMessageEdited, WorkspaceEventTypeInboxMessageDeleted, WorkspaceEventTypeInboxReactionReceived, WorkspaceEventTypeInboxReferralReceived, WorkspaceEventTypeInboxConversationStarted, WorkspaceEventTypeAnalyticsPostSynced, WorkspaceEventTypeAnalyticsAccountSynced, WorkspaceEventTypeAdsOperationSucceeded, WorkspaceEventTypeAdsOperationFailed, WorkspaceEventTypeAdsCampaignActivated, WorkspaceEventTypeAdsCampaignPaused, WorkspaceEventTypeAdsBudgetChanged, WorkspaceEventTypeAdsSpendNearCap, WorkspaceEventTypeAdsCampaignPlanCompleted, WorkspaceEventTypeAdsCampaignPlanPartial, WorkspaceEventTypeAdsCampaignPlanFailed, WorkspaceEventTypeAdsKillSwitchActivated, WorkspaceEventTypeAdsLeadReceived, WorkspaceEventTypeAdsCampaignStatusChanged, WorkspaceEventTypeAdsAdGroupStatusChanged, WorkspaceEventTypeAdsAdStatusChanged, WorkspaceEventTypeAdsAdAccountStatusChanged, WorkspaceEventTypeAdsAdReviewApproved, WorkspaceEventTypeAdsAdReviewRejected, WorkspaceEventTypeAdsSyncFailed, WorkspaceEventTypeAdsSyncRecovered, WorkspaceEventTypeAdsInitialSyncCompleted, WorkspaceEventTypeAdsDeliveryStopped, WorkspaceEventTypeAdsDeliveryResumed, WorkspaceEventTypeAdsEntityChanged, WorkspaceEventTypeConversionsDeliveryFailed, WorkspaceEventTypeAdsRuleTriggered, WorkspaceEventTypeAdsChangeRequested, WorkspaceEventTypeAdsChangeApproved, WorkspaceEventTypeAdsChangeReviewDue, WorkspaceEventTypeAdsChangeEvaluated, WorkspaceEventTypeAdsChangeRejected, WorkspaceEventTypeAdsChangeUndone, WorkspaceEventTypeScheduleAssignmentChanged, WorkspaceEventTypeAccountConnected, WorkspaceEventTypeAccountDisconnected, WorkspaceEventTypeAccountPermissionsChanged, WorkspaceEventTypeAccountRestricted, WorkspaceEventTypeAccountRecovered, WorkspaceEventTypeBillingSubscriptionUpdated, WorkspaceEventTypeBillingCreditToppedUp, WorkspaceEventTypeBillingCreditLow, WorkspaceEventTypeBillingSpendCapReached, WorkspaceEventTypeBillingInvoicePaymentFailed, WorkspaceEventTypeBillingSubscriptionDuplicateRefunded, WorkspaceEventTypeAutomationFired, WorkspaceEventTypeAutomationPaused:
+	case WorkspaceEventTypePostDeliveryPublished, WorkspaceEventTypePostDeliveryProviderDraft, WorkspaceEventTypePostDeliveryFailed, WorkspaceEventTypePostDeliveryUnresolved, WorkspaceEventTypePostDeliveryCancelled, WorkspaceEventTypePostDeliveryRemoved, WorkspaceEventTypePostDeliveryChangeFailed, WorkspaceEventTypePostDeliveryEdited, WorkspaceEventTypePostScheduled, WorkspaceEventTypePostPublished, WorkspaceEventTypePostPartial, WorkspaceEventTypePostFailed, WorkspaceEventTypePostCancelled, WorkspaceEventTypePostApprovalRequested, WorkspaceEventTypePostApprovalApproved, WorkspaceEventTypePostApprovalRejected, WorkspaceEventTypePostApprovalWithdrawn, WorkspaceEventTypePostPlatformDeleted, WorkspaceEventTypeInboxMessageReceived, WorkspaceEventTypeInboxCommentReceived, WorkspaceEventTypeInboxReviewNew, WorkspaceEventTypeInboxReviewUpdated, WorkspaceEventTypeInboxReviewDeleted, WorkspaceEventTypeInboxReviewRestored, WorkspaceEventTypeInboxReviewReplied, WorkspaceEventTypeInboxMentionReceived, WorkspaceEventTypeInboxMessageSent, WorkspaceEventTypeInboxMessageDelivered, WorkspaceEventTypeInboxMessageFailed, WorkspaceEventTypeInboxMessageRead, WorkspaceEventTypeInboxMessageEdited, WorkspaceEventTypeInboxMessageDeleted, WorkspaceEventTypeInboxReactionReceived, WorkspaceEventTypeInboxReferralReceived, WorkspaceEventTypeInboxConversationStarted, WorkspaceEventTypeAnalyticsPostSynced, WorkspaceEventTypeAnalyticsAccountSynced, WorkspaceEventTypeAdsOperationSucceeded, WorkspaceEventTypeAdsOperationFailed, WorkspaceEventTypeAdsCampaignActivated, WorkspaceEventTypeAdsCampaignPaused, WorkspaceEventTypeAdsBudgetChanged, WorkspaceEventTypeAdsSpendNearCap, WorkspaceEventTypeAdsCampaignPlanCompleted, WorkspaceEventTypeAdsCampaignPlanPartial, WorkspaceEventTypeAdsCampaignPlanFailed, WorkspaceEventTypeAdsKillSwitchActivated, WorkspaceEventTypeAdsLeadReceived, WorkspaceEventTypeAdsCampaignStatusChanged, WorkspaceEventTypeAdsAdGroupStatusChanged, WorkspaceEventTypeAdsAdStatusChanged, WorkspaceEventTypeAdsAdAccountStatusChanged, WorkspaceEventTypeAdsAdReviewApproved, WorkspaceEventTypeAdsAdReviewRejected, WorkspaceEventTypeAdsSyncFailed, WorkspaceEventTypeAdsSyncRecovered, WorkspaceEventTypeAdsInitialSyncCompleted, WorkspaceEventTypeAdsDeliveryStopped, WorkspaceEventTypeAdsDeliveryResumed, WorkspaceEventTypeAdsEntityChanged, WorkspaceEventTypeConversionsDeliveryFailed, WorkspaceEventTypeAdsRuleTriggered, WorkspaceEventTypeAdsChangeRequested, WorkspaceEventTypeAdsChangeApproved, WorkspaceEventTypeAdsChangeReviewDue, WorkspaceEventTypeAdsChangeEvaluated, WorkspaceEventTypeAdsChangeRejected, WorkspaceEventTypeAdsChangeUndone, WorkspaceEventTypeScheduleAssignmentChanged, WorkspaceEventTypeAccountConnected, WorkspaceEventTypeAccountDisconnected, WorkspaceEventTypeAccountPermissionsChanged, WorkspaceEventTypeAccountRestricted, WorkspaceEventTypeAccountRecovered, WorkspaceEventTypeAccountTokenExpiring, WorkspaceEventTypeBillingSubscriptionUpdated, WorkspaceEventTypeBillingCreditToppedUp, WorkspaceEventTypeBillingCreditLow, WorkspaceEventTypeBillingSpendCapReached, WorkspaceEventTypeBillingInvoicePaymentFailed, WorkspaceEventTypeBillingSubscriptionDuplicateRefunded, WorkspaceEventTypeAutomationFired, WorkspaceEventTypeAutomationPaused:
 		return json.Marshal(string(e))
 	}
 	return nil, fmt.Errorf("pubnio: invalid WorkspaceEventType %q", string(e))
@@ -10994,7 +11206,7 @@ func (e *WorkspaceEventType) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	switch WorkspaceEventType(value) {
-	case WorkspaceEventTypePostDeliveryPublished, WorkspaceEventTypePostDeliveryProviderDraft, WorkspaceEventTypePostDeliveryFailed, WorkspaceEventTypePostDeliveryUnresolved, WorkspaceEventTypePostDeliveryCancelled, WorkspaceEventTypePostDeliveryRemoved, WorkspaceEventTypePostDeliveryChangeFailed, WorkspaceEventTypePostDeliveryEdited, WorkspaceEventTypePostScheduled, WorkspaceEventTypePostPublished, WorkspaceEventTypePostPartial, WorkspaceEventTypePostFailed, WorkspaceEventTypePostCancelled, WorkspaceEventTypePostApprovalRequested, WorkspaceEventTypePostApprovalApproved, WorkspaceEventTypePostApprovalRejected, WorkspaceEventTypePostApprovalWithdrawn, WorkspaceEventTypePostPlatformDeleted, WorkspaceEventTypeInboxMessageReceived, WorkspaceEventTypeInboxCommentReceived, WorkspaceEventTypeInboxReviewNew, WorkspaceEventTypeInboxReviewUpdated, WorkspaceEventTypeInboxReviewDeleted, WorkspaceEventTypeInboxReviewRestored, WorkspaceEventTypeInboxReviewReplied, WorkspaceEventTypeInboxMentionReceived, WorkspaceEventTypeInboxMessageSent, WorkspaceEventTypeInboxMessageDelivered, WorkspaceEventTypeInboxMessageFailed, WorkspaceEventTypeInboxMessageRead, WorkspaceEventTypeInboxMessageEdited, WorkspaceEventTypeInboxMessageDeleted, WorkspaceEventTypeInboxReactionReceived, WorkspaceEventTypeInboxReferralReceived, WorkspaceEventTypeInboxConversationStarted, WorkspaceEventTypeAnalyticsPostSynced, WorkspaceEventTypeAnalyticsAccountSynced, WorkspaceEventTypeAdsOperationSucceeded, WorkspaceEventTypeAdsOperationFailed, WorkspaceEventTypeAdsCampaignActivated, WorkspaceEventTypeAdsCampaignPaused, WorkspaceEventTypeAdsBudgetChanged, WorkspaceEventTypeAdsSpendNearCap, WorkspaceEventTypeAdsCampaignPlanCompleted, WorkspaceEventTypeAdsCampaignPlanPartial, WorkspaceEventTypeAdsCampaignPlanFailed, WorkspaceEventTypeAdsKillSwitchActivated, WorkspaceEventTypeAdsLeadReceived, WorkspaceEventTypeAdsCampaignStatusChanged, WorkspaceEventTypeAdsAdGroupStatusChanged, WorkspaceEventTypeAdsAdStatusChanged, WorkspaceEventTypeAdsAdAccountStatusChanged, WorkspaceEventTypeAdsAdReviewApproved, WorkspaceEventTypeAdsAdReviewRejected, WorkspaceEventTypeAdsSyncFailed, WorkspaceEventTypeAdsSyncRecovered, WorkspaceEventTypeAdsInitialSyncCompleted, WorkspaceEventTypeAdsDeliveryStopped, WorkspaceEventTypeAdsDeliveryResumed, WorkspaceEventTypeAdsEntityChanged, WorkspaceEventTypeConversionsDeliveryFailed, WorkspaceEventTypeAdsRuleTriggered, WorkspaceEventTypeAdsChangeRequested, WorkspaceEventTypeAdsChangeApproved, WorkspaceEventTypeAdsChangeReviewDue, WorkspaceEventTypeAdsChangeEvaluated, WorkspaceEventTypeAdsChangeRejected, WorkspaceEventTypeAdsChangeUndone, WorkspaceEventTypeScheduleAssignmentChanged, WorkspaceEventTypeAccountConnected, WorkspaceEventTypeAccountDisconnected, WorkspaceEventTypeAccountPermissionsChanged, WorkspaceEventTypeAccountRestricted, WorkspaceEventTypeAccountRecovered, WorkspaceEventTypeBillingSubscriptionUpdated, WorkspaceEventTypeBillingCreditToppedUp, WorkspaceEventTypeBillingCreditLow, WorkspaceEventTypeBillingSpendCapReached, WorkspaceEventTypeBillingInvoicePaymentFailed, WorkspaceEventTypeBillingSubscriptionDuplicateRefunded, WorkspaceEventTypeAutomationFired, WorkspaceEventTypeAutomationPaused:
+	case WorkspaceEventTypePostDeliveryPublished, WorkspaceEventTypePostDeliveryProviderDraft, WorkspaceEventTypePostDeliveryFailed, WorkspaceEventTypePostDeliveryUnresolved, WorkspaceEventTypePostDeliveryCancelled, WorkspaceEventTypePostDeliveryRemoved, WorkspaceEventTypePostDeliveryChangeFailed, WorkspaceEventTypePostDeliveryEdited, WorkspaceEventTypePostScheduled, WorkspaceEventTypePostPublished, WorkspaceEventTypePostPartial, WorkspaceEventTypePostFailed, WorkspaceEventTypePostCancelled, WorkspaceEventTypePostApprovalRequested, WorkspaceEventTypePostApprovalApproved, WorkspaceEventTypePostApprovalRejected, WorkspaceEventTypePostApprovalWithdrawn, WorkspaceEventTypePostPlatformDeleted, WorkspaceEventTypeInboxMessageReceived, WorkspaceEventTypeInboxCommentReceived, WorkspaceEventTypeInboxReviewNew, WorkspaceEventTypeInboxReviewUpdated, WorkspaceEventTypeInboxReviewDeleted, WorkspaceEventTypeInboxReviewRestored, WorkspaceEventTypeInboxReviewReplied, WorkspaceEventTypeInboxMentionReceived, WorkspaceEventTypeInboxMessageSent, WorkspaceEventTypeInboxMessageDelivered, WorkspaceEventTypeInboxMessageFailed, WorkspaceEventTypeInboxMessageRead, WorkspaceEventTypeInboxMessageEdited, WorkspaceEventTypeInboxMessageDeleted, WorkspaceEventTypeInboxReactionReceived, WorkspaceEventTypeInboxReferralReceived, WorkspaceEventTypeInboxConversationStarted, WorkspaceEventTypeAnalyticsPostSynced, WorkspaceEventTypeAnalyticsAccountSynced, WorkspaceEventTypeAdsOperationSucceeded, WorkspaceEventTypeAdsOperationFailed, WorkspaceEventTypeAdsCampaignActivated, WorkspaceEventTypeAdsCampaignPaused, WorkspaceEventTypeAdsBudgetChanged, WorkspaceEventTypeAdsSpendNearCap, WorkspaceEventTypeAdsCampaignPlanCompleted, WorkspaceEventTypeAdsCampaignPlanPartial, WorkspaceEventTypeAdsCampaignPlanFailed, WorkspaceEventTypeAdsKillSwitchActivated, WorkspaceEventTypeAdsLeadReceived, WorkspaceEventTypeAdsCampaignStatusChanged, WorkspaceEventTypeAdsAdGroupStatusChanged, WorkspaceEventTypeAdsAdStatusChanged, WorkspaceEventTypeAdsAdAccountStatusChanged, WorkspaceEventTypeAdsAdReviewApproved, WorkspaceEventTypeAdsAdReviewRejected, WorkspaceEventTypeAdsSyncFailed, WorkspaceEventTypeAdsSyncRecovered, WorkspaceEventTypeAdsInitialSyncCompleted, WorkspaceEventTypeAdsDeliveryStopped, WorkspaceEventTypeAdsDeliveryResumed, WorkspaceEventTypeAdsEntityChanged, WorkspaceEventTypeConversionsDeliveryFailed, WorkspaceEventTypeAdsRuleTriggered, WorkspaceEventTypeAdsChangeRequested, WorkspaceEventTypeAdsChangeApproved, WorkspaceEventTypeAdsChangeReviewDue, WorkspaceEventTypeAdsChangeEvaluated, WorkspaceEventTypeAdsChangeRejected, WorkspaceEventTypeAdsChangeUndone, WorkspaceEventTypeScheduleAssignmentChanged, WorkspaceEventTypeAccountConnected, WorkspaceEventTypeAccountDisconnected, WorkspaceEventTypeAccountPermissionsChanged, WorkspaceEventTypeAccountRestricted, WorkspaceEventTypeAccountRecovered, WorkspaceEventTypeAccountTokenExpiring, WorkspaceEventTypeBillingSubscriptionUpdated, WorkspaceEventTypeBillingCreditToppedUp, WorkspaceEventTypeBillingCreditLow, WorkspaceEventTypeBillingSpendCapReached, WorkspaceEventTypeBillingInvoicePaymentFailed, WorkspaceEventTypeBillingSubscriptionDuplicateRefunded, WorkspaceEventTypeAutomationFired, WorkspaceEventTypeAutomationPaused:
 		*e = WorkspaceEventType(value)
 		return nil
 	}

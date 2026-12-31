@@ -2544,7 +2544,7 @@ func (x *BillingMeterUsage) UnmarshalJSON(data []byte) error {
 
 var rulesBillingPlan = objectRule{
 	name:     "BillingPlan",
-	required: []string{"id", "name", "monthlyPrice", "annualPrice", "meters", "xReads", "includedXReadMicros", "seatsLimit", "analyticsRetentionDays", "auditRetentionDays", "brandedConnectPages", "adsInsights", "adsWrite", "whatsapp"},
+	required: []string{"id", "name", "monthlyPrice", "annualPrice", "meters", "xReads", "includedXReadMicros", "seatsLimit", "analyticsRetentionDays", "auditRetentionDays", "brandedConnectPages", "ownOAuthApps", "adsInsights", "adsWrite", "whatsapp", "autoAdaptMedia"},
 	nullable: []string{"monthlyPrice", "annualPrice", "includedXReadMicros", "seatsLimit"},
 }
 
@@ -4425,6 +4425,26 @@ func (x *LinkedInFeedSettings) UnmarshalJSON(data []byte) error {
 	return unmarshalObject(data, (*alias)(x), &rulesLinkedInFeedSettings)
 }
 
+var rulesMediaAdaptationSummary = objectRule{
+	name:     "MediaAdaptationSummary",
+	required: []string{"kind", "transformations", "processingSeconds"},
+}
+
+func (x *MediaAdaptationSummary) UnmarshalJSON(data []byte) error {
+	type alias MediaAdaptationSummary
+	return unmarshalObject(data, (*alias)(x), &rulesMediaAdaptationSummary)
+}
+
+var rulesMediaAdaptationSummary1 = objectRule{
+	name:     "MediaAdaptationSummary1",
+	required: []string{"kind", "transformations", "processingSeconds"},
+}
+
+func (x *MediaAdaptationSummary1) UnmarshalJSON(data []byte) error {
+	type alias MediaAdaptationSummary1
+	return unmarshalObject(data, (*alias)(x), &rulesMediaAdaptationSummary1)
+}
+
 var rulesMediaAsset = objectRule{
 	name:     "MediaAsset",
 	required: []string{"mediaId", "type", "mimeType", "sizeBytes", "createdAt"},
@@ -4526,12 +4546,33 @@ func (x *MediaPartReceipt) UnmarshalJSON(data []byte) error {
 
 var rulesMediaPreparation = objectRule{
 	name:     "MediaPreparation",
-	required: []string{"mediaId", "targets"},
+	required: []string{"mediaId", "autoAdapt", "targets"},
 }
 
 func (x *MediaPreparation) UnmarshalJSON(data []byte) error {
 	type alias MediaPreparation
 	return unmarshalObject(data, (*alias)(x), &rulesMediaPreparation)
+}
+
+var rulesMediaPreparationBilling = objectRule{
+	name:     "MediaPreparationBilling",
+	required: []string{"plan", "autoAdaptMedia", "canRun", "blocked", "estimatedProcessingSeconds", "includedPerPeriodSeconds", "includedRemainingSeconds", "billableSeconds", "estimatedCostMicros", "estimatedCost"},
+	nullable: []string{"blocked"},
+}
+
+func (x *MediaPreparationBilling) UnmarshalJSON(data []byte) error {
+	type alias MediaPreparationBilling
+	return unmarshalObject(data, (*alias)(x), &rulesMediaPreparationBilling)
+}
+
+var rulesMediaPreparationBillingBlocked = objectRule{
+	name:     "MediaPreparationBillingBlocked",
+	required: []string{"code", "nextAction"},
+}
+
+func (x *MediaPreparationBillingBlocked) UnmarshalJSON(data []byte) error {
+	type alias MediaPreparationBillingBlocked
+	return unmarshalObject(data, (*alias)(x), &rulesMediaPreparationBillingBlocked)
 }
 
 var rulesMediaPreparationTarget = objectRule{
@@ -4546,7 +4587,7 @@ func (x *MediaPreparationTarget) UnmarshalJSON(data []byte) error {
 
 var rulesMediaPrepare = objectRule{
 	name:     "MediaPrepare",
-	required: []string{"mediaId", "targets"},
+	required: []string{"targets"},
 }
 
 func (x *MediaPrepare) UnmarshalJSON(data []byte) error {
@@ -4562,6 +4603,29 @@ var rulesMediaPrepareTargets = objectRule{
 func (x *MediaPrepareTargets) UnmarshalJSON(data []byte) error {
 	type alias MediaPrepareTargets
 	return unmarshalObject(data, (*alias)(x), &rulesMediaPrepareTargets)
+}
+
+var rulesMediaTransformation = objectRule{
+	name: "MediaTransformation",
+	variants: []variantRule{
+		{
+			fields:   []string{"kind", "mode", "width", "height", "aspectRatio"},
+			required: []string{"kind", "mode", "width", "height", "aspectRatio"},
+		},
+		{
+			fields:   []string{"kind", "atMs", "mode"},
+			required: []string{"kind", "atMs", "mode"},
+		},
+		{
+			fields:   []string{"kind", "pageCount", "pageWidth", "pageHeight"},
+			required: []string{"kind", "pageCount", "pageWidth", "pageHeight"},
+		},
+	},
+}
+
+func (x *MediaTransformation) UnmarshalJSON(data []byte) error {
+	type alias MediaTransformation
+	return unmarshalObject(data, (*alias)(x), &rulesMediaTransformation)
 }
 
 var rulesMediaUploadProgress = objectRule{
@@ -4967,6 +5031,16 @@ func (x *PostList) UnmarshalJSON(data []byte) error {
 	return unmarshalObject(data, (*alias)(x), &rulesPostList)
 }
 
+var rulesPostMediaProcessingEstimate = objectRule{
+	name:     "PostMediaProcessingEstimate",
+	required: []string{"estimatedSeconds", "includedRemainingSeconds", "billableSeconds", "estimatedCostMicros"},
+}
+
+func (x *PostMediaProcessingEstimate) UnmarshalJSON(data []byte) error {
+	type alias PostMediaProcessingEstimate
+	return unmarshalObject(data, (*alias)(x), &rulesPostMediaProcessingEstimate)
+}
+
 var rulesPostProblem = objectRule{
 	name: "PostProblem",
 	variants: []variantRule{
@@ -5065,6 +5139,10 @@ var rulesPostProblem = objectRule{
 		{
 			fields:   []string{"detail", "instance", "code", "subscriptionStatus", "fundingUrl", "canManageBilling", "nextAction", "type", "status", "title"},
 			required: []string{"code", "subscriptionStatus", "fundingUrl", "canManageBilling", "nextAction", "type"},
+		},
+		{
+			fields:   []string{"detail", "instance", "code", "entitlement", "currentPlan", "minimumPlan", "fundingUrl", "canManageBilling", "nextAction", "param", "earliestDate", "type", "status", "title"},
+			required: []string{"code", "entitlement", "currentPlan", "minimumPlan", "fundingUrl", "canManageBilling", "nextAction", "type"},
 		},
 		{
 			fields:   []string{"detail", "instance", "issues", "candidates", "code", "nextAction", "type", "status", "title"},
@@ -5511,97 +5589,97 @@ var rulesPublishTarget = objectRule{
 	name: "PublishTarget",
 	variants: []variantRule{
 		{
-			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "settings"},
+			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "autoAdapt", "settings"},
 			required: []string{"accountId", "provider", "placement"},
 			nullable: []string{"scheduledAt"},
 		},
 		{
-			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "settings"},
+			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "autoAdapt", "settings"},
 			required: []string{"accountId", "provider", "placement"},
 			nullable: []string{"scheduledAt"},
 		},
 		{
-			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "settings"},
+			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "autoAdapt", "settings"},
 			required: []string{"accountId", "provider", "placement"},
 			nullable: []string{"scheduledAt"},
 		},
 		{
-			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "settings"},
+			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "autoAdapt", "settings"},
 			required: []string{"accountId", "provider", "placement"},
 			nullable: []string{"scheduledAt"},
 		},
 		{
-			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "settings"},
+			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "autoAdapt", "settings"},
 			required: []string{"accountId", "provider", "placement"},
 			nullable: []string{"scheduledAt"},
 		},
 		{
-			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "settings"},
+			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "autoAdapt", "settings"},
 			required: []string{"accountId", "provider", "placement"},
 			nullable: []string{"scheduledAt"},
 		},
 		{
-			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "settings"},
+			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "autoAdapt", "settings"},
 			required: []string{"accountId", "provider", "placement"},
 			nullable: []string{"scheduledAt"},
 		},
 		{
-			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "settings"},
+			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "autoAdapt", "settings"},
 			required: []string{"accountId", "provider", "placement"},
 			nullable: []string{"scheduledAt"},
 		},
 		{
-			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "settings"},
+			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "autoAdapt", "settings"},
 			required: []string{"accountId", "provider", "placement"},
 			nullable: []string{"scheduledAt"},
 		},
 		{
-			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "settings"},
+			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "autoAdapt", "settings"},
 			required: []string{"accountId", "provider", "placement"},
 			nullable: []string{"scheduledAt"},
 		},
 		{
-			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "settings"},
+			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "autoAdapt", "settings"},
 			required: []string{"accountId", "provider", "placement"},
 			nullable: []string{"scheduledAt"},
 		},
 		{
-			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "settings"},
+			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "autoAdapt", "settings"},
 			required: []string{"accountId", "provider", "placement", "settings"},
 			nullable: []string{"scheduledAt"},
 		},
 		{
-			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "settings"},
+			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "autoAdapt", "settings"},
 			required: []string{"accountId", "provider", "placement"},
 			nullable: []string{"scheduledAt"},
 		},
 		{
-			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "settings"},
+			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "autoAdapt", "settings"},
 			required: []string{"accountId", "provider", "placement", "settings"},
 			nullable: []string{"scheduledAt"},
 		},
 		{
-			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "settings"},
+			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "autoAdapt", "settings"},
 			required: []string{"accountId", "provider", "placement"},
 			nullable: []string{"scheduledAt"},
 		},
 		{
-			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "settings"},
+			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "autoAdapt", "settings"},
 			required: []string{"accountId", "provider", "placement"},
 			nullable: []string{"scheduledAt"},
 		},
 		{
-			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "settings"},
+			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "autoAdapt", "settings"},
 			required: []string{"accountId", "provider", "placement"},
 			nullable: []string{"scheduledAt"},
 		},
 		{
-			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "settings"},
+			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "autoAdapt", "settings"},
 			required: []string{"accountId", "provider", "placement"},
 			nullable: []string{"scheduledAt"},
 		},
 		{
-			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "settings"},
+			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "autoAdapt", "settings"},
 			required: []string{"accountId", "provider", "placement"},
 			nullable: []string{"scheduledAt"},
 		},
@@ -6346,6 +6424,16 @@ var rulesWebhookAccountRestrictedData = objectRule{
 func (x *WebhookAccountRestrictedData) UnmarshalJSON(data []byte) error {
 	type alias WebhookAccountRestrictedData
 	return unmarshalObject(data, (*alias)(x), &rulesWebhookAccountRestrictedData)
+}
+
+var rulesWebhookAccountTokenExpiringData = objectRule{
+	name:     "WebhookAccountTokenExpiringData",
+	required: []string{"accountId", "provider", "accountKind", "expiresAt", "reconnectUrl", "reconnectAction"},
+}
+
+func (x *WebhookAccountTokenExpiringData) UnmarshalJSON(data []byte) error {
+	type alias WebhookAccountTokenExpiringData
+	return unmarshalObject(data, (*alias)(x), &rulesWebhookAccountTokenExpiringData)
 }
 
 var rulesWebhookAdsAdAccountStatusChangedData = objectRule{

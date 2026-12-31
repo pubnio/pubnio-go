@@ -2028,7 +2028,7 @@ type AdRule struct {
 	Enabled   bool   `json:"enabled"`
 	Stage     bool   `json:"stage"`
 	// One of: automatic, approval.
-	Mode Mode `json:"mode"`
+	Mode AdRuleMode `json:"mode"`
 	// One of: campaign, ad_group, ad.
 	Level     Level    `json:"level"`
 	EntityIDs []string `json:"entityIds"`
@@ -2118,7 +2118,7 @@ type AdRulePreview struct {
 	Valid  bool      `json:"valid"`
 	Issues []AdIssue `json:"issues"`
 	// One of: automatic, approval.
-	Mode         Mode                    `json:"mode"`
+	Mode         AdRuleMode              `json:"mode"`
 	AsOf         string                  `json:"asOf"`
 	WindowFrom   string                  `json:"windowFrom"`
 	WindowTo     string                  `json:"windowTo"`
@@ -2663,7 +2663,7 @@ type AuditActionCatalog struct {
 // AuditActionCatalogEntry is a PubNio API object.
 type AuditActionCatalogEntry struct {
 	Action AuditAction `json:"action"`
-	// One of: workspace, workspace_member, workspace_invite, workspace_profile, api_key, device_authorization, conversion_destination, webhook_endpoint, webhook_delivery, integration_connection, provider_account, post, schedule_queue, schedule_queue_skip, schedule_queue_blackout, workspace_billing, ad_account, ad_campaign, ad_change, ad_native_call, ad_rule, ad_operation.
+	// One of: workspace, workspace_member, workspace_invite, workspace_profile, api_key, device_authorization, conversion_destination, webhook_endpoint, webhook_delivery, integration_connection, provider_account, workspace_oauth_app, post, schedule_queue, schedule_queue_skip, schedule_queue_blackout, workspace_billing, ad_account, ad_campaign, ad_change, ad_native_call, ad_rule, ad_operation.
 	TargetKind  AuditTargetKind `json:"targetKind"`
 	Description string          `json:"description"`
 	// One of: standard, spend.
@@ -2879,7 +2879,7 @@ type AutomationTemplateList struct {
 
 // BillingMeterUsage is a PubNio API object.
 type BillingMeterUsage struct {
-	// One of: confirmed_publish, x_passthrough, x_read, managed_ad, inbox_reply, automation_run.
+	// One of: confirmed_publish, x_passthrough, x_read, managed_ad, inbox_reply, automation_run, media_processing.
 	Meter             Meter `json:"meter"`
 	IncludedPerPeriod int   `json:"includedPerPeriod"`
 	Used              int   `json:"used"`
@@ -2904,10 +2904,14 @@ type BillingPlan struct {
 	AuditRetentionDays int `json:"auditRetentionDays"`
 	// Branded connect pages: your name, logo, accent color, and help link on the hosted pages a connect link opens.
 	BrandedConnectPages bool `json:"brandedConnectPages"`
-	AdsInsights         bool `json:"adsInsights"`
-	AdsWrite            bool `json:"adsWrite"`
+	// Your own OAuth apps: workspace-provided client IDs and secrets for social network sign-in instead of PubNio's apps.
+	OwnOAuthApps bool `json:"ownOAuthApps"`
+	AdsInsights  bool `json:"adsInsights"`
+	AdsWrite     bool `json:"adsWrite"`
 	// WhatsApp inbox: connect business phone numbers and read customer messages.
 	Whatsapp bool `json:"whatsapp"`
+	// Auto-adapt media: aspect-ratio framing, cover frames, and LinkedIn PDF carousels.
+	AutoAdaptMedia bool `json:"autoAdaptMedia"`
 }
 
 // BillingPlanList is a PubNio API object.
@@ -2917,7 +2921,7 @@ type BillingPlanList struct {
 
 // BillingPlanMeter is a PubNio API object.
 type BillingPlanMeter struct {
-	// One of: confirmed_publish, x_passthrough, x_read, managed_ad, inbox_reply, automation_run.
+	// One of: confirmed_publish, x_passthrough, x_read, managed_ad, inbox_reply, automation_run, media_processing.
 	Meter                  Meter  `json:"meter"`
 	IncludedPerPeriod      int    `json:"includedPerPeriod"`
 	OverageUnitPriceMicros *int   `json:"overageUnitPriceMicros"`
@@ -2941,7 +2945,7 @@ type BillingUsage struct {
 // BillingUsageDailyPoint is a PubNio API object.
 type BillingUsageDailyPoint struct {
 	Date string `json:"date"`
-	// One of: confirmed_publish, x_passthrough, x_read, managed_ad, inbox_reply, automation_run.
+	// One of: confirmed_publish, x_passthrough, x_read, managed_ad, inbox_reply, automation_run, media_processing.
 	Meter Meter `json:"meter"`
 	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox.
 	Provider         *Provider `json:"provider"`
@@ -3883,6 +3887,8 @@ type CreatePost struct {
 	IsDraft *bool `json:"isDraft,omitempty"`
 	// Publish even when the same account and placement received the same text and media in the last 24 hours. Defaults to false.
 	AllowDuplicate *bool `json:"allowDuplicate,omitempty"`
+	// Default auto-adapt media for every destination without its own autoAdapt value. Needs Pro or higher.
+	AutoAdapt *bool `json:"autoAdapt,omitempty"`
 	// Save the post as a draft and ask an owner or editor to approve it. Needs only post.draft. Implies isDraft.
 	RequestApproval *bool `json:"requestApproval,omitempty"`
 	// A note for the reviewer, at most 500 characters. Used with requestApproval.
@@ -3906,6 +3912,8 @@ type CreatePostTarget struct {
 	// Assign this destination to its connected account's schedule queue.
 	QueueID  *string                   `json:"queueId,omitempty"`
 	Settings *CreatePostTargetSettings `json:"settings,omitempty"`
+	// Opt this destination into auto-adapt media (aspect framing, cover frames, LinkedIn PDF). Needs Pro or higher.
+	AutoAdapt *bool `json:"autoAdapt,omitempty"`
 }
 
 // CreatePostTargetSettings is a PubNio API object.
@@ -5122,6 +5130,22 @@ type LinkedInFeedSettings struct {
 	DocumentTitle *string     `json:"documentTitle,omitempty"`
 }
 
+// MediaAdaptationSummary is a PubNio API object.
+type MediaAdaptationSummary struct {
+	// One of: reuse, video, linkedin_pdf, blocked.
+	Kind              MediaAdaptationSummaryKind `json:"kind"`
+	Transformations   []MediaTransformation      `json:"transformations"`
+	ProcessingSeconds int                        `json:"processingSeconds"`
+}
+
+// Exact auto-adapt transformations planned for this destination when autoAdapt is on.
+type MediaAdaptationSummary1 struct {
+	// One of: reuse, video, linkedin_pdf, blocked.
+	Kind              MediaAdaptationSummaryKind `json:"kind"`
+	Transformations   []MediaTransformation      `json:"transformations"`
+	ProcessingSeconds int                        `json:"processingSeconds"`
+}
+
 // MediaAsset is a PubNio API object.
 type MediaAsset struct {
 	MediaID string `json:"mediaId"`
@@ -5198,8 +5222,33 @@ type MediaPartReceipt struct {
 
 // MediaPreparation is a PubNio API object.
 type MediaPreparation struct {
-	MediaID string                   `json:"mediaId"`
-	Targets []MediaPreparationTarget `json:"targets"`
+	MediaID   string                   `json:"mediaId"`
+	MediaIDs  []string                 `json:"mediaIds,omitzero"`
+	AutoAdapt bool                     `json:"autoAdapt"`
+	Billing   *MediaPreparationBilling `json:"billing,omitempty"`
+	Targets   []MediaPreparationTarget `json:"targets"`
+}
+
+// MediaPreparationBilling is a PubNio API object.
+type MediaPreparationBilling struct {
+	// One of: payg, pro, platform, enterprise.
+	Plan                       Plan                            `json:"plan"`
+	AutoAdaptMedia             bool                            `json:"autoAdaptMedia"`
+	CanRun                     bool                            `json:"canRun"`
+	Blocked                    *MediaPreparationBillingBlocked `json:"blocked"`
+	EstimatedProcessingSeconds int                             `json:"estimatedProcessingSeconds"`
+	IncludedPerPeriodSeconds   int                             `json:"includedPerPeriodSeconds"`
+	IncludedRemainingSeconds   int                             `json:"includedRemainingSeconds"`
+	BillableSeconds            int                             `json:"billableSeconds"`
+	EstimatedCostMicros        int                             `json:"estimatedCostMicros"`
+	EstimatedCost              Money                           `json:"estimatedCost"`
+}
+
+// MediaPreparationBillingBlocked is a PubNio API object.
+type MediaPreparationBillingBlocked struct {
+	// One of: plan_required, billing_inactive, insufficient_credit, spend_cap_reached, media_processing_limit, media_processing_busy.
+	Code       Code   `json:"code"`
+	NextAction string `json:"nextAction"`
 }
 
 // MediaPreparationTarget is a PubNio API object.
@@ -5209,16 +5258,24 @@ type MediaPreparationTarget struct {
 	// One of: feed, reel, story, carousel, video, pin.
 	Placement Placement `json:"placement"`
 	// One of: reuse, convert_on_delivery, manual_edit, blocked.
-	Action  MediaPreparationTargetAction `json:"action"`
-	Issues  []PostIssue                  `json:"issues"`
-	Reasons []Reasons                    `json:"reasons,omitzero"`
-	Profile *VideoRenditionProfile       `json:"profile,omitempty"`
+	Action            MediaPreparationTargetAction `json:"action"`
+	Issues            []PostIssue                  `json:"issues"`
+	Reasons           []Reasons                    `json:"reasons,omitzero"`
+	Profile           *VideoRenditionProfile       `json:"profile,omitempty"`
+	Transformations   []MediaTransformation        `json:"transformations,omitzero"`
+	ProcessingSeconds *int                         `json:"processingSeconds,omitempty"`
+	Adaptation        *MediaAdaptationSummary      `json:"adaptation,omitempty"`
 }
 
 // MediaPrepare is a PubNio API object.
 type MediaPrepare struct {
-	MediaID string                `json:"mediaId"`
-	Targets []MediaPrepareTargets `json:"targets"`
+	// One ready workspace asset to preview.
+	MediaID *string `json:"mediaId,omitempty"`
+	// An ordered set of ready workspace assets for a multi-image destination such as a LinkedIn PDF carousel.
+	MediaIDs []string              `json:"mediaIds,omitzero"`
+	Targets  []MediaPrepareTargets `json:"targets"`
+	// Report the paid auto-adapt plan (aspect framing, cover frames, LinkedIn PDF) instead of only free compatibility conversions.
+	AutoAdapt *bool `json:"autoAdapt,omitempty"`
 }
 
 // MediaPrepareTargets is a PubNio API object.
@@ -5228,6 +5285,21 @@ type MediaPrepareTargets struct {
 	// Defaults to the network's standard publishing placement.
 	// One of: feed, reel, story, carousel, video, pin.
 	Placement *Placement `json:"placement,omitempty"`
+}
+
+// MediaTransformation is a PubNio API object.
+type MediaTransformation struct {
+	// One of: video_framing, video_cover, linkedin_pdf.
+	Kind MediaTransformationKind `json:"kind"`
+	// One of: crop, pad, image, offset.
+	Mode        *MediaTransformationMode `json:"mode,omitempty"`
+	Width       *int                     `json:"width,omitempty"`
+	Height      *int                     `json:"height,omitempty"`
+	AspectRatio *string                  `json:"aspectRatio,omitempty"`
+	AtMs        *int                     `json:"atMs,omitempty"`
+	PageCount   *int                     `json:"pageCount,omitempty"`
+	PageWidth   *int                     `json:"pageWidth,omitempty"`
+	PageHeight  *int                     `json:"pageHeight,omitempty"`
 }
 
 // MediaUploadProgress is a PubNio API object.
@@ -5549,19 +5621,20 @@ type PostArchived struct {
 
 // PostBillingEstimate is a PubNio API object.
 type PostBillingEstimate struct {
-	EstimatedCostMicros int                         `json:"estimatedCostMicros"`
-	EstimatedCost       Money                       `json:"estimatedCost"`
-	IncludedRemaining   int                         `json:"includedRemaining"`
-	OveragePublishes    int                         `json:"overagePublishes"`
-	XPublishes          int                         `json:"xPublishes"`
-	Blocked             *PostBillingEstimateBlocked `json:"blocked"`
+	EstimatedCostMicros int                          `json:"estimatedCostMicros"`
+	EstimatedCost       Money                        `json:"estimatedCost"`
+	IncludedRemaining   int                          `json:"includedRemaining"`
+	OveragePublishes    int                          `json:"overagePublishes"`
+	XPublishes          int                          `json:"xPublishes"`
+	MediaProcessing     *PostMediaProcessingEstimate `json:"mediaProcessing,omitempty"`
+	Blocked             *PostBillingEstimateBlocked  `json:"blocked"`
 }
 
 // PostBillingEstimateBlocked is a PubNio API object.
 type PostBillingEstimateBlocked struct {
-	// One of: insufficient_credit, spend_cap_reached, billing_inactive.
-	Code       PostBillingEstimateBlockedCode `json:"code"`
-	NextAction string                         `json:"nextAction"`
+	// One of: plan_required, billing_inactive, insufficient_credit, spend_cap_reached, media_processing_limit, media_processing_busy.
+	Code       Code   `json:"code"`
+	NextAction string `json:"nextAction"`
 }
 
 // PostCardBody is a PubNio API object.
@@ -5728,6 +5801,14 @@ type PostList struct {
 	NextCursor *string       `json:"nextCursor,omitempty"`
 }
 
+// PostMediaProcessingEstimate is a PubNio API object.
+type PostMediaProcessingEstimate struct {
+	EstimatedSeconds         int `json:"estimatedSeconds"`
+	IncludedRemainingSeconds int `json:"includedRemainingSeconds"`
+	BillableSeconds          int `json:"billableSeconds"`
+	EstimatedCostMicros      int `json:"estimatedCostMicros"`
+}
+
 // PostProblem is a PubNio API object.
 type PostProblem struct {
 	Detail     *string           `json:"detail,omitempty"`
@@ -5737,7 +5818,7 @@ type PostProblem struct {
 	Type       PostProblemType   `json:"type"`
 	Status     *int              `json:"status,omitempty"`
 	Title      *PostProblemTitle `json:"title,omitempty"`
-	// One of: invalid_cursor, unsupported_api_version, queue_default_required, insufficient_credit, spend_cap_reached, billing_inactive, invalid_publication, duplicate_content, idempotency_conflict, approval_required.
+	// One of: invalid_cursor, unsupported_api_version, queue_default_required, insufficient_credit, spend_cap_reached, billing_inactive, plan_required, invalid_publication, duplicate_content, idempotency_conflict, approval_required.
 	Code              *PostProblemCode            `json:"code,omitempty"`
 	SupportedVersions []WebhookEndpointAPIVersion `json:"supportedVersions,omitzero"`
 	Provider          *AccountProvider            `json:"provider,omitempty"`
@@ -5766,10 +5847,17 @@ type PostProblem struct {
 	EstimatedMicros   *int                `json:"estimatedMicros,omitempty"`
 	// One of: active, trialing, past_due, canceled, incomplete, unpaid.
 	SubscriptionStatus *WebhookEventDataStatus `json:"subscriptionStatus,omitempty"`
-	Candidates         []ProblemCandidate      `json:"candidates,omitzero"`
-	ExistingPostID     *string                 `json:"existingPostId,omitempty"`
-	Duplicates         []PostProblemDuplicates `json:"duplicates,omitzero"`
-	CurrentRevision    *int                    `json:"currentRevision,omitempty"`
+	// One of: adsInsights, adsWrite, analyticsHistory, brandedConnectPages, ownOAuthApps, whatsapp, autoAdaptMedia.
+	Entitlement *PostProblemEntitlement `json:"entitlement,omitempty"`
+	// One of: payg, pro, platform, enterprise.
+	CurrentPlan *Plan `json:"currentPlan,omitempty"`
+	// One of: payg, pro, platform, enterprise.
+	MinimumPlan     *Plan                   `json:"minimumPlan,omitempty"`
+	EarliestDate    *string                 `json:"earliestDate,omitempty"`
+	Candidates      []ProblemCandidate      `json:"candidates,omitzero"`
+	ExistingPostID  *string                 `json:"existingPostId,omitempty"`
+	Duplicates      []PostProblemDuplicates `json:"duplicates,omitzero"`
+	CurrentRevision *int                    `json:"currentRevision,omitempty"`
 	// One of: post.publish.
 	RequiredPermission *PostProblemRequiredPermission `json:"requiredPermission,omitempty"`
 }
@@ -5885,7 +5973,8 @@ type PostValidationTargets struct {
 	Errors     []PostIssue                  `json:"errors"`
 	Warnings   []PostIssue                  `json:"warnings"`
 	// True when this destination is the workspace's built-in sandbox (no external network call, no billing).
-	Sandbox *float64 `json:"sandbox,omitempty"`
+	Sandbox    *float64                 `json:"sandbox,omitempty"`
+	Adaptation *MediaAdaptationSummary1 `json:"adaptation,omitempty"`
 }
 
 // PostValidationTargetsCaption is a PubNio API object.
@@ -6130,8 +6219,10 @@ type PublishTarget struct {
 	Media       []MediaInput     `json:"media,omitzero"`
 	ScheduledAt Nullable[string] `json:"scheduledAt,omitzero"`
 	// Assign this destination to its connected account's schedule queue.
-	QueueID  *string                `json:"queueId,omitempty"`
-	Settings *PublishTargetSettings `json:"settings,omitempty"`
+	QueueID *string `json:"queueId,omitempty"`
+	// Opt this destination into auto-adapt media (aspect framing, cover frames, LinkedIn PDF). Needs Pro or higher.
+	AutoAdapt *bool                  `json:"autoAdapt,omitempty"`
+	Settings  *PublishTargetSettings `json:"settings,omitempty"`
 }
 
 // PublishTargetSettings is a PubNio API object.
@@ -6830,6 +6921,9 @@ type VideoRenditionProfile struct {
 	MaxBytes         int         `json:"maxBytes"`
 	FastStart        bool        `json:"fastStart"`
 	Mute             bool        `json:"mute"`
+	// Omit to fit inside the box preserving aspect ratio. crop fills the box and trims the excess; pad fits inside and centers black bars.
+	// One of: crop, pad.
+	Framing *Framing `json:"framing,omitempty"`
 }
 
 // WebhookAccountConnectedData is a PubNio API object.
@@ -6878,6 +6972,17 @@ type WebhookAccountRestrictedData struct {
 	AccountKind AccountKind `json:"accountKind"`
 	// One of: publish_failures.
 	Reason WebhookAccountRestrictedDataReason `json:"reason"`
+}
+
+// WebhookAccountTokenExpiringData is a PubNio API object.
+type WebhookAccountTokenExpiringData struct {
+	AccountID string          `json:"accountId"`
+	Provider  AccountProvider `json:"provider"`
+	// One of: social_page, social_account, social_board, social_channel, ad_account.
+	AccountKind     AccountKind `json:"accountKind"`
+	ExpiresAt       string      `json:"expiresAt"`
+	ReconnectURL    string      `json:"reconnectUrl"`
+	ReconnectAction string      `json:"reconnectAction"`
 }
 
 // WebhookAdsAdAccountStatusChangedData is a PubNio API object.
