@@ -2936,15 +2936,19 @@ type BillingSpendControls struct {
 
 // BillingUsage is a PubNio API object.
 type BillingUsage struct {
-	From   string                   `json:"from"`
-	To     string                   `json:"to"`
-	Totals BillingUsageTotals       `json:"totals"`
-	Data   []BillingUsageDailyPoint `json:"data"`
+	From     string                   `json:"from"`
+	To       string                   `json:"to"`
+	Totals   BillingUsageTotals       `json:"totals"`
+	Data     []BillingUsageDailyPoint `json:"data"`
+	Profiles []BillingUsageProfiles   `json:"profiles,omitzero"`
+	// Retained failed delivery events by day, provider and profile. Included for profile reports when meter is omitted or confirmed_publish. These counts are outside billing totals.
+	DeliveryFailures []BillingUsageDeliveryFailures `json:"deliveryFailures,omitzero"`
 }
 
 // BillingUsageDailyPoint is a PubNio API object.
 type BillingUsageDailyPoint struct {
-	Date string `json:"date"`
+	ProfileID Nullable[string] `json:"profileId,omitzero"`
+	Date      string           `json:"date"`
 	// One of: confirmed_publish, x_passthrough, x_read, managed_ad, inbox_reply, automation_run, media_processing.
 	Meter Meter `json:"meter"`
 	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox.
@@ -2952,6 +2956,22 @@ type BillingUsageDailyPoint struct {
 	Quantity         int       `json:"quantity"`
 	BillableQuantity int       `json:"billableQuantity"`
 	CostMicros       int       `json:"costMicros"`
+}
+
+// BillingUsageDeliveryFailures is a PubNio API object.
+type BillingUsageDeliveryFailures struct {
+	Date string `json:"date"`
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox.
+	Provider  *Provider `json:"provider"`
+	ProfileID *string   `json:"profileId"`
+	Quantity  int       `json:"quantity"`
+}
+
+// BillingUsageProfiles is a PubNio API object.
+type BillingUsageProfiles struct {
+	ID       string `json:"id"`
+	Name     string `json:"name"`
+	Archived bool   `json:"archived"`
 }
 
 // BillingUsageTotals is a PubNio API object.
@@ -5847,7 +5867,7 @@ type PostProblem struct {
 	EstimatedMicros   *int                `json:"estimatedMicros,omitempty"`
 	// One of: active, trialing, past_due, canceled, incomplete, unpaid.
 	SubscriptionStatus *WebhookEventDataStatus `json:"subscriptionStatus,omitempty"`
-	// One of: adsInsights, adsWrite, analyticsHistory, brandedConnectPages, ownOAuthApps, whatsapp, autoAdaptMedia.
+	// One of: adsInsights, adsWrite, analyticsHistory, brandedConnectPages, ownOAuthApps, whatsapp, autoAdaptMedia, profileUsage.
 	Entitlement *PostProblemEntitlement `json:"entitlement,omitempty"`
 	// One of: payg, pro, platform, enterprise.
 	CurrentPlan *Plan `json:"currentPlan,omitempty"`

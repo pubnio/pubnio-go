@@ -5060,7 +5060,11 @@ type BillingGetUsageParams struct {
 	// One of: confirmed_publish, x_passthrough, x_read, managed_ad, inbox_reply, automation_run, media_processing.
 	Meter *Meter
 	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox.
-	Provider *Provider
+	Provider  *Provider
+	ProfileID *string
+	// Split each day, meter and provider by profile. Unattributed records use a null profileId. Requires Platform or Enterprise.
+	// One of: profile.
+	GroupBy *BillingUsageGetGroupBy
 }
 
 // GetUsage calls billing.usage.get: Get workspace daily usage summary.
@@ -5088,6 +5092,12 @@ func (s *BillingService) GetUsage(ctx context.Context, params *BillingGetUsagePa
 	}
 	if p.Provider != nil {
 		query.Set("provider", string(*p.Provider))
+	}
+	if p.ProfileID != nil {
+		query.Set("profileId", *p.ProfileID)
+	}
+	if p.GroupBy != nil {
+		query.Set("groupBy", string(*p.GroupBy))
 	}
 	var out BillingUsage
 	if err := s.client.transport.send(ctx, &request{

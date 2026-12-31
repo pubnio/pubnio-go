@@ -2598,12 +2598,33 @@ func (x *BillingUsage) UnmarshalJSON(data []byte) error {
 var rulesBillingUsageDailyPoint = objectRule{
 	name:     "BillingUsageDailyPoint",
 	required: []string{"date", "meter", "provider", "quantity", "billableQuantity", "costMicros"},
-	nullable: []string{"provider"},
+	nullable: []string{"profileId", "provider"},
 }
 
 func (x *BillingUsageDailyPoint) UnmarshalJSON(data []byte) error {
 	type alias BillingUsageDailyPoint
 	return unmarshalObject(data, (*alias)(x), &rulesBillingUsageDailyPoint)
+}
+
+var rulesBillingUsageDeliveryFailures = objectRule{
+	name:     "BillingUsageDeliveryFailures",
+	required: []string{"date", "provider", "profileId", "quantity"},
+	nullable: []string{"provider", "profileId"},
+}
+
+func (x *BillingUsageDeliveryFailures) UnmarshalJSON(data []byte) error {
+	type alias BillingUsageDeliveryFailures
+	return unmarshalObject(data, (*alias)(x), &rulesBillingUsageDeliveryFailures)
+}
+
+var rulesBillingUsageProfiles = objectRule{
+	name:     "BillingUsageProfiles",
+	required: []string{"id", "name", "archived"},
+}
+
+func (x *BillingUsageProfiles) UnmarshalJSON(data []byte) error {
+	type alias BillingUsageProfiles
+	return unmarshalObject(data, (*alias)(x), &rulesBillingUsageProfiles)
 }
 
 var rulesBillingUsageTotals = objectRule{

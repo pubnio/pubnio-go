@@ -3211,6 +3211,34 @@ func (e *Basis) UnmarshalJSON(data []byte) error {
 	return fmt.Errorf("pubnio: invalid Basis %q", value)
 }
 
+// BillingUsageGetGroupBy is a PubNio API enum.
+type BillingUsageGetGroupBy string
+
+const (
+	BillingUsageGetGroupByProfile BillingUsageGetGroupBy = "profile"
+)
+
+func (e BillingUsageGetGroupBy) MarshalJSON() ([]byte, error) {
+	switch e {
+	case BillingUsageGetGroupByProfile:
+		return json.Marshal(string(e))
+	}
+	return nil, fmt.Errorf("pubnio: invalid BillingUsageGetGroupBy %q", string(e))
+}
+
+func (e *BillingUsageGetGroupBy) UnmarshalJSON(data []byte) error {
+	var value string
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	switch BillingUsageGetGroupBy(value) {
+	case BillingUsageGetGroupByProfile:
+		*e = BillingUsageGetGroupBy(value)
+		return nil
+	}
+	return fmt.Errorf("pubnio: invalid BillingUsageGetGroupBy %q", value)
+}
+
 // Blockers is a PubNio API enum.
 type Blockers string
 
@@ -8199,11 +8227,12 @@ const (
 	PostProblemEntitlementOwnOAuthApps        PostProblemEntitlement = "ownOAuthApps"
 	PostProblemEntitlementWhatsapp            PostProblemEntitlement = "whatsapp"
 	PostProblemEntitlementAutoAdaptMedia      PostProblemEntitlement = "autoAdaptMedia"
+	PostProblemEntitlementProfileUsage        PostProblemEntitlement = "profileUsage"
 )
 
 func (e PostProblemEntitlement) MarshalJSON() ([]byte, error) {
 	switch e {
-	case PostProblemEntitlementAdsInsights, PostProblemEntitlementAdsWrite, PostProblemEntitlementAnalyticsHistory, PostProblemEntitlementBrandedConnectPages, PostProblemEntitlementOwnOAuthApps, PostProblemEntitlementWhatsapp, PostProblemEntitlementAutoAdaptMedia:
+	case PostProblemEntitlementAdsInsights, PostProblemEntitlementAdsWrite, PostProblemEntitlementAnalyticsHistory, PostProblemEntitlementBrandedConnectPages, PostProblemEntitlementOwnOAuthApps, PostProblemEntitlementWhatsapp, PostProblemEntitlementAutoAdaptMedia, PostProblemEntitlementProfileUsage:
 		return json.Marshal(string(e))
 	}
 	return nil, fmt.Errorf("pubnio: invalid PostProblemEntitlement %q", string(e))
@@ -8215,7 +8244,7 @@ func (e *PostProblemEntitlement) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	switch PostProblemEntitlement(value) {
-	case PostProblemEntitlementAdsInsights, PostProblemEntitlementAdsWrite, PostProblemEntitlementAnalyticsHistory, PostProblemEntitlementBrandedConnectPages, PostProblemEntitlementOwnOAuthApps, PostProblemEntitlementWhatsapp, PostProblemEntitlementAutoAdaptMedia:
+	case PostProblemEntitlementAdsInsights, PostProblemEntitlementAdsWrite, PostProblemEntitlementAnalyticsHistory, PostProblemEntitlementBrandedConnectPages, PostProblemEntitlementOwnOAuthApps, PostProblemEntitlementWhatsapp, PostProblemEntitlementAutoAdaptMedia, PostProblemEntitlementProfileUsage:
 		*e = PostProblemEntitlement(value)
 		return nil
 	}
