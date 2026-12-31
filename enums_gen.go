@@ -120,6 +120,7 @@ const (
 	AccountProviderYoutube        AccountProvider = "youtube"
 	AccountProviderGoogleBusiness AccountProvider = "google_business"
 	AccountProviderWordpress      AccountProvider = "wordpress"
+	AccountProviderSandbox        AccountProvider = "sandbox"
 	AccountProviderMetaAds        AccountProvider = "meta_ads"
 	AccountProviderGoogleAds      AccountProvider = "google_ads"
 	AccountProviderRedditAds      AccountProvider = "reddit_ads"
@@ -138,7 +139,7 @@ const (
 
 func (e AccountProvider) MarshalJSON() ([]byte, error) {
 	switch e {
-	case AccountProviderBluesky, AccountProviderFacebook, AccountProviderInstagram, AccountProviderLinkedin, AccountProviderPinterest, AccountProviderReddit, AccountProviderSnapchat, AccountProviderTiktok, AccountProviderThreads, AccountProviderX, AccountProviderYoutube, AccountProviderGoogleBusiness, AccountProviderWordpress, AccountProviderMetaAds, AccountProviderGoogleAds, AccountProviderRedditAds, AccountProviderPinterestAds, AccountProviderTiktokAds, AccountProviderLinkedinAds, AccountProviderSnapchatAds, AccountProviderAmazonAds, AccountProviderOpenaiAds, AccountProviderXAds, AccountProviderMicrosoftAds, AccountProviderAppleAds, AccountProviderWhatsapp, AccountProviderTelegram:
+	case AccountProviderBluesky, AccountProviderFacebook, AccountProviderInstagram, AccountProviderLinkedin, AccountProviderPinterest, AccountProviderReddit, AccountProviderSnapchat, AccountProviderTiktok, AccountProviderThreads, AccountProviderX, AccountProviderYoutube, AccountProviderGoogleBusiness, AccountProviderWordpress, AccountProviderSandbox, AccountProviderMetaAds, AccountProviderGoogleAds, AccountProviderRedditAds, AccountProviderPinterestAds, AccountProviderTiktokAds, AccountProviderLinkedinAds, AccountProviderSnapchatAds, AccountProviderAmazonAds, AccountProviderOpenaiAds, AccountProviderXAds, AccountProviderMicrosoftAds, AccountProviderAppleAds, AccountProviderWhatsapp, AccountProviderTelegram:
 		return json.Marshal(string(e))
 	}
 	return nil, fmt.Errorf("pubnio: invalid AccountProvider %q", string(e))
@@ -150,7 +151,7 @@ func (e *AccountProvider) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	switch AccountProvider(value) {
-	case AccountProviderBluesky, AccountProviderFacebook, AccountProviderInstagram, AccountProviderLinkedin, AccountProviderPinterest, AccountProviderReddit, AccountProviderSnapchat, AccountProviderTiktok, AccountProviderThreads, AccountProviderX, AccountProviderYoutube, AccountProviderGoogleBusiness, AccountProviderWordpress, AccountProviderMetaAds, AccountProviderGoogleAds, AccountProviderRedditAds, AccountProviderPinterestAds, AccountProviderTiktokAds, AccountProviderLinkedinAds, AccountProviderSnapchatAds, AccountProviderAmazonAds, AccountProviderOpenaiAds, AccountProviderXAds, AccountProviderMicrosoftAds, AccountProviderAppleAds, AccountProviderWhatsapp, AccountProviderTelegram:
+	case AccountProviderBluesky, AccountProviderFacebook, AccountProviderInstagram, AccountProviderLinkedin, AccountProviderPinterest, AccountProviderReddit, AccountProviderSnapchat, AccountProviderTiktok, AccountProviderThreads, AccountProviderX, AccountProviderYoutube, AccountProviderGoogleBusiness, AccountProviderWordpress, AccountProviderSandbox, AccountProviderMetaAds, AccountProviderGoogleAds, AccountProviderRedditAds, AccountProviderPinterestAds, AccountProviderTiktokAds, AccountProviderLinkedinAds, AccountProviderSnapchatAds, AccountProviderAmazonAds, AccountProviderOpenaiAds, AccountProviderXAds, AccountProviderMicrosoftAds, AccountProviderAppleAds, AccountProviderWhatsapp, AccountProviderTelegram:
 		*e = AccountProvider(value)
 		return nil
 	}
@@ -8423,11 +8424,12 @@ const (
 	ProviderYoutube        Provider = "youtube"
 	ProviderGoogleBusiness Provider = "google_business"
 	ProviderWordpress      Provider = "wordpress"
+	ProviderSandbox        Provider = "sandbox"
 )
 
 func (e Provider) MarshalJSON() ([]byte, error) {
 	switch e {
-	case ProviderBluesky, ProviderFacebook, ProviderInstagram, ProviderLinkedin, ProviderPinterest, ProviderReddit, ProviderSnapchat, ProviderTiktok, ProviderThreads, ProviderX, ProviderYoutube, ProviderGoogleBusiness, ProviderWordpress:
+	case ProviderBluesky, ProviderFacebook, ProviderInstagram, ProviderLinkedin, ProviderPinterest, ProviderReddit, ProviderSnapchat, ProviderTiktok, ProviderThreads, ProviderX, ProviderYoutube, ProviderGoogleBusiness, ProviderWordpress, ProviderSandbox:
 		return json.Marshal(string(e))
 	}
 	return nil, fmt.Errorf("pubnio: invalid Provider %q", string(e))
@@ -8439,7 +8441,7 @@ func (e *Provider) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	switch Provider(value) {
-	case ProviderBluesky, ProviderFacebook, ProviderInstagram, ProviderLinkedin, ProviderPinterest, ProviderReddit, ProviderSnapchat, ProviderTiktok, ProviderThreads, ProviderX, ProviderYoutube, ProviderGoogleBusiness, ProviderWordpress:
+	case ProviderBluesky, ProviderFacebook, ProviderInstagram, ProviderLinkedin, ProviderPinterest, ProviderReddit, ProviderSnapchat, ProviderTiktok, ProviderThreads, ProviderX, ProviderYoutube, ProviderGoogleBusiness, ProviderWordpress, ProviderSandbox:
 		*e = Provider(value)
 		return nil
 	}
@@ -8459,6 +8461,7 @@ const (
 	ProviderAccountDetailsKindPublicProfile       ProviderAccountDetailsKind = "public_profile"
 	ProviderAccountDetailsKindChannel             ProviderAccountDetailsKind = "channel"
 	ProviderAccountDetailsKindLocation            ProviderAccountDetailsKind = "location"
+	ProviderAccountDetailsKindSandbox             ProviderAccountDetailsKind = "sandbox"
 	ProviderAccountDetailsKindPhoneNumber         ProviderAccountDetailsKind = "phone_number"
 	ProviderAccountDetailsKindBot                 ProviderAccountDetailsKind = "bot"
 	ProviderAccountDetailsKindAdAccount           ProviderAccountDetailsKind = "ad_account"
@@ -8466,7 +8469,7 @@ const (
 
 func (e ProviderAccountDetailsKind) MarshalJSON() ([]byte, error) {
 	switch e {
-	case ProviderAccountDetailsKindAccount, ProviderAccountDetailsKindPage, ProviderAccountDetailsKindProfessionalAccount, ProviderAccountDetailsKindMember, ProviderAccountDetailsKindOrganization, ProviderAccountDetailsKindBoard, ProviderAccountDetailsKindPublicProfile, ProviderAccountDetailsKindChannel, ProviderAccountDetailsKindLocation, ProviderAccountDetailsKindPhoneNumber, ProviderAccountDetailsKindBot, ProviderAccountDetailsKindAdAccount:
+	case ProviderAccountDetailsKindAccount, ProviderAccountDetailsKindPage, ProviderAccountDetailsKindProfessionalAccount, ProviderAccountDetailsKindMember, ProviderAccountDetailsKindOrganization, ProviderAccountDetailsKindBoard, ProviderAccountDetailsKindPublicProfile, ProviderAccountDetailsKindChannel, ProviderAccountDetailsKindLocation, ProviderAccountDetailsKindSandbox, ProviderAccountDetailsKindPhoneNumber, ProviderAccountDetailsKindBot, ProviderAccountDetailsKindAdAccount:
 		return json.Marshal(string(e))
 	}
 	return nil, fmt.Errorf("pubnio: invalid ProviderAccountDetailsKind %q", string(e))
@@ -8478,7 +8481,7 @@ func (e *ProviderAccountDetailsKind) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	switch ProviderAccountDetailsKind(value) {
-	case ProviderAccountDetailsKindAccount, ProviderAccountDetailsKindPage, ProviderAccountDetailsKindProfessionalAccount, ProviderAccountDetailsKindMember, ProviderAccountDetailsKindOrganization, ProviderAccountDetailsKindBoard, ProviderAccountDetailsKindPublicProfile, ProviderAccountDetailsKindChannel, ProviderAccountDetailsKindLocation, ProviderAccountDetailsKindPhoneNumber, ProviderAccountDetailsKindBot, ProviderAccountDetailsKindAdAccount:
+	case ProviderAccountDetailsKindAccount, ProviderAccountDetailsKindPage, ProviderAccountDetailsKindProfessionalAccount, ProviderAccountDetailsKindMember, ProviderAccountDetailsKindOrganization, ProviderAccountDetailsKindBoard, ProviderAccountDetailsKindPublicProfile, ProviderAccountDetailsKindChannel, ProviderAccountDetailsKindLocation, ProviderAccountDetailsKindSandbox, ProviderAccountDetailsKindPhoneNumber, ProviderAccountDetailsKindBot, ProviderAccountDetailsKindAdAccount:
 		*e = ProviderAccountDetailsKind(value)
 		return nil
 	}
@@ -9054,6 +9057,38 @@ func (e *Review) UnmarshalJSON(data []byte) error {
 		return nil
 	}
 	return fmt.Errorf("pubnio: invalid Review %q", value)
+}
+
+// SandboxSimulatedFailure is a PubNio API enum.
+type SandboxSimulatedFailure string
+
+const (
+	SandboxSimulatedFailureRateLimit      SandboxSimulatedFailure = "rate_limit"
+	SandboxSimulatedFailureTransient      SandboxSimulatedFailure = "transient"
+	SandboxSimulatedFailureAuth           SandboxSimulatedFailure = "auth"
+	SandboxSimulatedFailurePermission     SandboxSimulatedFailure = "permission"
+	SandboxSimulatedFailureInvalidRequest SandboxSimulatedFailure = "invalid_request"
+)
+
+func (e SandboxSimulatedFailure) MarshalJSON() ([]byte, error) {
+	switch e {
+	case SandboxSimulatedFailureRateLimit, SandboxSimulatedFailureTransient, SandboxSimulatedFailureAuth, SandboxSimulatedFailurePermission, SandboxSimulatedFailureInvalidRequest:
+		return json.Marshal(string(e))
+	}
+	return nil, fmt.Errorf("pubnio: invalid SandboxSimulatedFailure %q", string(e))
+}
+
+func (e *SandboxSimulatedFailure) UnmarshalJSON(data []byte) error {
+	var value string
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	switch SandboxSimulatedFailure(value) {
+	case SandboxSimulatedFailureRateLimit, SandboxSimulatedFailureTransient, SandboxSimulatedFailureAuth, SandboxSimulatedFailurePermission, SandboxSimulatedFailureInvalidRequest:
+		*e = SandboxSimulatedFailure(value)
+		return nil
+	}
+	return fmt.Errorf("pubnio: invalid SandboxSimulatedFailure %q", value)
 }
 
 // ScheduleChangeAction is a PubNio API enum.
@@ -10282,13 +10317,14 @@ const (
 	WebhookEventDataProviderYoutube        WebhookEventDataProvider = "youtube"
 	WebhookEventDataProviderGoogleBusiness WebhookEventDataProvider = "google_business"
 	WebhookEventDataProviderWordpress      WebhookEventDataProvider = "wordpress"
+	WebhookEventDataProviderSandbox        WebhookEventDataProvider = "sandbox"
 	WebhookEventDataProviderWhatsapp       WebhookEventDataProvider = "whatsapp"
 	WebhookEventDataProviderTelegram       WebhookEventDataProvider = "telegram"
 )
 
 func (e WebhookEventDataProvider) MarshalJSON() ([]byte, error) {
 	switch e {
-	case WebhookEventDataProviderBluesky, WebhookEventDataProviderFacebook, WebhookEventDataProviderInstagram, WebhookEventDataProviderLinkedin, WebhookEventDataProviderPinterest, WebhookEventDataProviderReddit, WebhookEventDataProviderSnapchat, WebhookEventDataProviderTiktok, WebhookEventDataProviderThreads, WebhookEventDataProviderX, WebhookEventDataProviderYoutube, WebhookEventDataProviderGoogleBusiness, WebhookEventDataProviderWordpress, WebhookEventDataProviderWhatsapp, WebhookEventDataProviderTelegram:
+	case WebhookEventDataProviderBluesky, WebhookEventDataProviderFacebook, WebhookEventDataProviderInstagram, WebhookEventDataProviderLinkedin, WebhookEventDataProviderPinterest, WebhookEventDataProviderReddit, WebhookEventDataProviderSnapchat, WebhookEventDataProviderTiktok, WebhookEventDataProviderThreads, WebhookEventDataProviderX, WebhookEventDataProviderYoutube, WebhookEventDataProviderGoogleBusiness, WebhookEventDataProviderWordpress, WebhookEventDataProviderSandbox, WebhookEventDataProviderWhatsapp, WebhookEventDataProviderTelegram:
 		return json.Marshal(string(e))
 	}
 	return nil, fmt.Errorf("pubnio: invalid WebhookEventDataProvider %q", string(e))
@@ -10300,7 +10336,7 @@ func (e *WebhookEventDataProvider) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	switch WebhookEventDataProvider(value) {
-	case WebhookEventDataProviderBluesky, WebhookEventDataProviderFacebook, WebhookEventDataProviderInstagram, WebhookEventDataProviderLinkedin, WebhookEventDataProviderPinterest, WebhookEventDataProviderReddit, WebhookEventDataProviderSnapchat, WebhookEventDataProviderTiktok, WebhookEventDataProviderThreads, WebhookEventDataProviderX, WebhookEventDataProviderYoutube, WebhookEventDataProviderGoogleBusiness, WebhookEventDataProviderWordpress, WebhookEventDataProviderWhatsapp, WebhookEventDataProviderTelegram:
+	case WebhookEventDataProviderBluesky, WebhookEventDataProviderFacebook, WebhookEventDataProviderInstagram, WebhookEventDataProviderLinkedin, WebhookEventDataProviderPinterest, WebhookEventDataProviderReddit, WebhookEventDataProviderSnapchat, WebhookEventDataProviderTiktok, WebhookEventDataProviderThreads, WebhookEventDataProviderX, WebhookEventDataProviderYoutube, WebhookEventDataProviderGoogleBusiness, WebhookEventDataProviderWordpress, WebhookEventDataProviderSandbox, WebhookEventDataProviderWhatsapp, WebhookEventDataProviderTelegram:
 		*e = WebhookEventDataProvider(value)
 		return nil
 	}

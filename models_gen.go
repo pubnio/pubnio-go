@@ -2943,7 +2943,7 @@ type BillingUsageDailyPoint struct {
 	Date string `json:"date"`
 	// One of: confirmed_publish, x_passthrough, x_read, managed_ad, inbox_reply, automation_run.
 	Meter Meter `json:"meter"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox.
 	Provider         *Provider `json:"provider"`
 	Quantity         int       `json:"quantity"`
 	BillableQuantity int       `json:"billableQuantity"`
@@ -3015,6 +3015,8 @@ type CapabilityCatalogEntry struct {
 	Capabilities     []Limited   `json:"capabilities"`
 	ApprovalRequired []Limited   `json:"approvalRequired"`
 	Limited          []Limited   `json:"limited"`
+	// True for the built-in sandbox destination: zero external network calls and zero billing.
+	Sandbox *float64 `json:"sandbox,omitempty"`
 }
 
 // CommentCreated is a PubNio API object.
@@ -3029,7 +3031,7 @@ type CommentCreated struct {
 	// One of: post, comment.
 	TargetKind TargetKind `json:"targetKind"`
 	AccountID  string     `json:"accountId"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox.
 	Provider Provider `json:"provider"`
 	// One of: posted.
 	Status    CommentCreatedStatus `json:"status"`
@@ -3825,7 +3827,7 @@ type CreateAutomation struct {
 // CreateComment is a PubNio API object.
 type CreateComment struct {
 	AccountID *string `json:"accountId,omitempty"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox.
 	Provider *Provider `json:"provider,omitempty"`
 	// Provider ID or permalink.
 	Target string `json:"target"`
@@ -3889,8 +3891,8 @@ type CreatePost struct {
 
 // CreatePostTarget is a PubNio API object.
 type CreatePostTarget struct {
-	AccountID string `json:"accountId"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	AccountID *string `json:"accountId,omitempty"`
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox.
 	Provider *Provider `json:"provider,omitempty"`
 	// One of: feed, reel, story, carousel, video, pin.
 	Placement *Placement `json:"placement,omitempty"`
@@ -4010,6 +4012,10 @@ type CreatePostTargetSettings struct {
 	// Which missing terms to create: none, tags (the default), or all.
 	// One of: none, tags, all.
 	CreateTerms *CreateTerms `json:"createTerms,omitempty"`
+	// One of: rate_limit, transient, auth, permission, invalid_request.
+	SimulateFailure *SandboxSimulatedFailure `json:"simulateFailure,omitempty"`
+	// Number of initial delivery attempts to fail when simulateFailure is set (1–5). Subsequent attempts succeed so retry recovery can be tested end-to-end. Omit to fail every attempt.
+	FailAttempts *int `json:"failAttempts,omitempty"`
 }
 
 // CreatePostTargetSettingsAudioConfiguration is a PubNio API object.
@@ -4247,7 +4253,7 @@ type DeliveryStatus struct {
 	LocalTime      *string `json:"localTime,omitempty"`
 	Timezone       *string `json:"timezone,omitempty"`
 	Revision       int     `json:"revision"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox.
 	Provider Provider `json:"provider"`
 	// One of: feed, reel, story, carousel, video, pin.
 	Placement Placement `json:"placement"`
@@ -4271,6 +4277,8 @@ type DeliveryStatus struct {
 	Captions       *Captions                     `json:"captions,omitempty"`
 	LastChange     *LastChange                   `json:"lastChange,omitempty"`
 	AutomaticRetry *DeliveryStatusAutomaticRetry `json:"automaticRetry,omitempty"`
+	// True when this destination is the workspace's built-in sandbox (no external network call, no billing).
+	Sandbox *float64 `json:"sandbox,omitempty"`
 }
 
 // DeliveryStatusAutomaticRetry is a PubNio API object.
@@ -4394,7 +4402,7 @@ type ExplanationSubject struct {
 type ExternalPost struct {
 	// One of: provider.
 	Source ExternalPostSource `json:"source"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox.
 	Provider       Provider `json:"provider"`
 	AccountID      string   `json:"accountId"`
 	ProviderPostID string   `json:"providerPostId"`
@@ -5196,7 +5204,7 @@ type MediaPreparation struct {
 
 // MediaPreparationTarget is a PubNio API object.
 type MediaPreparationTarget struct {
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox.
 	Provider Provider `json:"provider"`
 	// One of: feed, reel, story, carousel, video, pin.
 	Placement Placement `json:"placement"`
@@ -5215,7 +5223,7 @@ type MediaPrepare struct {
 
 // MediaPrepareTargets is a PubNio API object.
 type MediaPrepareTargets struct {
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox.
 	Provider Provider `json:"provider"`
 	// Defaults to the network's standard publishing placement.
 	// One of: feed, reel, story, carousel, video, pin.
@@ -5424,11 +5432,19 @@ type PlacementCapabilityContentTypes struct {
 
 // PlacementCapabilitySettings is a PubNio API object.
 type PlacementCapabilitySettings struct {
-	Poll          PlacementCapabilitySettingsPoll `json:"poll"`
-	ReplySettings []ReplySettings                 `json:"replySettings,omitzero"`
-	MaxMediaTags  *int                            `json:"maxMediaTags,omitempty"`
-	PlaceID       *bool                           `json:"placeId,omitempty"`
-	QuotePostID   *bool                           `json:"quotePostId,omitempty"`
+	Poll            *PlacementCapabilitySettingsPoll         `json:"poll,omitempty"`
+	ReplySettings   []ReplySettings                          `json:"replySettings,omitzero"`
+	MaxMediaTags    *int                                     `json:"maxMediaTags,omitempty"`
+	PlaceID         *bool                                    `json:"placeId,omitempty"`
+	QuotePostID     *bool                                    `json:"quotePostId,omitempty"`
+	SimulateFailure []SandboxSimulatedFailure                `json:"simulateFailure,omitzero"`
+	FailAttempts    *PlacementCapabilitySettingsFailAttempts `json:"failAttempts,omitempty"`
+}
+
+// PlacementCapabilitySettingsFailAttempts is a PubNio API object.
+type PlacementCapabilitySettingsFailAttempts struct {
+	Min int `json:"min"`
+	Max int `json:"max"`
 }
 
 // PlacementCapabilitySettingsPoll is a PubNio API object.
@@ -5688,7 +5704,7 @@ type PostIssue struct {
 	Path      []any         `json:"path"`
 	Message   string        `json:"message"`
 	AccountID *string       `json:"accountId,omitempty"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox.
 	Provider *Provider `json:"provider,omitempty"`
 	// The destination capability the connected user lacks, such as publish_posts.
 	RequiredCapability *string `json:"requiredCapability,omitempty"`
@@ -5775,7 +5791,7 @@ type PostProblemIssues struct {
 	Path      []any                 `json:"path"`
 	Message   string                `json:"message"`
 	AccountID *string               `json:"accountId,omitempty"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox.
 	Provider *Provider `json:"provider,omitempty"`
 	// The destination capability the connected user lacks, such as publish_posts.
 	RequiredCapability *string `json:"requiredCapability,omitempty"`
@@ -5801,7 +5817,7 @@ type PostRecoveryTarget struct {
 	TargetID  string `json:"targetId"`
 	AttemptID string `json:"attemptId"`
 	AccountID string `json:"accountId"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox.
 	Provider Provider `json:"provider"`
 	// One of: scheduled, queued, submitting, confirming, published, provider_draft, failed, unresolved, cancelled, removed.
 	Status DeliveryStatusStatus `json:"status"`
@@ -5860,7 +5876,7 @@ type PostValidation struct {
 type PostValidationTargets struct {
 	QueuePreview *QueueOccurrence1 `json:"queuePreview,omitempty"`
 	AccountID    string            `json:"accountId"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox.
 	Provider Provider `json:"provider"`
 	// One of: feed, reel, story, carousel, video, pin.
 	Placement  Placement                    `json:"placement"`
@@ -5868,6 +5884,8 @@ type PostValidationTargets struct {
 	Caption    PostValidationTargetsCaption `json:"caption"`
 	Errors     []PostIssue                  `json:"errors"`
 	Warnings   []PostIssue                  `json:"warnings"`
+	// True when this destination is the workspace's built-in sandbox (no external network call, no billing).
+	Sandbox *float64 `json:"sandbox,omitempty"`
 }
 
 // PostValidationTargetsCaption is a PubNio API object.
@@ -5922,12 +5940,14 @@ type ProviderAccount struct {
 	Details      ProviderAccountDetails `json:"details"`
 	Readiness    AccountReadiness       `json:"readiness"`
 	Capabilities []AccountCapability    `json:"capabilities"`
+	// True for the workspace's built-in sandbox destination. Publishes run through the full pipeline with zero external network calls and zero billing.
+	Sandbox *float64 `json:"sandbox,omitempty"`
 }
 
 // ProviderAccountDetails is a PubNio API object.
 type ProviderAccountDetails struct {
 	Provider AccountProvider `json:"provider"`
-	// One of: account, page, professional_account, member, organization, board, public_profile, channel, location, phone_number, bot, ad_account.
+	// One of: account, page, professional_account, member, organization, board, public_profile, channel, location, sandbox, phone_number, bot, ad_account.
 	Kind     ProviderAccountDetailsKind `json:"kind"`
 	Handle   *string                    `json:"handle,omitempty"`
 	Did      *string                    `json:"did,omitempty"`
@@ -5948,6 +5968,7 @@ type ProviderAccountDetails struct {
 	SiteURL            *string                `json:"siteUrl,omitempty"`
 	Role               *string                `json:"role,omitempty"`
 	Capabilities       *WordPressCapabilities `json:"capabilities,omitempty"`
+	BuiltIn            *float64               `json:"builtIn,omitempty"`
 	WabaID             *string                `json:"wabaId,omitempty"`
 	DisplayPhoneNumber *string                `json:"displayPhoneNumber,omitempty"`
 	VerifiedName       *string                `json:"verifiedName,omitempty"`
@@ -5989,7 +6010,7 @@ type ProviderCapabilities struct {
 
 // ProviderCapability is a PubNio API object.
 type ProviderCapability struct {
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox.
 	Provider Provider `json:"provider"`
 	Label    string   `json:"label"`
 	// One of: live, beta, upcoming.
@@ -5997,6 +6018,8 @@ type ProviderCapability struct {
 	AccountKinds   []AccountKind                  `json:"accountKinds"`
 	Placements     []PlacementCapability          `json:"placements"`
 	RequiredScopes []string                       `json:"requiredScopes"`
+	// True for the built-in sandbox destination: runs through the full publish pipeline with zero external network calls and zero billing.
+	Sandbox *float64 `json:"sandbox,omitempty"`
 }
 
 // What the provider answered when it refused or failed this attempt. Omitted when it gave no status, code, subcode, request ID or message.
@@ -6022,24 +6045,26 @@ type PublishAcceptedTarget struct {
 	TargetID  string `json:"targetId"`
 	AttemptID string `json:"attemptId"`
 	AccountID string `json:"accountId"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox.
 	Provider Provider `json:"provider"`
 	// One of: feed, reel, story, carousel, video, pin.
 	Placement Placement `json:"placement"`
 	// One of: scheduled, queued, submitting, confirming, published, provider_draft, failed, unresolved, cancelled, removed.
-	Status         DeliveryStatusStatus `json:"status"`
-	ScheduledAt    *string              `json:"scheduledAt"`
-	URL            *string              `json:"url"`
-	Issue          *string              `json:"issue"`
-	CanRetry       bool                 `json:"canRetry"`
-	CanReconcile   bool                 `json:"canReconcile"`
-	QueueID        *string              `json:"queueId,omitempty"`
-	SlotID         *string              `json:"slotId,omitempty"`
-	AssignmentID   *string              `json:"assignmentId,omitempty"`
-	OccurrenceDate *string              `json:"occurrenceDate,omitempty"`
-	LocalDate      *string              `json:"localDate,omitempty"`
-	LocalTime      *string              `json:"localTime,omitempty"`
-	Timezone       *string              `json:"timezone,omitempty"`
+	Status       DeliveryStatusStatus `json:"status"`
+	ScheduledAt  *string              `json:"scheduledAt"`
+	URL          *string              `json:"url"`
+	Issue        *string              `json:"issue"`
+	CanRetry     bool                 `json:"canRetry"`
+	CanReconcile bool                 `json:"canReconcile"`
+	// True when this destination is the workspace's built-in sandbox (no external network call, no billing).
+	Sandbox        *float64 `json:"sandbox,omitempty"`
+	QueueID        *string  `json:"queueId,omitempty"`
+	SlotID         *string  `json:"slotId,omitempty"`
+	AssignmentID   *string  `json:"assignmentId,omitempty"`
+	OccurrenceDate *string  `json:"occurrenceDate,omitempty"`
+	LocalDate      *string  `json:"localDate,omitempty"`
+	LocalTime      *string  `json:"localTime,omitempty"`
+	Timezone       *string  `json:"timezone,omitempty"`
 }
 
 // PublishCapabilities is a PubNio API object.
@@ -6097,7 +6122,7 @@ type PublishStatus struct {
 // PublishTarget is a PubNio API object.
 type PublishTarget struct {
 	AccountID string `json:"accountId"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox.
 	Provider Provider `json:"provider"`
 	// One of: feed, reel, story, carousel, video, pin.
 	Placement   Placement        `json:"placement"`
@@ -6213,6 +6238,10 @@ type PublishTargetSettings struct {
 	// Which missing terms to create: none, tags (the default), or all.
 	// One of: none, tags, all.
 	CreateTerms *CreateTerms `json:"createTerms,omitempty"`
+	// One of: rate_limit, transient, auth, permission, invalid_request.
+	SimulateFailure *SandboxSimulatedFailure `json:"simulateFailure,omitempty"`
+	// Number of initial delivery attempts to fail when simulateFailure is set (1–5). Subsequent attempts succeed so retry recovery can be tested end-to-end. Omit to fail every attempt.
+	FailAttempts *int `json:"failAttempts,omitempty"`
 }
 
 // PublishWait is a PubNio API object.
@@ -6451,6 +6480,14 @@ type RequestedBy struct {
 	ID   string `json:"id"`
 }
 
+// SandboxFeedSettings is a PubNio API object.
+type SandboxFeedSettings struct {
+	// One of: rate_limit, transient, auth, permission, invalid_request.
+	SimulateFailure *SandboxSimulatedFailure `json:"simulateFailure,omitempty"`
+	// Number of initial delivery attempts to fail when simulateFailure is set (1–5). Subsequent attempts succeed so retry recovery can be tested end-to-end. Omit to fail every attempt.
+	FailAttempts *int `json:"failAttempts,omitempty"`
+}
+
 // ScheduleChange is a PubNio API object.
 type ScheduleChange struct {
 	ExpectedAttemptID string `json:"expectedAttemptId"`
@@ -6474,7 +6511,7 @@ type ScheduleEntry struct {
 	TargetID  string `json:"targetId"`
 	AttemptID string `json:"attemptId"`
 	AccountID string `json:"accountId"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox.
 	Provider Provider `json:"provider"`
 	// One of: feed, reel, story, carousel, video, pin.
 	Placement    Placement `json:"placement"`
@@ -6657,7 +6694,7 @@ type UnpublishTarget struct {
 	TargetID  string `json:"targetId"`
 	AttemptID string `json:"attemptId"`
 	AccountID string `json:"accountId"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox.
 	Provider Provider `json:"provider"`
 	// One of: feed, reel, story, carousel, video, pin.
 	Placement Placement `json:"placement"`
@@ -7240,7 +7277,7 @@ type WebhookInboxCommentReceivedData struct {
 	ThreadID  string `json:"threadId"`
 	CommentID string `json:"commentId"`
 	AccountID string `json:"accountId"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, whatsapp, telegram.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox, whatsapp, telegram.
 	Provider          WebhookEventDataProvider `json:"provider"`
 	ProviderCreatedAt string                   `json:"providerCreatedAt"`
 	// One of: live, backfill.
@@ -7251,7 +7288,7 @@ type WebhookInboxCommentReceivedData struct {
 type WebhookInboxConversationStartedData struct {
 	ConversationID string `json:"conversationId"`
 	AccountID      string `json:"accountId"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, whatsapp, telegram.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox, whatsapp, telegram.
 	Provider              WebhookEventDataProvider `json:"provider"`
 	ParticipantExternalID string                   `json:"participantExternalId"`
 }
@@ -7260,7 +7297,7 @@ type WebhookInboxConversationStartedData struct {
 type WebhookInboxMentionReceivedData struct {
 	MentionID string `json:"mentionId"`
 	AccountID string `json:"accountId"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, whatsapp, telegram.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox, whatsapp, telegram.
 	Provider          WebhookEventDataProvider `json:"provider"`
 	ProviderCreatedAt string                   `json:"providerCreatedAt"`
 	// One of: live, backfill.
@@ -7272,7 +7309,7 @@ type WebhookInboxMessageDeletedData struct {
 	MessageID      string `json:"messageId"`
 	ConversationID string `json:"conversationId"`
 	AccountID      string `json:"accountId"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, whatsapp, telegram.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox, whatsapp, telegram.
 	Provider WebhookEventDataProvider `json:"provider"`
 }
 
@@ -7281,7 +7318,7 @@ type WebhookInboxMessageDeliveredData struct {
 	MessageIDs     []string `json:"messageIds"`
 	ConversationID *string  `json:"conversationId,omitempty"`
 	AccountID      string   `json:"accountId"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, whatsapp, telegram.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox, whatsapp, telegram.
 	Provider    WebhookEventDataProvider `json:"provider"`
 	DeliveredAt string                   `json:"deliveredAt"`
 }
@@ -7291,7 +7328,7 @@ type WebhookInboxMessageEditedData struct {
 	MessageID      string `json:"messageId"`
 	ConversationID string `json:"conversationId"`
 	AccountID      string `json:"accountId"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, whatsapp, telegram.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox, whatsapp, telegram.
 	Provider WebhookEventDataProvider `json:"provider"`
 }
 
@@ -7300,7 +7337,7 @@ type WebhookInboxMessageFailedData struct {
 	MessageID      string `json:"messageId"`
 	ConversationID string `json:"conversationId"`
 	AccountID      string `json:"accountId"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, whatsapp, telegram.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox, whatsapp, telegram.
 	Provider  WebhookEventDataProvider `json:"provider"`
 	ErrorCode *int                     `json:"errorCode"`
 	FailedAt  string                   `json:"failedAt"`
@@ -7311,7 +7348,7 @@ type WebhookInboxMessageReadData struct {
 	MessageIDs     []string `json:"messageIds"`
 	ConversationID *string  `json:"conversationId,omitempty"`
 	AccountID      string   `json:"accountId"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, whatsapp, telegram.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox, whatsapp, telegram.
 	Provider WebhookEventDataProvider `json:"provider"`
 	ReadAt   string                   `json:"readAt"`
 }
@@ -7321,7 +7358,7 @@ type WebhookInboxMessageReceivedData struct {
 	MessageID      string `json:"messageId"`
 	ConversationID string `json:"conversationId"`
 	AccountID      string `json:"accountId"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, whatsapp, telegram.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox, whatsapp, telegram.
 	Provider WebhookEventDataProvider `json:"provider"`
 	// One of: inbound, outbound.
 	Direction Direction `json:"direction"`
@@ -7337,7 +7374,7 @@ type WebhookInboxMessageSentData struct {
 	MessageID      string `json:"messageId"`
 	ConversationID string `json:"conversationId"`
 	AccountID      string `json:"accountId"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, whatsapp, telegram.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox, whatsapp, telegram.
 	Provider WebhookEventDataProvider `json:"provider"`
 	// One of: inbound, outbound.
 	Direction Direction `json:"direction"`
@@ -7353,7 +7390,7 @@ type WebhookInboxReactionReceivedData struct {
 	MessageID      *string `json:"messageId,omitempty"`
 	ConversationID *string `json:"conversationId,omitempty"`
 	AccountID      string  `json:"accountId"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, whatsapp, telegram.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox, whatsapp, telegram.
 	Provider WebhookEventDataProvider `json:"provider"`
 	Reaction string                   `json:"reaction"`
 	// One of: add, remove.
@@ -7365,7 +7402,7 @@ type WebhookInboxReferralReceivedData struct {
 	MessageID      *string `json:"messageId,omitempty"`
 	ConversationID *string `json:"conversationId,omitempty"`
 	AccountID      string  `json:"accountId"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, whatsapp, telegram.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox, whatsapp, telegram.
 	Provider WebhookEventDataProvider `json:"provider"`
 	Ref      string                   `json:"ref"`
 	Source   string                   `json:"source"`
@@ -7491,7 +7528,7 @@ type WebhookPostDeliveryCancelledData struct {
 	TargetID  string `json:"targetId"`
 	AttemptID string `json:"attemptId"`
 	AccountID string `json:"accountId"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox.
 	Provider Provider `json:"provider"`
 	// One of: feed, reel, story, carousel, video, pin.
 	Placement Placement `json:"placement"`
@@ -7506,7 +7543,7 @@ type WebhookPostDeliveryChangeFailedData struct {
 	TargetID  string `json:"targetId"`
 	AttemptID string `json:"attemptId"`
 	AccountID string `json:"accountId"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox.
 	Provider Provider `json:"provider"`
 	// One of: feed, reel, story, carousel, video, pin.
 	Placement Placement `json:"placement"`
@@ -7526,7 +7563,7 @@ type WebhookPostDeliveryEditedData struct {
 	TargetID  string `json:"targetId"`
 	AttemptID string `json:"attemptId"`
 	AccountID string `json:"accountId"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox.
 	Provider Provider `json:"provider"`
 	// One of: feed, reel, story, carousel, video, pin.
 	Placement Placement `json:"placement"`
@@ -7544,7 +7581,7 @@ type WebhookPostDeliveryFailedData struct {
 	TargetID  string `json:"targetId"`
 	AttemptID string `json:"attemptId"`
 	AccountID string `json:"accountId"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox.
 	Provider Provider `json:"provider"`
 	// One of: feed, reel, story, carousel, video, pin.
 	Placement Placement `json:"placement"`
@@ -7565,7 +7602,7 @@ type WebhookPostDeliveryProviderDraftData struct {
 	TargetID  string `json:"targetId"`
 	AttemptID string `json:"attemptId"`
 	AccountID string `json:"accountId"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox.
 	Provider Provider `json:"provider"`
 	// One of: feed, reel, story, carousel, video, pin.
 	Placement Placement `json:"placement"`
@@ -7582,7 +7619,7 @@ type WebhookPostDeliveryPublishedData struct {
 	TargetID  string `json:"targetId"`
 	AttemptID string `json:"attemptId"`
 	AccountID string `json:"accountId"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox.
 	Provider Provider `json:"provider"`
 	// One of: feed, reel, story, carousel, video, pin.
 	Placement Placement `json:"placement"`
@@ -7599,7 +7636,7 @@ type WebhookPostDeliveryRemovedData struct {
 	TargetID  string `json:"targetId"`
 	AttemptID string `json:"attemptId"`
 	AccountID string `json:"accountId"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox.
 	Provider Provider `json:"provider"`
 	// One of: feed, reel, story, carousel, video, pin.
 	Placement Placement `json:"placement"`
@@ -7616,7 +7653,7 @@ type WebhookPostDeliveryUnresolvedData struct {
 	TargetID  string `json:"targetId"`
 	AttemptID string `json:"attemptId"`
 	AccountID string `json:"accountId"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox.
 	Provider Provider `json:"provider"`
 	// One of: feed, reel, story, carousel, video, pin.
 	Placement Placement `json:"placement"`
@@ -7666,7 +7703,7 @@ type WebhookPostPublishedData struct {
 type WebhookPostPublishedDataTargets struct {
 	TargetID  string `json:"targetId"`
 	AccountID string `json:"accountId"`
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox.
 	Provider Provider `json:"provider"`
 	// One of: feed, reel, story, carousel, video, pin.
 	Placement Placement `json:"placement"`

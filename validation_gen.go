@@ -3382,7 +3382,6 @@ func (x *CreatePost) UnmarshalJSON(data []byte) error {
 
 var rulesCreatePostTarget = objectRule{
 	name:     "CreatePostTarget",
-	required: []string{"accountId"},
 	nullable: []string{"scheduledAt"},
 }
 
@@ -3457,6 +3456,9 @@ var rulesCreatePostTargetSettings = objectRule{
 		},
 		{
 			fields: []string{"title", "excerpt", "slug", "status", "categories", "tags", "createTerms"},
+		},
+		{
+			fields: []string{"simulateFailure", "failAttempts"},
 		},
 	},
 }
@@ -4752,13 +4754,32 @@ func (x *PlacementCapabilityContentTypes) UnmarshalJSON(data []byte) error {
 }
 
 var rulesPlacementCapabilitySettings = objectRule{
-	name:     "PlacementCapabilitySettings",
-	required: []string{"poll"},
+	name: "PlacementCapabilitySettings",
+	variants: []variantRule{
+		{
+			fields:   []string{"poll", "replySettings", "maxMediaTags", "placeId", "quotePostId"},
+			required: []string{"poll"},
+		},
+		{
+			fields:   []string{"simulateFailure", "failAttempts"},
+			required: []string{"simulateFailure", "failAttempts"},
+		},
+	},
 }
 
 func (x *PlacementCapabilitySettings) UnmarshalJSON(data []byte) error {
 	type alias PlacementCapabilitySettings
 	return unmarshalObject(data, (*alias)(x), &rulesPlacementCapabilitySettings)
+}
+
+var rulesPlacementCapabilitySettingsFailAttempts = objectRule{
+	name:     "PlacementCapabilitySettingsFailAttempts",
+	required: []string{"min", "max"},
+}
+
+func (x *PlacementCapabilitySettingsFailAttempts) UnmarshalJSON(data []byte) error {
+	type alias PlacementCapabilitySettingsFailAttempts
+	return unmarshalObject(data, (*alias)(x), &rulesPlacementCapabilitySettingsFailAttempts)
 }
 
 var rulesPlacementCapabilitySettingsPoll = objectRule{
@@ -5299,6 +5320,10 @@ var rulesProviderAccountDetails = objectRule{
 			required: []string{"provider", "kind", "siteUrl", "username"},
 		},
 		{
+			fields:   []string{"provider", "kind", "builtIn"},
+			required: []string{"provider", "kind", "builtIn"},
+		},
+		{
 			fields:   []string{"provider", "kind", "wabaId", "displayPhoneNumber", "verifiedName", "qualityRating", "messagingLimitTier", "restricted"},
 			required: []string{"provider", "kind", "wabaId"},
 		},
@@ -5575,6 +5600,11 @@ var rulesPublishTarget = objectRule{
 			required: []string{"accountId", "provider", "placement"},
 			nullable: []string{"scheduledAt"},
 		},
+		{
+			fields:   []string{"accountId", "provider", "placement", "text", "media", "scheduledAt", "queueId", "settings"},
+			required: []string{"accountId", "provider", "placement"},
+			nullable: []string{"scheduledAt"},
+		},
 	},
 }
 
@@ -5646,6 +5676,9 @@ var rulesPublishTargetSettings = objectRule{
 		},
 		{
 			fields: []string{"title", "excerpt", "slug", "status", "categories", "tags", "createTerms"},
+		},
+		{
+			fields: []string{"simulateFailure", "failAttempts"},
 		},
 	},
 }
@@ -5937,6 +5970,15 @@ var rulesRequestedBy = objectRule{
 func (x *RequestedBy) UnmarshalJSON(data []byte) error {
 	type alias RequestedBy
 	return unmarshalObject(data, (*alias)(x), &rulesRequestedBy)
+}
+
+var rulesSandboxFeedSettings = objectRule{
+	name: "SandboxFeedSettings",
+}
+
+func (x *SandboxFeedSettings) UnmarshalJSON(data []byte) error {
+	type alias SandboxFeedSettings
+	return unmarshalObject(data, (*alias)(x), &rulesSandboxFeedSettings)
 }
 
 var rulesScheduleChange = objectRule{

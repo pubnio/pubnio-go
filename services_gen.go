@@ -5059,7 +5059,7 @@ type BillingGetUsageParams struct {
 	To   *string
 	// One of: confirmed_publish, x_passthrough, x_read, managed_ad, inbox_reply, automation_run.
 	Meter *Meter
-	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress.
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox.
 	Provider *Provider
 }
 
