@@ -6750,6 +6750,41 @@ func (e *LastChangeStatus) UnmarshalJSON(data []byte) error {
 	return fmt.Errorf("pubnio: invalid LastChangeStatus %q", value)
 }
 
+// LastError is a PubNio API enum.
+type LastError string
+
+const (
+	LastErrorTimeout                  LastError = "timeout"
+	LastErrorNetwork                  LastError = "network"
+	LastErrorHTTPStatus               LastError = "http_status"
+	LastErrorRedirect                 LastError = "redirect"
+	LastErrorDestinationRejected      LastError = "destination_rejected"
+	LastErrorConfigurationUnavailable LastError = "configuration_unavailable"
+	LastErrorExpired                  LastError = "expired"
+	LastErrorAttemptsExhausted        LastError = "attempts_exhausted"
+)
+
+func (e LastError) MarshalJSON() ([]byte, error) {
+	switch e {
+	case LastErrorTimeout, LastErrorNetwork, LastErrorHTTPStatus, LastErrorRedirect, LastErrorDestinationRejected, LastErrorConfigurationUnavailable, LastErrorExpired, LastErrorAttemptsExhausted:
+		return json.Marshal(string(e))
+	}
+	return nil, fmt.Errorf("pubnio: invalid LastError %q", string(e))
+}
+
+func (e *LastError) UnmarshalJSON(data []byte) error {
+	var value string
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	switch LastError(value) {
+	case LastErrorTimeout, LastErrorNetwork, LastErrorHTTPStatus, LastErrorRedirect, LastErrorDestinationRejected, LastErrorConfigurationUnavailable, LastErrorExpired, LastErrorAttemptsExhausted:
+		*e = LastError(value)
+		return nil
+	}
+	return fmt.Errorf("pubnio: invalid LastError %q", value)
+}
+
 // Level is a PubNio API enum.
 type Level string
 
@@ -10362,6 +10397,38 @@ func (e *WebhookBillingCreditToppedUpDataKind) UnmarshalJSON(data []byte) error 
 		return nil
 	}
 	return fmt.Errorf("pubnio: invalid WebhookBillingCreditToppedUpDataKind %q", value)
+}
+
+// WebhookDeliveryStatus is a PubNio API enum.
+type WebhookDeliveryStatus string
+
+const (
+	WebhookDeliveryStatusPending   WebhookDeliveryStatus = "pending"
+	WebhookDeliveryStatusSending   WebhookDeliveryStatus = "sending"
+	WebhookDeliveryStatusDelivered WebhookDeliveryStatus = "delivered"
+	WebhookDeliveryStatusFailed    WebhookDeliveryStatus = "failed"
+	WebhookDeliveryStatusCancelled WebhookDeliveryStatus = "cancelled"
+)
+
+func (e WebhookDeliveryStatus) MarshalJSON() ([]byte, error) {
+	switch e {
+	case WebhookDeliveryStatusPending, WebhookDeliveryStatusSending, WebhookDeliveryStatusDelivered, WebhookDeliveryStatusFailed, WebhookDeliveryStatusCancelled:
+		return json.Marshal(string(e))
+	}
+	return nil, fmt.Errorf("pubnio: invalid WebhookDeliveryStatus %q", string(e))
+}
+
+func (e *WebhookDeliveryStatus) UnmarshalJSON(data []byte) error {
+	var value string
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	switch WebhookDeliveryStatus(value) {
+	case WebhookDeliveryStatusPending, WebhookDeliveryStatusSending, WebhookDeliveryStatusDelivered, WebhookDeliveryStatusFailed, WebhookDeliveryStatusCancelled:
+		*e = WebhookDeliveryStatus(value)
+		return nil
+	}
+	return fmt.Errorf("pubnio: invalid WebhookDeliveryStatus %q", value)
 }
 
 // WebhookEndpointAPIVersion is a PubNio API enum.

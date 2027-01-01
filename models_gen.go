@@ -5776,6 +5776,88 @@ type PostCreated struct {
 	IdempotencyKey *string       `json:"idempotencyKey,omitempty"`
 }
 
+// PostDiagnostics is a PubNio API object.
+type PostDiagnostics struct {
+	PostID    string  `json:"postId"`
+	ProfileID *string `json:"profileId,omitempty"`
+	IsDraft   bool    `json:"isDraft"`
+	// One of: draft, pending_approval, scheduled, queued, submitting, confirming, published, provider_draft, failed, unresolved, cancelled, removed.
+	Status      PostState     `json:"status"`
+	Revision    int           `json:"revision"`
+	ScheduledAt *string       `json:"scheduledAt"`
+	Approval    *PostApproval `json:"approval"`
+	CreatedAt   string        `json:"createdAt"`
+	UpdatedAt   string        `json:"updatedAt"`
+	// One entry per current destination. Drafts have no destinations.
+	Targets           []PostDiagnosticsTarget          `json:"targets"`
+	Events            PostDiagnosticsEvents            `json:"events"`
+	WebhookDeliveries PostDiagnosticsWebhookDeliveries `json:"webhookDeliveries"`
+	CheckedAt         string                           `json:"checkedAt"`
+}
+
+// A stored workspace event for this post. Only the event envelope and delivery-relevant journal fields are returned; post text, media, provider payloads, and credentials are never included.
+type PostDiagnosticsEvent struct {
+	ID        string             `json:"id"`
+	Type      WorkspaceEventType `json:"type"`
+	Timestamp string             `json:"timestamp"`
+	TargetID  *string            `json:"targetId,omitempty"`
+	AttemptID *string            `json:"attemptId,omitempty"`
+	AccountID *string            `json:"accountId,omitempty"`
+	// One of: bluesky, facebook, instagram, linkedin, pinterest, reddit, snapchat, tiktok, threads, x, youtube, google_business, wordpress, sandbox.
+	Provider *Provider `json:"provider,omitempty"`
+	// One of: feed, reel, story, carousel, video, pin.
+	Placement   *Placement       `json:"placement,omitempty"`
+	Revision    *int             `json:"revision,omitempty"`
+	Status      *string          `json:"status,omitempty"`
+	Issue       *Issue           `json:"issue,omitempty"`
+	NextAction  *string          `json:"nextAction,omitempty"`
+	URL         *string          `json:"url,omitempty"`
+	ScheduledAt Nullable[string] `json:"scheduledAt,omitzero"`
+}
+
+// PostDiagnosticsEvents is a PubNio API object.
+type PostDiagnosticsEvents struct {
+	Data       []PostDiagnosticsEvent `json:"data"`
+	HasMore    bool                   `json:"hasMore"`
+	NextCursor *string                `json:"nextCursor,omitempty"`
+}
+
+// One destination's diagnostics. attempts holds recent attempts newest first, bounded by the attempts query limit; pass attempts.nextCursor to posts.attempts for older history.
+type PostDiagnosticsTarget struct {
+	Delivery    DeliveryStatus     `json:"delivery"`
+	Explanation Explanation        `json:"explanation"`
+	Recovery    PostRecoveryTarget `json:"recovery"`
+	// Stored account health for this destination's account, or null when the account is no longer available to the caller.
+	AccountHealth *AccountHealth  `json:"accountHealth"`
+	Attempts      DeliveryHistory `json:"attempts"`
+}
+
+// PostDiagnosticsWebhookDeliveries is a PubNio API object.
+type PostDiagnosticsWebhookDeliveries struct {
+	Data []PostDiagnosticsWebhookDelivery `json:"data"`
+	// True when more webhook deliveries exist for the returned events than the requested limit.
+	HasMore bool `json:"hasMore"`
+}
+
+// PostDiagnosticsWebhookDelivery is a PubNio API object.
+type PostDiagnosticsWebhookDelivery struct {
+	DeliveryID   string           `json:"deliveryId"`
+	EventID      string           `json:"eventId"`
+	EventType    WebhookEventType `json:"eventType"`
+	EndpointID   string           `json:"endpointId"`
+	EndpointName string           `json:"endpointName"`
+	// One of: pending, sending, delivered, failed, cancelled.
+	Status         WebhookDeliveryStatus `json:"status"`
+	AttemptCount   int                   `json:"attemptCount"`
+	CreatedAt      string                `json:"createdAt"`
+	NextAttemptAt  *string               `json:"nextAttemptAt"`
+	LastAttemptAt  *string               `json:"lastAttemptAt"`
+	LastHTTPStatus *int                  `json:"lastHttpStatus"`
+	// One of: timeout, network, http_status, redirect, destination_rejected, configuration_unavailable, expired, attempts_exhausted.
+	LastError   *LastError `json:"lastError"`
+	CompletedAt *string    `json:"completedAt"`
+}
+
 // PostEdit is a PubNio API object.
 type PostEdit struct {
 	// Recorded workspace key or user, including delegated access. Null when no single principal is recorded.

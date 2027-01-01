@@ -5031,6 +5031,70 @@ func (x *PostCreated) UnmarshalJSON(data []byte) error {
 	return unmarshalObject(data, (*alias)(x), &rulesPostCreated)
 }
 
+var rulesPostDiagnostics = objectRule{
+	name:     "PostDiagnostics",
+	required: []string{"postId", "isDraft", "status", "revision", "scheduledAt", "approval", "createdAt", "updatedAt", "targets", "events", "webhookDeliveries", "checkedAt"},
+	nullable: []string{"scheduledAt", "approval"},
+}
+
+func (x *PostDiagnostics) UnmarshalJSON(data []byte) error {
+	type alias PostDiagnostics
+	return unmarshalObject(data, (*alias)(x), &rulesPostDiagnostics)
+}
+
+var rulesPostDiagnosticsEvent = objectRule{
+	name:     "PostDiagnosticsEvent",
+	required: []string{"id", "type", "timestamp"},
+	nullable: []string{"scheduledAt"},
+}
+
+func (x *PostDiagnosticsEvent) UnmarshalJSON(data []byte) error {
+	type alias PostDiagnosticsEvent
+	return unmarshalObject(data, (*alias)(x), &rulesPostDiagnosticsEvent)
+}
+
+var rulesPostDiagnosticsEvents = objectRule{
+	name:     "PostDiagnosticsEvents",
+	required: []string{"data", "hasMore"},
+}
+
+func (x *PostDiagnosticsEvents) UnmarshalJSON(data []byte) error {
+	type alias PostDiagnosticsEvents
+	return unmarshalObject(data, (*alias)(x), &rulesPostDiagnosticsEvents)
+}
+
+var rulesPostDiagnosticsTarget = objectRule{
+	name:     "PostDiagnosticsTarget",
+	required: []string{"delivery", "explanation", "recovery", "accountHealth", "attempts"},
+	nullable: []string{"accountHealth"},
+}
+
+func (x *PostDiagnosticsTarget) UnmarshalJSON(data []byte) error {
+	type alias PostDiagnosticsTarget
+	return unmarshalObject(data, (*alias)(x), &rulesPostDiagnosticsTarget)
+}
+
+var rulesPostDiagnosticsWebhookDeliveries = objectRule{
+	name:     "PostDiagnosticsWebhookDeliveries",
+	required: []string{"data", "hasMore"},
+}
+
+func (x *PostDiagnosticsWebhookDeliveries) UnmarshalJSON(data []byte) error {
+	type alias PostDiagnosticsWebhookDeliveries
+	return unmarshalObject(data, (*alias)(x), &rulesPostDiagnosticsWebhookDeliveries)
+}
+
+var rulesPostDiagnosticsWebhookDelivery = objectRule{
+	name:     "PostDiagnosticsWebhookDelivery",
+	required: []string{"deliveryId", "eventId", "eventType", "endpointId", "endpointName", "status", "attemptCount", "createdAt", "nextAttemptAt", "lastAttemptAt", "lastHttpStatus", "lastError", "completedAt"},
+	nullable: []string{"nextAttemptAt", "lastAttemptAt", "lastHttpStatus", "lastError", "completedAt"},
+}
+
+func (x *PostDiagnosticsWebhookDelivery) UnmarshalJSON(data []byte) error {
+	type alias PostDiagnosticsWebhookDelivery
+	return unmarshalObject(data, (*alias)(x), &rulesPostDiagnosticsWebhookDelivery)
+}
+
 var rulesPostEdit = objectRule{
 	name:     "PostEdit",
 	required: []string{"requestedBy", "postId", "isDraft", "revision", "text", "media", "targets", "scheduledAt", "deliveries", "status", "approval", "createdAt", "updatedAt"},

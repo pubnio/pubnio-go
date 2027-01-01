@@ -7869,6 +7869,57 @@ func (s *PostsService) Delete(ctx context.Context, postID string, opts ...Reques
 	return &out, nil
 }
 
+// PostsDiagnosticsParams holds the query parameters of PostsService.Diagnostics.
+type PostsDiagnosticsParams struct {
+	// Recent attempts per destination, 1 to 20. Defaults to 5.
+	Attempts *int
+	// Related workspace events, 1 to 50. Defaults to 20.
+	Events      *int
+	EventCursor *string
+	// Related webhook deliveries, 1 to 100. Defaults to 25.
+	WebhookDeliveries *int
+}
+
+// Diagnostics calls posts.diagnostics: Read a post's delivery diagnostics.
+//
+// Requires the workspace.read permission.
+func (s *PostsService) Diagnostics(ctx context.Context, postID string, params *PostsDiagnosticsParams, opts ...RequestOption) (*PostDiagnostics, error) {
+	call := newCall(opts)
+	workspaceID, err := s.workspace(call)
+	if err != nil {
+		return nil, err
+	}
+	query := url.Values{}
+	query.Set("workspaceId", workspaceID)
+	var p PostsDiagnosticsParams
+	if params != nil {
+		p = *params
+	}
+	if p.Attempts != nil {
+		query.Set("attempts", strconv.Itoa(*p.Attempts))
+	}
+	if p.Events != nil {
+		query.Set("events", strconv.Itoa(*p.Events))
+	}
+	if p.EventCursor != nil {
+		query.Set("eventCursor", *p.EventCursor)
+	}
+	if p.WebhookDeliveries != nil {
+		query.Set("webhookDeliveries", strconv.Itoa(*p.WebhookDeliveries))
+	}
+	var out PostDiagnostics
+	if err := s.client.transport.send(ctx, &request{
+		operation: "posts.diagnostics",
+		method:    "GET",
+		path:      "/api/v1/posts/" + url.PathEscape(postID) + "/diagnostics",
+		query:     query,
+		replay:    replaySafe,
+	}, call, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Explain calls posts.explain: Explain a failed or stuck delivery.
 //
 // Requires the workspace.read permission.
