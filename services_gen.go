@@ -7949,6 +7949,35 @@ func (s *PostsService) Diagnostics(ctx context.Context, postID string, params *P
 	return &out, nil
 }
 
+// CreateSessionDiagnosticsPanel calls posts.diagnosticsPanel.createSession: Create an embedded delivery diagnostics panel session.
+//
+// Requires the post.publish permission.
+func (s *PostsService) CreateSessionDiagnosticsPanel(ctx context.Context, body *PostDiagnosticsPanelSessionRequest, opts ...RequestOption) (*PostDiagnosticsPanelSession, error) {
+	call := newCall(opts)
+	workspaceID, err := s.workspace(call)
+	if err != nil {
+		return nil, err
+	}
+	query := url.Values{}
+	query.Set("workspaceId", workspaceID)
+	payload := body
+	if payload == nil {
+		payload = &PostDiagnosticsPanelSessionRequest{}
+	}
+	var out PostDiagnosticsPanelSession
+	if err := s.client.transport.send(ctx, &request{
+		operation: "posts.diagnosticsPanel.createSession",
+		method:    "POST",
+		path:      "/api/v1/integrations/post-diagnostics/sessions",
+		query:     query,
+		replay:    replayNever,
+		body:      payload,
+	}, call, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Explain calls posts.explain: Explain a failed or stuck delivery.
 //
 // Requires the workspace.read permission.

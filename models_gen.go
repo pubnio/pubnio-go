@@ -5834,6 +5834,19 @@ type PostDiagnosticsEvents struct {
 	NextCursor *string                `json:"nextCursor,omitempty"`
 }
 
+// PostDiagnosticsPanelSession is a PubNio API object.
+type PostDiagnosticsPanelSession struct {
+	URL       string `json:"url"`
+	ExpiresAt string `json:"expiresAt"`
+}
+
+// PostDiagnosticsPanelSessionRequest is a PubNio API object.
+type PostDiagnosticsPanelSessionRequest struct {
+	ProfileID   string `json:"profileId"`
+	PostID      string `json:"postId"`
+	FrameOrigin string `json:"frameOrigin"`
+}
+
 // One destination's diagnostics. attempts holds recent attempts newest first, bounded by the attempts query limit; pass attempts.nextCursor to posts.attempts for older history.
 type PostDiagnosticsTarget struct {
 	Delivery    DeliveryStatus     `json:"delivery"`

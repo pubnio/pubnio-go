@@ -5083,6 +5083,26 @@ func (x *PostDiagnosticsEvents) UnmarshalJSON(data []byte) error {
 	return unmarshalObject(data, (*alias)(x), &rulesPostDiagnosticsEvents)
 }
 
+var rulesPostDiagnosticsPanelSession = objectRule{
+	name:     "PostDiagnosticsPanelSession",
+	required: []string{"url", "expiresAt"},
+}
+
+func (x *PostDiagnosticsPanelSession) UnmarshalJSON(data []byte) error {
+	type alias PostDiagnosticsPanelSession
+	return unmarshalObject(data, (*alias)(x), &rulesPostDiagnosticsPanelSession)
+}
+
+var rulesPostDiagnosticsPanelSessionRequest = objectRule{
+	name:     "PostDiagnosticsPanelSessionRequest",
+	required: []string{"profileId", "postId", "frameOrigin"},
+}
+
+func (x *PostDiagnosticsPanelSessionRequest) UnmarshalJSON(data []byte) error {
+	type alias PostDiagnosticsPanelSessionRequest
+	return unmarshalObject(data, (*alias)(x), &rulesPostDiagnosticsPanelSessionRequest)
+}
+
 var rulesPostDiagnosticsTarget = objectRule{
 	name:     "PostDiagnosticsTarget",
 	required: []string{"delivery", "explanation", "recovery", "accountHealth", "attempts"},
