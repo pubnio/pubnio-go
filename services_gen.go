@@ -7958,6 +7958,8 @@ func (s *PostsService) GetByExternalID(ctx context.Context, params *PostsGetByEx
 
 // PostsListParams holds the query parameters of PostsService.List.
 type PostsListParams struct {
+	// Match every word in the post text, case-insensitively, or look up an exact PubNio post ID.
+	Search *string
 	// One of: true, false.
 	IsDraft   *bool
 	AccountID *string
@@ -7988,6 +7990,9 @@ func (s *PostsService) List(ctx context.Context, params *PostsListParams, opts .
 	var p PostsListParams
 	if params != nil {
 		p = *params
+	}
+	if p.Search != nil {
+		query.Set("search", *p.Search)
 	}
 	if p.IsDraft != nil {
 		query.Set("isDraft", strconv.FormatBool(*p.IsDraft))
@@ -8768,6 +8773,8 @@ func (s *QueuesService) Get(ctx context.Context, queueID string, opts ...Request
 
 // QueuesListParams holds the query parameters of QueuesService.List.
 type QueuesListParams struct {
+	// Match every word in the queue name, case-insensitively, or look up an exact PubNio queue ID.
+	Search    *string
 	AccountID *string
 	Cursor    *string
 	// Page size from 1 to 100. Defaults to 50.
@@ -8788,6 +8795,9 @@ func (s *QueuesService) List(ctx context.Context, params *QueuesListParams, opts
 	var p QueuesListParams
 	if params != nil {
 		p = *params
+	}
+	if p.Search != nil {
+		query.Set("search", *p.Search)
 	}
 	if p.AccountID != nil {
 		query.Set("accountId", *p.AccountID)
