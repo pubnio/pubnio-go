@@ -2878,8 +2878,8 @@ func (x *ConversionAttributionReport) UnmarshalJSON(data []byte) error {
 
 var rulesConversionAttributionSettings = objectRule{
 	name:     "ConversionAttributionSettings",
-	required: []string{"domains", "enabled", "updatedAt"},
-	nullable: []string{"updatedAt"},
+	required: []string{"domains", "enabled", "utm", "updatedAt"},
+	nullable: []string{"utm", "updatedAt"},
 }
 
 func (x *ConversionAttributionSettings) UnmarshalJSON(data []byte) error {
@@ -6455,6 +6455,7 @@ func (x *UpdateAutomation) UnmarshalJSON(data []byte) error {
 var rulesUpdateConversionAttributionSettings = objectRule{
 	name:     "UpdateConversionAttributionSettings",
 	required: []string{"domains"},
+	nullable: []string{"utm"},
 }
 
 func (x *UpdateConversionAttributionSettings) UnmarshalJSON(data []byte) error {
@@ -6528,6 +6529,15 @@ var rulesUpdateWorkspaceProfile = objectRule{
 func (x *UpdateWorkspaceProfile) UnmarshalJSON(data []byte) error {
 	type alias UpdateWorkspaceProfile
 	return unmarshalObject(data, (*alias)(x), &rulesUpdateWorkspaceProfile)
+}
+
+var rulesUTMTemplate = objectRule{
+	name: "UTMTemplate",
+}
+
+func (x *UTMTemplate) UnmarshalJSON(data []byte) error {
+	type alias UTMTemplate
+	return unmarshalObject(data, (*alias)(x), &rulesUTMTemplate)
 }
 
 var rulesVideoRenditionProfile = objectRule{

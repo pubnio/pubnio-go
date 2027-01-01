@@ -3196,9 +3196,11 @@ type ConversionAttributionReport struct {
 
 // Link tagging settings. PubNio adds a `pnio` parameter at publish time to links whose host is one of `domains`, and only those. Empty means no link is changed.
 type ConversionAttributionSettings struct {
-	Domains   []string `json:"domains"`
-	Enabled   bool     `json:"enabled"`
-	UpdatedAt *string  `json:"updatedAt"`
+	Domains []string `json:"domains"`
+	Enabled bool     `json:"enabled"`
+	// Optional UTM parameters added to tagged links. Existing utm_* parameters are not overwritten.
+	UTM       *UTMTemplate `json:"utm"`
+	UpdatedAt *string      `json:"updatedAt"`
 }
 
 // ConversionAttributionTotals is a PubNio API object.
@@ -6981,9 +6983,11 @@ type UpdateAutomation struct {
 	ExpectedRevision *int `json:"expectedRevision,omitempty"`
 }
 
-// Replace the tagged domains. Send your own site's hostnames to turn tagging on and an empty list to turn it off. Applies to posts and ads created after the change.
+// Replace the tagged domains and optionally the UTM template. Send your own site's hostnames to turn tagging on and an empty list to turn it off. Applies to posts and ads created after the change.
 type UpdateConversionAttributionSettings struct {
 	Domains []string `json:"domains"`
+	// Optional UTM template. Omit to keep the current template, send null to clear it, or send an object to replace it. Placeholders fill target facts at publish time and existing utm_* parameters on a link are never overwritten.
+	UTM Nullable[UTMTemplate] `json:"utm,omitzero"`
 }
 
 // UpdateConversionTag is a PubNio API object.
@@ -7055,6 +7059,20 @@ type UpdateQueue struct {
 type UpdateWorkspaceProfile struct {
 	Name       *string          `json:"name,omitempty"`
 	ExternalID Nullable[string] `json:"externalId,omitzero"`
+}
+
+// Optional UTM parameters added to tagged links. Existing utm_* parameters on a link are never overwritten.
+type UTMTemplate struct {
+	// utm_source value; supports {postId}, {targetId}, {provider}, {placement}, {profileId}, {accountId}.
+	Source *string `json:"source,omitempty"`
+	// utm_medium value; supports the same placeholders.
+	Medium *string `json:"medium,omitempty"`
+	// utm_campaign value; supports the same placeholders.
+	Campaign *string `json:"campaign,omitempty"`
+	// utm_content value; supports the same placeholders.
+	Content *string `json:"content,omitempty"`
+	// utm_term value; supports the same placeholders.
+	Term *string `json:"term,omitempty"`
 }
 
 // VideoRenditionProfile is a PubNio API object.
