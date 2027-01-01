@@ -7007,6 +7007,26 @@ func (x *WebhookBillingSpendCapReachedData) UnmarshalJSON(data []byte) error {
 	return unmarshalObject(data, (*alias)(x), &rulesWebhookBillingSpendCapReachedData)
 }
 
+var rulesWebhookBillingSpendLimitNearData = objectRule{
+	name:     "WebhookBillingSpendLimitNearData",
+	required: []string{"kind", "subject", "capMicros", "spentMicros", "thresholdPercent", "windowStart"},
+}
+
+func (x *WebhookBillingSpendLimitNearData) UnmarshalJSON(data []byte) error {
+	type alias WebhookBillingSpendLimitNearData
+	return unmarshalObject(data, (*alias)(x), &rulesWebhookBillingSpendLimitNearData)
+}
+
+var rulesWebhookBillingSpendLimitReachedData = objectRule{
+	name:     "WebhookBillingSpendLimitReachedData",
+	required: []string{"kind", "subject", "capMicros", "spentMicros", "thresholdPercent", "windowStart"},
+}
+
+func (x *WebhookBillingSpendLimitReachedData) UnmarshalJSON(data []byte) error {
+	type alias WebhookBillingSpendLimitReachedData
+	return unmarshalObject(data, (*alias)(x), &rulesWebhookBillingSpendLimitReachedData)
+}
+
 var rulesWebhookBillingSubscriptionDuplicateRefundedData = objectRule{
 	name:     "WebhookBillingSubscriptionDuplicateRefundedData",
 	required: []string{"subscriptionId", "amountRefundedMinor", "currency"},

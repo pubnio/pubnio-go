@@ -7492,6 +7492,28 @@ type WebhookBillingSpendCapReachedData struct {
 	EstimatedMicros   int `json:"estimatedMicros"`
 }
 
+// WebhookBillingSpendLimitNearData is a PubNio API object.
+type WebhookBillingSpendLimitNearData struct {
+	// One of: profile, api_key, mcp.
+	Kind             WebhookBillingSpendLimitNearDataKind `json:"kind"`
+	Subject          string                               `json:"subject"`
+	CapMicros        int                                  `json:"capMicros"`
+	SpentMicros      int                                  `json:"spentMicros"`
+	ThresholdPercent int                                  `json:"thresholdPercent"`
+	WindowStart      string                               `json:"windowStart"`
+}
+
+// WebhookBillingSpendLimitReachedData is a PubNio API object.
+type WebhookBillingSpendLimitReachedData struct {
+	// One of: profile, api_key, mcp.
+	Kind             WebhookBillingSpendLimitNearDataKind `json:"kind"`
+	Subject          string                               `json:"subject"`
+	CapMicros        int                                  `json:"capMicros"`
+	SpentMicros      int                                  `json:"spentMicros"`
+	ThresholdPercent int                                  `json:"thresholdPercent"`
+	WindowStart      string                               `json:"windowStart"`
+}
+
 // WebhookBillingSubscriptionDuplicateRefundedData is a PubNio API object.
 type WebhookBillingSubscriptionDuplicateRefundedData struct {
 	SubscriptionID      string `json:"subscriptionId"`

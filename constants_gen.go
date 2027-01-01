@@ -48,7 +48,7 @@ const (
 var MediaMimeTypes = []string{"image/jpeg", "image/png", "image/gif", "image/webp", "video/mp4", "video/quicktime", "video/webm", "application/pdf", "application/x-subrip", "text/vtt"}
 
 // KnownWebhookEventTypes lists every webhook event type.
-var KnownWebhookEventTypes = []string{"post.delivery.published", "post.delivery.provider_draft", "post.delivery.failed", "post.delivery.unresolved", "post.delivery.cancelled", "post.delivery.removed", "post.delivery.change_failed", "post.delivery.edited", "post.scheduled", "post.published", "post.partial", "post.failed", "post.cancelled", "post.approval.requested", "post.approval.approved", "post.approval.rejected", "post.approval.withdrawn", "post.platform.deleted", "inbox.message.received", "inbox.comment.received", "inbox.review.new", "inbox.review.updated", "inbox.review.deleted", "inbox.review.restored", "inbox.review.replied", "inbox.mention.received", "inbox.message.sent", "inbox.message.delivered", "inbox.message.failed", "inbox.message.read", "inbox.message.edited", "inbox.message.deleted", "inbox.reaction.received", "inbox.referral.received", "inbox.conversation.started", "analytics.post.synced", "analytics.account.synced", "ads.operation.succeeded", "ads.operation.failed", "ads.campaign.activated", "ads.campaign.paused", "ads.budget.changed", "ads.spend.near_cap", "ads.campaign_plan.completed", "ads.campaign_plan.partial", "ads.campaign_plan.failed", "ads.kill_switch.activated", "ads.lead.received", "ads.campaign.status_changed", "ads.ad_group.status_changed", "ads.ad.status_changed", "ads.ad_account.status_changed", "ads.ad.review.approved", "ads.ad.review.rejected", "ads.sync.failed", "ads.sync.recovered", "ads.initial_sync.completed", "ads.delivery.stopped", "ads.delivery.resumed", "ads.entity.changed", "conversions.delivery.failed", "ads.rule.triggered", "ads.change.requested", "ads.change.approved", "ads.change.review_due", "ads.change.evaluated", "ads.change.rejected", "ads.change.undone", "schedule.assignment.changed", "account.connected", "account.disconnected", "account.permissions_changed", "account.restricted", "account.recovered", "account.token_expiring", "billing.subscription.updated", "billing.credit.topped_up", "billing.credit.low", "billing.spend_cap.reached", "billing.invoice.payment_failed", "billing.subscription.duplicate_refunded", "automation.fired", "automation.paused", "webhook.test"}
+var KnownWebhookEventTypes = []string{"post.delivery.published", "post.delivery.provider_draft", "post.delivery.failed", "post.delivery.unresolved", "post.delivery.cancelled", "post.delivery.removed", "post.delivery.change_failed", "post.delivery.edited", "post.scheduled", "post.published", "post.partial", "post.failed", "post.cancelled", "post.approval.requested", "post.approval.approved", "post.approval.rejected", "post.approval.withdrawn", "post.platform.deleted", "inbox.message.received", "inbox.comment.received", "inbox.review.new", "inbox.review.updated", "inbox.review.deleted", "inbox.review.restored", "inbox.review.replied", "inbox.mention.received", "inbox.message.sent", "inbox.message.delivered", "inbox.message.failed", "inbox.message.read", "inbox.message.edited", "inbox.message.deleted", "inbox.reaction.received", "inbox.referral.received", "inbox.conversation.started", "analytics.post.synced", "analytics.account.synced", "ads.operation.succeeded", "ads.operation.failed", "ads.campaign.activated", "ads.campaign.paused", "ads.budget.changed", "ads.spend.near_cap", "ads.campaign_plan.completed", "ads.campaign_plan.partial", "ads.campaign_plan.failed", "ads.kill_switch.activated", "ads.lead.received", "ads.campaign.status_changed", "ads.ad_group.status_changed", "ads.ad.status_changed", "ads.ad_account.status_changed", "ads.ad.review.approved", "ads.ad.review.rejected", "ads.sync.failed", "ads.sync.recovered", "ads.initial_sync.completed", "ads.delivery.stopped", "ads.delivery.resumed", "ads.entity.changed", "conversions.delivery.failed", "ads.rule.triggered", "ads.change.requested", "ads.change.approved", "ads.change.review_due", "ads.change.evaluated", "ads.change.rejected", "ads.change.undone", "schedule.assignment.changed", "account.connected", "account.disconnected", "account.permissions_changed", "account.restricted", "account.recovered", "account.token_expiring", "billing.subscription.updated", "billing.credit.topped_up", "billing.credit.low", "billing.spend_cap.reached", "billing.spend_limit.near", "billing.spend_limit.reached", "billing.invoice.payment_failed", "billing.subscription.duplicate_refunded", "automation.fired", "automation.paused", "webhook.test"}
 
 // WebhookEvent is a verified webhook delivery body.
 type WebhookEvent struct {
@@ -146,6 +146,8 @@ func (*WebhookBillingSubscriptionUpdatedData) webhookData()           {}
 func (*WebhookBillingCreditToppedUpData) webhookData()                {}
 func (*WebhookBillingCreditLowData) webhookData()                     {}
 func (*WebhookBillingSpendCapReachedData) webhookData()               {}
+func (*WebhookBillingSpendLimitNearData) webhookData()                {}
+func (*WebhookBillingSpendLimitReachedData) webhookData()             {}
 func (*WebhookBillingInvoicePaymentFailedData) webhookData()          {}
 func (*WebhookBillingSubscriptionDuplicateRefundedData) webhookData() {}
 func (*WebhookAutomationFiredData) webhookData()                      {}
@@ -469,6 +471,14 @@ func newWebhookData(eventType string, data map[string]json.RawMessage) WebhookDa
 	case "billing.spend_cap.reached":
 		if hasWebhookFields(data, []webhookField{{name: "capMicros"}, {name: "periodSpendMicros"}, {name: "estimatedMicros"}}) {
 			return &WebhookBillingSpendCapReachedData{}
+		}
+	case "billing.spend_limit.near":
+		if hasWebhookFields(data, []webhookField{{name: "kind"}, {name: "subject"}, {name: "capMicros"}, {name: "spentMicros"}, {name: "thresholdPercent"}, {name: "windowStart"}}) {
+			return &WebhookBillingSpendLimitNearData{}
+		}
+	case "billing.spend_limit.reached":
+		if hasWebhookFields(data, []webhookField{{name: "kind"}, {name: "subject"}, {name: "capMicros"}, {name: "spentMicros"}, {name: "thresholdPercent"}, {name: "windowStart"}}) {
+			return &WebhookBillingSpendLimitReachedData{}
 		}
 	case "billing.invoice.payment_failed":
 		if hasWebhookFields(data, []webhookField{{name: "invoiceId"}, {name: "amountDueMinor"}, {name: "hostedInvoiceUrl", nullable: true}}) {
