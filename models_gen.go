@@ -84,6 +84,18 @@ type AccountHealthError struct {
 	RetryAfterSeconds *int   `json:"retryAfterSeconds,omitempty"`
 }
 
+// AccountPanelSession is a PubNio API object.
+type AccountPanelSession struct {
+	URL       string `json:"url"`
+	ExpiresAt string `json:"expiresAt"`
+}
+
+// AccountPanelSessionRequest is a PubNio API object.
+type AccountPanelSessionRequest struct {
+	ProfileID   string `json:"profileId"`
+	FrameOrigin string `json:"frameOrigin"`
+}
+
 // AccountReadiness is a PubNio API object.
 type AccountReadiness struct {
 	// One of: ready, disabled, unavailable, needs_reconnect, unverified, permission_required.

@@ -73,6 +73,26 @@ func (x *AccountHealthError) UnmarshalJSON(data []byte) error {
 	return unmarshalObject(data, (*alias)(x), &rulesAccountHealthError)
 }
 
+var rulesAccountPanelSession = objectRule{
+	name:     "AccountPanelSession",
+	required: []string{"url", "expiresAt"},
+}
+
+func (x *AccountPanelSession) UnmarshalJSON(data []byte) error {
+	type alias AccountPanelSession
+	return unmarshalObject(data, (*alias)(x), &rulesAccountPanelSession)
+}
+
+var rulesAccountPanelSessionRequest = objectRule{
+	name:     "AccountPanelSessionRequest",
+	required: []string{"profileId", "frameOrigin"},
+}
+
+func (x *AccountPanelSessionRequest) UnmarshalJSON(data []byte) error {
+	type alias AccountPanelSessionRequest
+	return unmarshalObject(data, (*alias)(x), &rulesAccountPanelSessionRequest)
+}
+
 var rulesAccountReadiness = objectRule{
 	name: "AccountReadiness",
 	variants: []variantRule{

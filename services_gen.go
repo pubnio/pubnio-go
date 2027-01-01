@@ -274,6 +274,35 @@ func (s *AccountsService) List(ctx context.Context, params *AccountsListParams, 
 	return &out, nil
 }
 
+// CreateSessionPanel calls accounts.panel.createSession: Create an embedded account panel session.
+//
+// Requires the post.publish permission.
+func (s *AccountsService) CreateSessionPanel(ctx context.Context, body *AccountPanelSessionRequest, opts ...RequestOption) (*AccountPanelSession, error) {
+	call := newCall(opts)
+	workspaceID, err := s.workspace(call)
+	if err != nil {
+		return nil, err
+	}
+	query := url.Values{}
+	query.Set("workspaceId", workspaceID)
+	payload := body
+	if payload == nil {
+		payload = &AccountPanelSessionRequest{}
+	}
+	var out AccountPanelSession
+	if err := s.client.transport.send(ctx, &request{
+		operation: "accounts.panel.createSession",
+		method:    "POST",
+		path:      "/api/v1/integrations/account-panel/sessions",
+		query:     query,
+		replay:    replayNever,
+		body:      payload,
+	}, call, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // AccountsReadinessParams holds the query parameters of AccountsService.Readiness.
 type AccountsReadinessParams struct {
 	ProfileID *string
