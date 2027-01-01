@@ -7660,6 +7660,35 @@ type PostsService struct {
 	service
 }
 
+// CreateSessionApprovalQueue calls posts.approvalQueue.createSession: Create an embedded approval queue session.
+//
+// Requires the post.publish permission.
+func (s *PostsService) CreateSessionApprovalQueue(ctx context.Context, body *ApprovalQueueSessionRequest, opts ...RequestOption) (*ApprovalQueueSession, error) {
+	call := newCall(opts)
+	workspaceID, err := s.workspace(call)
+	if err != nil {
+		return nil, err
+	}
+	query := url.Values{}
+	query.Set("workspaceId", workspaceID)
+	payload := body
+	if payload == nil {
+		payload = &ApprovalQueueSessionRequest{}
+	}
+	var out ApprovalQueueSession
+	if err := s.client.transport.send(ctx, &request{
+		operation: "posts.approvalQueue.createSession",
+		method:    "POST",
+		path:      "/api/v1/integrations/approval-queue/sessions",
+		query:     query,
+		replay:    replayNever,
+		body:      payload,
+	}, call, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // PostsAttemptsParams holds the query parameters of PostsService.Attempts.
 type PostsAttemptsParams struct {
 	Cursor *string
@@ -8135,6 +8164,35 @@ func (s *PostsService) PlanRecovery(ctx context.Context, postID string, opts ...
 		path:      "/api/v1/posts/" + url.PathEscape(postID) + "/plan-recovery",
 		query:     query,
 		replay:    replaySafe,
+	}, call, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// CreateSessionPreview calls posts.preview.createSession: Create an embedded post preview panel session.
+//
+// Requires the post.publish permission.
+func (s *PostsService) CreateSessionPreview(ctx context.Context, body *PostPreviewSessionRequest, opts ...RequestOption) (*PostPreviewSession, error) {
+	call := newCall(opts)
+	workspaceID, err := s.workspace(call)
+	if err != nil {
+		return nil, err
+	}
+	query := url.Values{}
+	query.Set("workspaceId", workspaceID)
+	payload := body
+	if payload == nil {
+		payload = &PostPreviewSessionRequest{}
+	}
+	var out PostPreviewSession
+	if err := s.client.transport.send(ctx, &request{
+		operation: "posts.preview.createSession",
+		method:    "POST",
+		path:      "/api/v1/integrations/post-preview/sessions",
+		query:     query,
+		replay:    replayNever,
+		body:      payload,
 	}, call, &out); err != nil {
 		return nil, err
 	}

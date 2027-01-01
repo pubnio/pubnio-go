@@ -2361,6 +2361,26 @@ func (x *APILimitsWait) UnmarshalJSON(data []byte) error {
 	return unmarshalObject(data, (*alias)(x), &rulesAPILimitsWait)
 }
 
+var rulesApprovalQueueSession = objectRule{
+	name:     "ApprovalQueueSession",
+	required: []string{"url", "expiresAt"},
+}
+
+func (x *ApprovalQueueSession) UnmarshalJSON(data []byte) error {
+	type alias ApprovalQueueSession
+	return unmarshalObject(data, (*alias)(x), &rulesApprovalQueueSession)
+}
+
+var rulesApprovalQueueSessionRequest = objectRule{
+	name:     "ApprovalQueueSessionRequest",
+	required: []string{"profileId", "frameOrigin"},
+}
+
+func (x *ApprovalQueueSessionRequest) UnmarshalJSON(data []byte) error {
+	type alias ApprovalQueueSessionRequest
+	return unmarshalObject(data, (*alias)(x), &rulesApprovalQueueSessionRequest)
+}
+
 var rulesAuditActionCatalog = objectRule{
 	name:     "AuditActionCatalog",
 	required: []string{"actions", "targetKinds", "retention"},
@@ -5144,6 +5164,26 @@ var rulesPostMediaProcessingEstimate = objectRule{
 func (x *PostMediaProcessingEstimate) UnmarshalJSON(data []byte) error {
 	type alias PostMediaProcessingEstimate
 	return unmarshalObject(data, (*alias)(x), &rulesPostMediaProcessingEstimate)
+}
+
+var rulesPostPreviewSession = objectRule{
+	name:     "PostPreviewSession",
+	required: []string{"url", "expiresAt"},
+}
+
+func (x *PostPreviewSession) UnmarshalJSON(data []byte) error {
+	type alias PostPreviewSession
+	return unmarshalObject(data, (*alias)(x), &rulesPostPreviewSession)
+}
+
+var rulesPostPreviewSessionRequest = objectRule{
+	name:     "PostPreviewSessionRequest",
+	required: []string{"profileId", "postId", "frameOrigin"},
+}
+
+func (x *PostPreviewSessionRequest) UnmarshalJSON(data []byte) error {
+	type alias PostPreviewSessionRequest
+	return unmarshalObject(data, (*alias)(x), &rulesPostPreviewSessionRequest)
 }
 
 var rulesPostProblem = objectRule{

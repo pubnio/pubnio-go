@@ -2665,6 +2665,18 @@ type APILimitsWait struct {
 	MaxSeconds     int `json:"maxSeconds"`
 }
 
+// ApprovalQueueSession is a PubNio API object.
+type ApprovalQueueSession struct {
+	URL       string `json:"url"`
+	ExpiresAt string `json:"expiresAt"`
+}
+
+// ApprovalQueueSessionRequest is a PubNio API object.
+type ApprovalQueueSessionRequest struct {
+	ProfileID   string `json:"profileId"`
+	FrameOrigin string `json:"frameOrigin"`
+}
+
 // AuditActionCatalog is a PubNio API object.
 type AuditActionCatalog struct {
 	Actions     []AuditActionCatalogEntry   `json:"actions"`
@@ -5921,6 +5933,19 @@ type PostMediaProcessingEstimate struct {
 	IncludedRemainingSeconds int `json:"includedRemainingSeconds"`
 	BillableSeconds          int `json:"billableSeconds"`
 	EstimatedCostMicros      int `json:"estimatedCostMicros"`
+}
+
+// PostPreviewSession is a PubNio API object.
+type PostPreviewSession struct {
+	URL       string `json:"url"`
+	ExpiresAt string `json:"expiresAt"`
+}
+
+// PostPreviewSessionRequest is a PubNio API object.
+type PostPreviewSessionRequest struct {
+	ProfileID   string `json:"profileId"`
+	PostID      string `json:"postId"`
+	FrameOrigin string `json:"frameOrigin"`
 }
 
 // PostProblem is a PubNio API object.
