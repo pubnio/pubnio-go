@@ -6318,6 +6318,14 @@ type PublishCapabilities struct {
 	Limits       APILimits            `json:"limits"`
 }
 
+// Deterministic content rules enforced on every post before publishing: blocked terms, required terms or disclosures, and an optional link limit. Empty lists and null mean no rule.
+type PublishingGuardrails struct {
+	BannedTerms   []string `json:"bannedTerms"`
+	RequiredTerms []string `json:"requiredTerms"`
+	MaxLinks      *int     `json:"maxLinks"`
+	UpdatedAt     *string  `json:"updatedAt"`
+}
+
 // PublishingReadiness is a PubNio API object.
 type PublishingReadiness struct {
 	CheckedAt string                      `json:"checkedAt"`

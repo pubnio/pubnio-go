@@ -5700,6 +5700,17 @@ func (x *PublishCapabilities) UnmarshalJSON(data []byte) error {
 	return unmarshalObject(data, (*alias)(x), &rulesPublishCapabilities)
 }
 
+var rulesPublishingGuardrails = objectRule{
+	name:     "PublishingGuardrails",
+	required: []string{"bannedTerms", "requiredTerms", "maxLinks", "updatedAt"},
+	nullable: []string{"maxLinks", "updatedAt"},
+}
+
+func (x *PublishingGuardrails) UnmarshalJSON(data []byte) error {
+	type alias PublishingGuardrails
+	return unmarshalObject(data, (*alias)(x), &rulesPublishingGuardrails)
+}
+
 var rulesPublishingReadiness = objectRule{
 	name:     "PublishingReadiness",
 	required: []string{"checkedAt", "groups"},

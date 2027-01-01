@@ -2595,82 +2595,83 @@ func (e *AudioType) UnmarshalJSON(data []byte) error {
 type AuditAction string
 
 const (
-	AuditActionWorkspaceUpdated               AuditAction = "workspace.updated"
-	AuditActionWorkspaceArchived              AuditAction = "workspace.archived"
-	AuditActionWorkspaceRoleChanged           AuditAction = "workspace.role.changed"
-	AuditActionWorkspaceMemberRoleUpdated     AuditAction = "workspace.member.role_updated"
-	AuditActionWorkspaceMemberRemoved         AuditAction = "workspace.member.removed"
-	AuditActionWorkspaceInviteCreated         AuditAction = "workspace.invite.created"
-	AuditActionWorkspaceInviteResent          AuditAction = "workspace.invite.resent"
-	AuditActionWorkspaceInviteRevoked         AuditAction = "workspace.invite.revoked"
-	AuditActionWorkspaceInviteAccepted        AuditAction = "workspace.invite.accepted"
-	AuditActionWorkspaceInviteDeclined        AuditAction = "workspace.invite.declined"
-	AuditActionAPIKeyCreated                  AuditAction = "api_key.created"
-	AuditActionAPIKeyUpdated                  AuditAction = "api_key.updated"
-	AuditActionAPIKeyRevoked                  AuditAction = "api_key.revoked"
-	AuditActionDeviceAuthorizationApproved    AuditAction = "device_authorization.approved"
-	AuditActionConversionDestinationCreated   AuditAction = "conversion_destination.created"
-	AuditActionConversionDestinationUpdated   AuditAction = "conversion_destination.updated"
-	AuditActionConversionDestinationDeleted   AuditAction = "conversion_destination.deleted"
-	AuditActionWebhookEndpointCreated         AuditAction = "webhook.endpoint.created"
-	AuditActionWebhookEndpointUpdated         AuditAction = "webhook.endpoint.updated"
-	AuditActionWebhookEndpointDeleted         AuditAction = "webhook.endpoint.deleted"
-	AuditActionWebhookDeliveryReplayed        AuditAction = "webhook.delivery.replayed"
-	AuditActionAccountConnected               AuditAction = "account.connected"
-	AuditActionAccountReconnected             AuditAction = "account.reconnected"
-	AuditActionAccountDisconnected            AuditAction = "account.disconnected"
-	AuditActionAccountDeleted                 AuditAction = "account.deleted"
-	AuditActionAccountEnabled                 AuditAction = "account.enabled"
-	AuditActionAccountDisabled                AuditAction = "account.disabled"
-	AuditActionAccountMoved                   AuditAction = "account.moved"
-	AuditActionOauthAppUpdated                AuditAction = "oauth_app.updated"
-	AuditActionOauthAppRemoved                AuditAction = "oauth_app.removed"
-	AuditActionProfileCreated                 AuditAction = "profile.created"
-	AuditActionProfileUpdated                 AuditAction = "profile.updated"
-	AuditActionProfileArchived                AuditAction = "profile.archived"
-	AuditActionPostApprovalRequested          AuditAction = "post.approval.requested"
-	AuditActionPostApprovalApproved           AuditAction = "post.approval.approved"
-	AuditActionPostApprovalRejected           AuditAction = "post.approval.rejected"
-	AuditActionPostApprovalWithdrawn          AuditAction = "post.approval.withdrawn"
-	AuditActionQueueCreated                   AuditAction = "queue.created"
-	AuditActionQueueUpdated                   AuditAction = "queue.updated"
-	AuditActionQueuePaused                    AuditAction = "queue.paused"
-	AuditActionQueueResumed                   AuditAction = "queue.resumed"
-	AuditActionQueueArchived                  AuditAction = "queue.archived"
-	AuditActionQueueSlotsReplaced             AuditAction = "queue.slots.replaced"
-	AuditActionQueueSkipCreated               AuditAction = "queue.skip.created"
-	AuditActionQueueSkipDeleted               AuditAction = "queue.skip.deleted"
-	AuditActionQueueBlackoutCreated           AuditAction = "queue.blackout.created"
-	AuditActionQueueBlackoutDeleted           AuditAction = "queue.blackout.deleted"
-	AuditActionBillingSubscriptionUpdated     AuditAction = "billing.subscription.updated"
-	AuditActionBillingCreditToppedUp          AuditAction = "billing.credit.topped_up"
-	AuditActionBillingSpendControlsUpdated    AuditAction = "billing.spend_controls.updated"
-	AuditActionAdsSpendPolicyUpdated          AuditAction = "ads.spend_policy.updated"
-	AuditActionAdsKillSwitchActivated         AuditAction = "ads.kill_switch.activated"
-	AuditActionAdsKillSwitchCleared           AuditAction = "ads.kill_switch.cleared"
-	AuditActionAdsAudienceTermsAccepted       AuditAction = "ads.audience_terms.accepted"
-	AuditActionAdsLeadSyncEnabled             AuditAction = "ads.lead_sync.enabled"
-	AuditActionAdsLeadSyncDisabled            AuditAction = "ads.lead_sync.disabled"
-	AuditActionAdsLeadsConverted              AuditAction = "ads.leads.converted"
-	AuditActionAdsCampaignActivationRequested AuditAction = "ads.campaign.activation_requested"
-	AuditActionAdsChangeStaged                AuditAction = "ads.change.staged"
-	AuditActionAdsChangeApproved              AuditAction = "ads.change.approved"
-	AuditActionAdsChangeRejected              AuditAction = "ads.change.rejected"
-	AuditActionAdsChangeUndone                AuditAction = "ads.change.undone"
-	AuditActionAdsRuleCreated                 AuditAction = "ads.rule.created"
-	AuditActionAdsRuleUpdated                 AuditAction = "ads.rule.updated"
-	AuditActionAdsRuleArchived                AuditAction = "ads.rule.archived"
-	AuditActionAdsOperationSucceeded          AuditAction = "ads.operation.succeeded"
-	AuditActionAdsOperationFailed             AuditAction = "ads.operation.failed"
-	AuditActionAdsNativeStaged                AuditAction = "ads.native.staged"
-	AuditActionAdsNativeApproved              AuditAction = "ads.native.approved"
-	AuditActionAdsNativeRejected              AuditAction = "ads.native.rejected"
-	AuditActionAdsNativeCalled                AuditAction = "ads.native.called"
+	AuditActionWorkspaceUpdated                     AuditAction = "workspace.updated"
+	AuditActionWorkspaceArchived                    AuditAction = "workspace.archived"
+	AuditActionWorkspacePublishingGuardrailsUpdated AuditAction = "workspace.publishing_guardrails.updated"
+	AuditActionWorkspaceRoleChanged                 AuditAction = "workspace.role.changed"
+	AuditActionWorkspaceMemberRoleUpdated           AuditAction = "workspace.member.role_updated"
+	AuditActionWorkspaceMemberRemoved               AuditAction = "workspace.member.removed"
+	AuditActionWorkspaceInviteCreated               AuditAction = "workspace.invite.created"
+	AuditActionWorkspaceInviteResent                AuditAction = "workspace.invite.resent"
+	AuditActionWorkspaceInviteRevoked               AuditAction = "workspace.invite.revoked"
+	AuditActionWorkspaceInviteAccepted              AuditAction = "workspace.invite.accepted"
+	AuditActionWorkspaceInviteDeclined              AuditAction = "workspace.invite.declined"
+	AuditActionAPIKeyCreated                        AuditAction = "api_key.created"
+	AuditActionAPIKeyUpdated                        AuditAction = "api_key.updated"
+	AuditActionAPIKeyRevoked                        AuditAction = "api_key.revoked"
+	AuditActionDeviceAuthorizationApproved          AuditAction = "device_authorization.approved"
+	AuditActionConversionDestinationCreated         AuditAction = "conversion_destination.created"
+	AuditActionConversionDestinationUpdated         AuditAction = "conversion_destination.updated"
+	AuditActionConversionDestinationDeleted         AuditAction = "conversion_destination.deleted"
+	AuditActionWebhookEndpointCreated               AuditAction = "webhook.endpoint.created"
+	AuditActionWebhookEndpointUpdated               AuditAction = "webhook.endpoint.updated"
+	AuditActionWebhookEndpointDeleted               AuditAction = "webhook.endpoint.deleted"
+	AuditActionWebhookDeliveryReplayed              AuditAction = "webhook.delivery.replayed"
+	AuditActionAccountConnected                     AuditAction = "account.connected"
+	AuditActionAccountReconnected                   AuditAction = "account.reconnected"
+	AuditActionAccountDisconnected                  AuditAction = "account.disconnected"
+	AuditActionAccountDeleted                       AuditAction = "account.deleted"
+	AuditActionAccountEnabled                       AuditAction = "account.enabled"
+	AuditActionAccountDisabled                      AuditAction = "account.disabled"
+	AuditActionAccountMoved                         AuditAction = "account.moved"
+	AuditActionOauthAppUpdated                      AuditAction = "oauth_app.updated"
+	AuditActionOauthAppRemoved                      AuditAction = "oauth_app.removed"
+	AuditActionProfileCreated                       AuditAction = "profile.created"
+	AuditActionProfileUpdated                       AuditAction = "profile.updated"
+	AuditActionProfileArchived                      AuditAction = "profile.archived"
+	AuditActionPostApprovalRequested                AuditAction = "post.approval.requested"
+	AuditActionPostApprovalApproved                 AuditAction = "post.approval.approved"
+	AuditActionPostApprovalRejected                 AuditAction = "post.approval.rejected"
+	AuditActionPostApprovalWithdrawn                AuditAction = "post.approval.withdrawn"
+	AuditActionQueueCreated                         AuditAction = "queue.created"
+	AuditActionQueueUpdated                         AuditAction = "queue.updated"
+	AuditActionQueuePaused                          AuditAction = "queue.paused"
+	AuditActionQueueResumed                         AuditAction = "queue.resumed"
+	AuditActionQueueArchived                        AuditAction = "queue.archived"
+	AuditActionQueueSlotsReplaced                   AuditAction = "queue.slots.replaced"
+	AuditActionQueueSkipCreated                     AuditAction = "queue.skip.created"
+	AuditActionQueueSkipDeleted                     AuditAction = "queue.skip.deleted"
+	AuditActionQueueBlackoutCreated                 AuditAction = "queue.blackout.created"
+	AuditActionQueueBlackoutDeleted                 AuditAction = "queue.blackout.deleted"
+	AuditActionBillingSubscriptionUpdated           AuditAction = "billing.subscription.updated"
+	AuditActionBillingCreditToppedUp                AuditAction = "billing.credit.topped_up"
+	AuditActionBillingSpendControlsUpdated          AuditAction = "billing.spend_controls.updated"
+	AuditActionAdsSpendPolicyUpdated                AuditAction = "ads.spend_policy.updated"
+	AuditActionAdsKillSwitchActivated               AuditAction = "ads.kill_switch.activated"
+	AuditActionAdsKillSwitchCleared                 AuditAction = "ads.kill_switch.cleared"
+	AuditActionAdsAudienceTermsAccepted             AuditAction = "ads.audience_terms.accepted"
+	AuditActionAdsLeadSyncEnabled                   AuditAction = "ads.lead_sync.enabled"
+	AuditActionAdsLeadSyncDisabled                  AuditAction = "ads.lead_sync.disabled"
+	AuditActionAdsLeadsConverted                    AuditAction = "ads.leads.converted"
+	AuditActionAdsCampaignActivationRequested       AuditAction = "ads.campaign.activation_requested"
+	AuditActionAdsChangeStaged                      AuditAction = "ads.change.staged"
+	AuditActionAdsChangeApproved                    AuditAction = "ads.change.approved"
+	AuditActionAdsChangeRejected                    AuditAction = "ads.change.rejected"
+	AuditActionAdsChangeUndone                      AuditAction = "ads.change.undone"
+	AuditActionAdsRuleCreated                       AuditAction = "ads.rule.created"
+	AuditActionAdsRuleUpdated                       AuditAction = "ads.rule.updated"
+	AuditActionAdsRuleArchived                      AuditAction = "ads.rule.archived"
+	AuditActionAdsOperationSucceeded                AuditAction = "ads.operation.succeeded"
+	AuditActionAdsOperationFailed                   AuditAction = "ads.operation.failed"
+	AuditActionAdsNativeStaged                      AuditAction = "ads.native.staged"
+	AuditActionAdsNativeApproved                    AuditAction = "ads.native.approved"
+	AuditActionAdsNativeRejected                    AuditAction = "ads.native.rejected"
+	AuditActionAdsNativeCalled                      AuditAction = "ads.native.called"
 )
 
 func (e AuditAction) MarshalJSON() ([]byte, error) {
 	switch e {
-	case AuditActionWorkspaceUpdated, AuditActionWorkspaceArchived, AuditActionWorkspaceRoleChanged, AuditActionWorkspaceMemberRoleUpdated, AuditActionWorkspaceMemberRemoved, AuditActionWorkspaceInviteCreated, AuditActionWorkspaceInviteResent, AuditActionWorkspaceInviteRevoked, AuditActionWorkspaceInviteAccepted, AuditActionWorkspaceInviteDeclined, AuditActionAPIKeyCreated, AuditActionAPIKeyUpdated, AuditActionAPIKeyRevoked, AuditActionDeviceAuthorizationApproved, AuditActionConversionDestinationCreated, AuditActionConversionDestinationUpdated, AuditActionConversionDestinationDeleted, AuditActionWebhookEndpointCreated, AuditActionWebhookEndpointUpdated, AuditActionWebhookEndpointDeleted, AuditActionWebhookDeliveryReplayed, AuditActionAccountConnected, AuditActionAccountReconnected, AuditActionAccountDisconnected, AuditActionAccountDeleted, AuditActionAccountEnabled, AuditActionAccountDisabled, AuditActionAccountMoved, AuditActionOauthAppUpdated, AuditActionOauthAppRemoved, AuditActionProfileCreated, AuditActionProfileUpdated, AuditActionProfileArchived, AuditActionPostApprovalRequested, AuditActionPostApprovalApproved, AuditActionPostApprovalRejected, AuditActionPostApprovalWithdrawn, AuditActionQueueCreated, AuditActionQueueUpdated, AuditActionQueuePaused, AuditActionQueueResumed, AuditActionQueueArchived, AuditActionQueueSlotsReplaced, AuditActionQueueSkipCreated, AuditActionQueueSkipDeleted, AuditActionQueueBlackoutCreated, AuditActionQueueBlackoutDeleted, AuditActionBillingSubscriptionUpdated, AuditActionBillingCreditToppedUp, AuditActionBillingSpendControlsUpdated, AuditActionAdsSpendPolicyUpdated, AuditActionAdsKillSwitchActivated, AuditActionAdsKillSwitchCleared, AuditActionAdsAudienceTermsAccepted, AuditActionAdsLeadSyncEnabled, AuditActionAdsLeadSyncDisabled, AuditActionAdsLeadsConverted, AuditActionAdsCampaignActivationRequested, AuditActionAdsChangeStaged, AuditActionAdsChangeApproved, AuditActionAdsChangeRejected, AuditActionAdsChangeUndone, AuditActionAdsRuleCreated, AuditActionAdsRuleUpdated, AuditActionAdsRuleArchived, AuditActionAdsOperationSucceeded, AuditActionAdsOperationFailed, AuditActionAdsNativeStaged, AuditActionAdsNativeApproved, AuditActionAdsNativeRejected, AuditActionAdsNativeCalled:
+	case AuditActionWorkspaceUpdated, AuditActionWorkspaceArchived, AuditActionWorkspacePublishingGuardrailsUpdated, AuditActionWorkspaceRoleChanged, AuditActionWorkspaceMemberRoleUpdated, AuditActionWorkspaceMemberRemoved, AuditActionWorkspaceInviteCreated, AuditActionWorkspaceInviteResent, AuditActionWorkspaceInviteRevoked, AuditActionWorkspaceInviteAccepted, AuditActionWorkspaceInviteDeclined, AuditActionAPIKeyCreated, AuditActionAPIKeyUpdated, AuditActionAPIKeyRevoked, AuditActionDeviceAuthorizationApproved, AuditActionConversionDestinationCreated, AuditActionConversionDestinationUpdated, AuditActionConversionDestinationDeleted, AuditActionWebhookEndpointCreated, AuditActionWebhookEndpointUpdated, AuditActionWebhookEndpointDeleted, AuditActionWebhookDeliveryReplayed, AuditActionAccountConnected, AuditActionAccountReconnected, AuditActionAccountDisconnected, AuditActionAccountDeleted, AuditActionAccountEnabled, AuditActionAccountDisabled, AuditActionAccountMoved, AuditActionOauthAppUpdated, AuditActionOauthAppRemoved, AuditActionProfileCreated, AuditActionProfileUpdated, AuditActionProfileArchived, AuditActionPostApprovalRequested, AuditActionPostApprovalApproved, AuditActionPostApprovalRejected, AuditActionPostApprovalWithdrawn, AuditActionQueueCreated, AuditActionQueueUpdated, AuditActionQueuePaused, AuditActionQueueResumed, AuditActionQueueArchived, AuditActionQueueSlotsReplaced, AuditActionQueueSkipCreated, AuditActionQueueSkipDeleted, AuditActionQueueBlackoutCreated, AuditActionQueueBlackoutDeleted, AuditActionBillingSubscriptionUpdated, AuditActionBillingCreditToppedUp, AuditActionBillingSpendControlsUpdated, AuditActionAdsSpendPolicyUpdated, AuditActionAdsKillSwitchActivated, AuditActionAdsKillSwitchCleared, AuditActionAdsAudienceTermsAccepted, AuditActionAdsLeadSyncEnabled, AuditActionAdsLeadSyncDisabled, AuditActionAdsLeadsConverted, AuditActionAdsCampaignActivationRequested, AuditActionAdsChangeStaged, AuditActionAdsChangeApproved, AuditActionAdsChangeRejected, AuditActionAdsChangeUndone, AuditActionAdsRuleCreated, AuditActionAdsRuleUpdated, AuditActionAdsRuleArchived, AuditActionAdsOperationSucceeded, AuditActionAdsOperationFailed, AuditActionAdsNativeStaged, AuditActionAdsNativeApproved, AuditActionAdsNativeRejected, AuditActionAdsNativeCalled:
 		return json.Marshal(string(e))
 	}
 	return nil, fmt.Errorf("pubnio: invalid AuditAction %q", string(e))
@@ -2682,7 +2683,7 @@ func (e *AuditAction) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	switch AuditAction(value) {
-	case AuditActionWorkspaceUpdated, AuditActionWorkspaceArchived, AuditActionWorkspaceRoleChanged, AuditActionWorkspaceMemberRoleUpdated, AuditActionWorkspaceMemberRemoved, AuditActionWorkspaceInviteCreated, AuditActionWorkspaceInviteResent, AuditActionWorkspaceInviteRevoked, AuditActionWorkspaceInviteAccepted, AuditActionWorkspaceInviteDeclined, AuditActionAPIKeyCreated, AuditActionAPIKeyUpdated, AuditActionAPIKeyRevoked, AuditActionDeviceAuthorizationApproved, AuditActionConversionDestinationCreated, AuditActionConversionDestinationUpdated, AuditActionConversionDestinationDeleted, AuditActionWebhookEndpointCreated, AuditActionWebhookEndpointUpdated, AuditActionWebhookEndpointDeleted, AuditActionWebhookDeliveryReplayed, AuditActionAccountConnected, AuditActionAccountReconnected, AuditActionAccountDisconnected, AuditActionAccountDeleted, AuditActionAccountEnabled, AuditActionAccountDisabled, AuditActionAccountMoved, AuditActionOauthAppUpdated, AuditActionOauthAppRemoved, AuditActionProfileCreated, AuditActionProfileUpdated, AuditActionProfileArchived, AuditActionPostApprovalRequested, AuditActionPostApprovalApproved, AuditActionPostApprovalRejected, AuditActionPostApprovalWithdrawn, AuditActionQueueCreated, AuditActionQueueUpdated, AuditActionQueuePaused, AuditActionQueueResumed, AuditActionQueueArchived, AuditActionQueueSlotsReplaced, AuditActionQueueSkipCreated, AuditActionQueueSkipDeleted, AuditActionQueueBlackoutCreated, AuditActionQueueBlackoutDeleted, AuditActionBillingSubscriptionUpdated, AuditActionBillingCreditToppedUp, AuditActionBillingSpendControlsUpdated, AuditActionAdsSpendPolicyUpdated, AuditActionAdsKillSwitchActivated, AuditActionAdsKillSwitchCleared, AuditActionAdsAudienceTermsAccepted, AuditActionAdsLeadSyncEnabled, AuditActionAdsLeadSyncDisabled, AuditActionAdsLeadsConverted, AuditActionAdsCampaignActivationRequested, AuditActionAdsChangeStaged, AuditActionAdsChangeApproved, AuditActionAdsChangeRejected, AuditActionAdsChangeUndone, AuditActionAdsRuleCreated, AuditActionAdsRuleUpdated, AuditActionAdsRuleArchived, AuditActionAdsOperationSucceeded, AuditActionAdsOperationFailed, AuditActionAdsNativeStaged, AuditActionAdsNativeApproved, AuditActionAdsNativeRejected, AuditActionAdsNativeCalled:
+	case AuditActionWorkspaceUpdated, AuditActionWorkspaceArchived, AuditActionWorkspacePublishingGuardrailsUpdated, AuditActionWorkspaceRoleChanged, AuditActionWorkspaceMemberRoleUpdated, AuditActionWorkspaceMemberRemoved, AuditActionWorkspaceInviteCreated, AuditActionWorkspaceInviteResent, AuditActionWorkspaceInviteRevoked, AuditActionWorkspaceInviteAccepted, AuditActionWorkspaceInviteDeclined, AuditActionAPIKeyCreated, AuditActionAPIKeyUpdated, AuditActionAPIKeyRevoked, AuditActionDeviceAuthorizationApproved, AuditActionConversionDestinationCreated, AuditActionConversionDestinationUpdated, AuditActionConversionDestinationDeleted, AuditActionWebhookEndpointCreated, AuditActionWebhookEndpointUpdated, AuditActionWebhookEndpointDeleted, AuditActionWebhookDeliveryReplayed, AuditActionAccountConnected, AuditActionAccountReconnected, AuditActionAccountDisconnected, AuditActionAccountDeleted, AuditActionAccountEnabled, AuditActionAccountDisabled, AuditActionAccountMoved, AuditActionOauthAppUpdated, AuditActionOauthAppRemoved, AuditActionProfileCreated, AuditActionProfileUpdated, AuditActionProfileArchived, AuditActionPostApprovalRequested, AuditActionPostApprovalApproved, AuditActionPostApprovalRejected, AuditActionPostApprovalWithdrawn, AuditActionQueueCreated, AuditActionQueueUpdated, AuditActionQueuePaused, AuditActionQueueResumed, AuditActionQueueArchived, AuditActionQueueSlotsReplaced, AuditActionQueueSkipCreated, AuditActionQueueSkipDeleted, AuditActionQueueBlackoutCreated, AuditActionQueueBlackoutDeleted, AuditActionBillingSubscriptionUpdated, AuditActionBillingCreditToppedUp, AuditActionBillingSpendControlsUpdated, AuditActionAdsSpendPolicyUpdated, AuditActionAdsKillSwitchActivated, AuditActionAdsKillSwitchCleared, AuditActionAdsAudienceTermsAccepted, AuditActionAdsLeadSyncEnabled, AuditActionAdsLeadSyncDisabled, AuditActionAdsLeadsConverted, AuditActionAdsCampaignActivationRequested, AuditActionAdsChangeStaged, AuditActionAdsChangeApproved, AuditActionAdsChangeRejected, AuditActionAdsChangeUndone, AuditActionAdsRuleCreated, AuditActionAdsRuleUpdated, AuditActionAdsRuleArchived, AuditActionAdsOperationSucceeded, AuditActionAdsOperationFailed, AuditActionAdsNativeStaged, AuditActionAdsNativeApproved, AuditActionAdsNativeRejected, AuditActionAdsNativeCalled:
 		*e = AuditAction(value)
 		return nil
 	}
@@ -8190,11 +8191,14 @@ const (
 	PostIssueCodeMediaRejected               PostIssueCode = "media_rejected"
 	PostIssueCodePermissionMissing           PostIssueCode = "permission_missing"
 	PostIssueCodeAPIKeyExpiresBeforeSchedule PostIssueCode = "api_key_expires_before_schedule"
+	PostIssueCodeGuardrailBannedTerm         PostIssueCode = "guardrail_banned_term"
+	PostIssueCodeGuardrailRequiredTerm       PostIssueCode = "guardrail_required_term"
+	PostIssueCodeGuardrailMaxLinks           PostIssueCode = "guardrail_max_links"
 )
 
 func (e PostIssueCode) MarshalJSON() ([]byte, error) {
 	switch e {
-	case PostIssueCodeNoTargets, PostIssueCodeScheduleOutOfRange, PostIssueCodePublishingNotSupported, PostIssueCodePublishPermissionRequired, PostIssueCodeDuplicateTarget, PostIssueCodeMixedProfileTargets, PostIssueCodeAccountNotFound, PostIssueCodeProviderMismatch, PostIssueCodeAccountNotReady, PostIssueCodeAccountUnverified, PostIssueCodeCaptionTooLong, PostIssueCodeEmptyContent, PostIssueCodeMediaRequired, PostIssueCodeMediaUnresolved, PostIssueCodeMediaNotReady, PostIssueCodeMediaCount, PostIssueCodeMediaType, PostIssueCodeMediaMimeType, PostIssueCodeMediaTooLarge, PostIssueCodeMediaDuration, PostIssueCodeMediaUploadRequired, PostIssueCodeMediaUnverified, PostIssueCodeTranscode, PostIssueCodeSettingsConflict, PostIssueCodeTiktokPrivacyUnsupported, PostIssueCodeTiktokDisclosureRequired, PostIssueCodeTiktokUploadRequired, PostIssueCodeTooManyHashtags, PostIssueCodeTooManyMentions, PostIssueCodeTooManyLinks, PostIssueCodeMediaAspectRatio, PostIssueCodeMediaProcessingLimit, PostIssueCodeQueueAndTimeConflict, PostIssueCodeQueueNotFound, PostIssueCodeQueueUnavailable, PostIssueCodeInvalidField, PostIssueCodeAccountAmbiguous, PostIssueCodeUnsupportedPlacement, PostIssueCodeScheduleRequired, PostIssueCodeSelectorRequired, PostIssueCodeSelectorConflict, PostIssueCodeDuplicateContent, PostIssueCodeDestinationsLocked, PostIssueCodeTitleRequired, PostIssueCodeTitleFromHeading, PostIssueCodeMediaAltMissing, PostIssueCodeMediaRejected, PostIssueCodePermissionMissing, PostIssueCodeAPIKeyExpiresBeforeSchedule:
+	case PostIssueCodeNoTargets, PostIssueCodeScheduleOutOfRange, PostIssueCodePublishingNotSupported, PostIssueCodePublishPermissionRequired, PostIssueCodeDuplicateTarget, PostIssueCodeMixedProfileTargets, PostIssueCodeAccountNotFound, PostIssueCodeProviderMismatch, PostIssueCodeAccountNotReady, PostIssueCodeAccountUnverified, PostIssueCodeCaptionTooLong, PostIssueCodeEmptyContent, PostIssueCodeMediaRequired, PostIssueCodeMediaUnresolved, PostIssueCodeMediaNotReady, PostIssueCodeMediaCount, PostIssueCodeMediaType, PostIssueCodeMediaMimeType, PostIssueCodeMediaTooLarge, PostIssueCodeMediaDuration, PostIssueCodeMediaUploadRequired, PostIssueCodeMediaUnverified, PostIssueCodeTranscode, PostIssueCodeSettingsConflict, PostIssueCodeTiktokPrivacyUnsupported, PostIssueCodeTiktokDisclosureRequired, PostIssueCodeTiktokUploadRequired, PostIssueCodeTooManyHashtags, PostIssueCodeTooManyMentions, PostIssueCodeTooManyLinks, PostIssueCodeMediaAspectRatio, PostIssueCodeMediaProcessingLimit, PostIssueCodeQueueAndTimeConflict, PostIssueCodeQueueNotFound, PostIssueCodeQueueUnavailable, PostIssueCodeInvalidField, PostIssueCodeAccountAmbiguous, PostIssueCodeUnsupportedPlacement, PostIssueCodeScheduleRequired, PostIssueCodeSelectorRequired, PostIssueCodeSelectorConflict, PostIssueCodeDuplicateContent, PostIssueCodeDestinationsLocked, PostIssueCodeTitleRequired, PostIssueCodeTitleFromHeading, PostIssueCodeMediaAltMissing, PostIssueCodeMediaRejected, PostIssueCodePermissionMissing, PostIssueCodeAPIKeyExpiresBeforeSchedule, PostIssueCodeGuardrailBannedTerm, PostIssueCodeGuardrailRequiredTerm, PostIssueCodeGuardrailMaxLinks:
 		return json.Marshal(string(e))
 	}
 	return nil, fmt.Errorf("pubnio: invalid PostIssueCode %q", string(e))
@@ -8206,7 +8210,7 @@ func (e *PostIssueCode) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	switch PostIssueCode(value) {
-	case PostIssueCodeNoTargets, PostIssueCodeScheduleOutOfRange, PostIssueCodePublishingNotSupported, PostIssueCodePublishPermissionRequired, PostIssueCodeDuplicateTarget, PostIssueCodeMixedProfileTargets, PostIssueCodeAccountNotFound, PostIssueCodeProviderMismatch, PostIssueCodeAccountNotReady, PostIssueCodeAccountUnverified, PostIssueCodeCaptionTooLong, PostIssueCodeEmptyContent, PostIssueCodeMediaRequired, PostIssueCodeMediaUnresolved, PostIssueCodeMediaNotReady, PostIssueCodeMediaCount, PostIssueCodeMediaType, PostIssueCodeMediaMimeType, PostIssueCodeMediaTooLarge, PostIssueCodeMediaDuration, PostIssueCodeMediaUploadRequired, PostIssueCodeMediaUnverified, PostIssueCodeTranscode, PostIssueCodeSettingsConflict, PostIssueCodeTiktokPrivacyUnsupported, PostIssueCodeTiktokDisclosureRequired, PostIssueCodeTiktokUploadRequired, PostIssueCodeTooManyHashtags, PostIssueCodeTooManyMentions, PostIssueCodeTooManyLinks, PostIssueCodeMediaAspectRatio, PostIssueCodeMediaProcessingLimit, PostIssueCodeQueueAndTimeConflict, PostIssueCodeQueueNotFound, PostIssueCodeQueueUnavailable, PostIssueCodeInvalidField, PostIssueCodeAccountAmbiguous, PostIssueCodeUnsupportedPlacement, PostIssueCodeScheduleRequired, PostIssueCodeSelectorRequired, PostIssueCodeSelectorConflict, PostIssueCodeDuplicateContent, PostIssueCodeDestinationsLocked, PostIssueCodeTitleRequired, PostIssueCodeTitleFromHeading, PostIssueCodeMediaAltMissing, PostIssueCodeMediaRejected, PostIssueCodePermissionMissing, PostIssueCodeAPIKeyExpiresBeforeSchedule:
+	case PostIssueCodeNoTargets, PostIssueCodeScheduleOutOfRange, PostIssueCodePublishingNotSupported, PostIssueCodePublishPermissionRequired, PostIssueCodeDuplicateTarget, PostIssueCodeMixedProfileTargets, PostIssueCodeAccountNotFound, PostIssueCodeProviderMismatch, PostIssueCodeAccountNotReady, PostIssueCodeAccountUnverified, PostIssueCodeCaptionTooLong, PostIssueCodeEmptyContent, PostIssueCodeMediaRequired, PostIssueCodeMediaUnresolved, PostIssueCodeMediaNotReady, PostIssueCodeMediaCount, PostIssueCodeMediaType, PostIssueCodeMediaMimeType, PostIssueCodeMediaTooLarge, PostIssueCodeMediaDuration, PostIssueCodeMediaUploadRequired, PostIssueCodeMediaUnverified, PostIssueCodeTranscode, PostIssueCodeSettingsConflict, PostIssueCodeTiktokPrivacyUnsupported, PostIssueCodeTiktokDisclosureRequired, PostIssueCodeTiktokUploadRequired, PostIssueCodeTooManyHashtags, PostIssueCodeTooManyMentions, PostIssueCodeTooManyLinks, PostIssueCodeMediaAspectRatio, PostIssueCodeMediaProcessingLimit, PostIssueCodeQueueAndTimeConflict, PostIssueCodeQueueNotFound, PostIssueCodeQueueUnavailable, PostIssueCodeInvalidField, PostIssueCodeAccountAmbiguous, PostIssueCodeUnsupportedPlacement, PostIssueCodeScheduleRequired, PostIssueCodeSelectorRequired, PostIssueCodeSelectorConflict, PostIssueCodeDuplicateContent, PostIssueCodeDestinationsLocked, PostIssueCodeTitleRequired, PostIssueCodeTitleFromHeading, PostIssueCodeMediaAltMissing, PostIssueCodeMediaRejected, PostIssueCodePermissionMissing, PostIssueCodeAPIKeyExpiresBeforeSchedule, PostIssueCodeGuardrailBannedTerm, PostIssueCodeGuardrailRequiredTerm, PostIssueCodeGuardrailMaxLinks:
 		*e = PostIssueCode(value)
 		return nil
 	}
@@ -8351,11 +8355,14 @@ const (
 	PostProblemIssuesCodeMediaRejected               PostProblemIssuesCode = "media_rejected"
 	PostProblemIssuesCodePermissionMissing           PostProblemIssuesCode = "permission_missing"
 	PostProblemIssuesCodeAPIKeyExpiresBeforeSchedule PostProblemIssuesCode = "api_key_expires_before_schedule"
+	PostProblemIssuesCodeGuardrailBannedTerm         PostProblemIssuesCode = "guardrail_banned_term"
+	PostProblemIssuesCodeGuardrailRequiredTerm       PostProblemIssuesCode = "guardrail_required_term"
+	PostProblemIssuesCodeGuardrailMaxLinks           PostProblemIssuesCode = "guardrail_max_links"
 )
 
 func (e PostProblemIssuesCode) MarshalJSON() ([]byte, error) {
 	switch e {
-	case PostProblemIssuesCodeInvalidTimezone, PostProblemIssuesCodeInvalidSlotTime, PostProblemIssuesCodeDuplicateSlot, PostProblemIssuesCodeTooManySlots, PostProblemIssuesCodeSlotGapTooShort, PostProblemIssuesCodeLimitAboveProviderDefault, PostProblemIssuesCodeQueueAccountMismatch, PostProblemIssuesCodeQueueAndTimeConflict, PostProblemIssuesCodeQueueArchived, PostProblemIssuesCodeStaleAssignment, PostProblemIssuesCodeOccurrenceInPast, PostProblemIssuesCodeOccurrenceOutsideHorizon, PostProblemIssuesCodeInvalidBlackoutRange, PostProblemIssuesCodeNoTargets, PostProblemIssuesCodeScheduleOutOfRange, PostProblemIssuesCodePublishingNotSupported, PostProblemIssuesCodePublishPermissionRequired, PostProblemIssuesCodeDuplicateTarget, PostProblemIssuesCodeMixedProfileTargets, PostProblemIssuesCodeAccountNotFound, PostProblemIssuesCodeProviderMismatch, PostProblemIssuesCodeAccountNotReady, PostProblemIssuesCodeAccountUnverified, PostProblemIssuesCodeCaptionTooLong, PostProblemIssuesCodeEmptyContent, PostProblemIssuesCodeMediaRequired, PostProblemIssuesCodeMediaUnresolved, PostProblemIssuesCodeMediaNotReady, PostProblemIssuesCodeMediaCount, PostProblemIssuesCodeMediaType, PostProblemIssuesCodeMediaMimeType, PostProblemIssuesCodeMediaTooLarge, PostProblemIssuesCodeMediaDuration, PostProblemIssuesCodeMediaUploadRequired, PostProblemIssuesCodeMediaUnverified, PostProblemIssuesCodeTranscode, PostProblemIssuesCodeSettingsConflict, PostProblemIssuesCodeTiktokPrivacyUnsupported, PostProblemIssuesCodeTiktokDisclosureRequired, PostProblemIssuesCodeTiktokUploadRequired, PostProblemIssuesCodeTooManyHashtags, PostProblemIssuesCodeTooManyMentions, PostProblemIssuesCodeTooManyLinks, PostProblemIssuesCodeMediaAspectRatio, PostProblemIssuesCodeMediaProcessingLimit, PostProblemIssuesCodeQueueNotFound, PostProblemIssuesCodeQueueUnavailable, PostProblemIssuesCodeInvalidField, PostProblemIssuesCodeAccountAmbiguous, PostProblemIssuesCodeUnsupportedPlacement, PostProblemIssuesCodeScheduleRequired, PostProblemIssuesCodeSelectorRequired, PostProblemIssuesCodeSelectorConflict, PostProblemIssuesCodeDuplicateContent, PostProblemIssuesCodeDestinationsLocked, PostProblemIssuesCodeTitleRequired, PostProblemIssuesCodeTitleFromHeading, PostProblemIssuesCodeMediaAltMissing, PostProblemIssuesCodeMediaRejected, PostProblemIssuesCodePermissionMissing, PostProblemIssuesCodeAPIKeyExpiresBeforeSchedule:
+	case PostProblemIssuesCodeInvalidTimezone, PostProblemIssuesCodeInvalidSlotTime, PostProblemIssuesCodeDuplicateSlot, PostProblemIssuesCodeTooManySlots, PostProblemIssuesCodeSlotGapTooShort, PostProblemIssuesCodeLimitAboveProviderDefault, PostProblemIssuesCodeQueueAccountMismatch, PostProblemIssuesCodeQueueAndTimeConflict, PostProblemIssuesCodeQueueArchived, PostProblemIssuesCodeStaleAssignment, PostProblemIssuesCodeOccurrenceInPast, PostProblemIssuesCodeOccurrenceOutsideHorizon, PostProblemIssuesCodeInvalidBlackoutRange, PostProblemIssuesCodeNoTargets, PostProblemIssuesCodeScheduleOutOfRange, PostProblemIssuesCodePublishingNotSupported, PostProblemIssuesCodePublishPermissionRequired, PostProblemIssuesCodeDuplicateTarget, PostProblemIssuesCodeMixedProfileTargets, PostProblemIssuesCodeAccountNotFound, PostProblemIssuesCodeProviderMismatch, PostProblemIssuesCodeAccountNotReady, PostProblemIssuesCodeAccountUnverified, PostProblemIssuesCodeCaptionTooLong, PostProblemIssuesCodeEmptyContent, PostProblemIssuesCodeMediaRequired, PostProblemIssuesCodeMediaUnresolved, PostProblemIssuesCodeMediaNotReady, PostProblemIssuesCodeMediaCount, PostProblemIssuesCodeMediaType, PostProblemIssuesCodeMediaMimeType, PostProblemIssuesCodeMediaTooLarge, PostProblemIssuesCodeMediaDuration, PostProblemIssuesCodeMediaUploadRequired, PostProblemIssuesCodeMediaUnverified, PostProblemIssuesCodeTranscode, PostProblemIssuesCodeSettingsConflict, PostProblemIssuesCodeTiktokPrivacyUnsupported, PostProblemIssuesCodeTiktokDisclosureRequired, PostProblemIssuesCodeTiktokUploadRequired, PostProblemIssuesCodeTooManyHashtags, PostProblemIssuesCodeTooManyMentions, PostProblemIssuesCodeTooManyLinks, PostProblemIssuesCodeMediaAspectRatio, PostProblemIssuesCodeMediaProcessingLimit, PostProblemIssuesCodeQueueNotFound, PostProblemIssuesCodeQueueUnavailable, PostProblemIssuesCodeInvalidField, PostProblemIssuesCodeAccountAmbiguous, PostProblemIssuesCodeUnsupportedPlacement, PostProblemIssuesCodeScheduleRequired, PostProblemIssuesCodeSelectorRequired, PostProblemIssuesCodeSelectorConflict, PostProblemIssuesCodeDuplicateContent, PostProblemIssuesCodeDestinationsLocked, PostProblemIssuesCodeTitleRequired, PostProblemIssuesCodeTitleFromHeading, PostProblemIssuesCodeMediaAltMissing, PostProblemIssuesCodeMediaRejected, PostProblemIssuesCodePermissionMissing, PostProblemIssuesCodeAPIKeyExpiresBeforeSchedule, PostProblemIssuesCodeGuardrailBannedTerm, PostProblemIssuesCodeGuardrailRequiredTerm, PostProblemIssuesCodeGuardrailMaxLinks:
 		return json.Marshal(string(e))
 	}
 	return nil, fmt.Errorf("pubnio: invalid PostProblemIssuesCode %q", string(e))
@@ -8367,7 +8374,7 @@ func (e *PostProblemIssuesCode) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	switch PostProblemIssuesCode(value) {
-	case PostProblemIssuesCodeInvalidTimezone, PostProblemIssuesCodeInvalidSlotTime, PostProblemIssuesCodeDuplicateSlot, PostProblemIssuesCodeTooManySlots, PostProblemIssuesCodeSlotGapTooShort, PostProblemIssuesCodeLimitAboveProviderDefault, PostProblemIssuesCodeQueueAccountMismatch, PostProblemIssuesCodeQueueAndTimeConflict, PostProblemIssuesCodeQueueArchived, PostProblemIssuesCodeStaleAssignment, PostProblemIssuesCodeOccurrenceInPast, PostProblemIssuesCodeOccurrenceOutsideHorizon, PostProblemIssuesCodeInvalidBlackoutRange, PostProblemIssuesCodeNoTargets, PostProblemIssuesCodeScheduleOutOfRange, PostProblemIssuesCodePublishingNotSupported, PostProblemIssuesCodePublishPermissionRequired, PostProblemIssuesCodeDuplicateTarget, PostProblemIssuesCodeMixedProfileTargets, PostProblemIssuesCodeAccountNotFound, PostProblemIssuesCodeProviderMismatch, PostProblemIssuesCodeAccountNotReady, PostProblemIssuesCodeAccountUnverified, PostProblemIssuesCodeCaptionTooLong, PostProblemIssuesCodeEmptyContent, PostProblemIssuesCodeMediaRequired, PostProblemIssuesCodeMediaUnresolved, PostProblemIssuesCodeMediaNotReady, PostProblemIssuesCodeMediaCount, PostProblemIssuesCodeMediaType, PostProblemIssuesCodeMediaMimeType, PostProblemIssuesCodeMediaTooLarge, PostProblemIssuesCodeMediaDuration, PostProblemIssuesCodeMediaUploadRequired, PostProblemIssuesCodeMediaUnverified, PostProblemIssuesCodeTranscode, PostProblemIssuesCodeSettingsConflict, PostProblemIssuesCodeTiktokPrivacyUnsupported, PostProblemIssuesCodeTiktokDisclosureRequired, PostProblemIssuesCodeTiktokUploadRequired, PostProblemIssuesCodeTooManyHashtags, PostProblemIssuesCodeTooManyMentions, PostProblemIssuesCodeTooManyLinks, PostProblemIssuesCodeMediaAspectRatio, PostProblemIssuesCodeMediaProcessingLimit, PostProblemIssuesCodeQueueNotFound, PostProblemIssuesCodeQueueUnavailable, PostProblemIssuesCodeInvalidField, PostProblemIssuesCodeAccountAmbiguous, PostProblemIssuesCodeUnsupportedPlacement, PostProblemIssuesCodeScheduleRequired, PostProblemIssuesCodeSelectorRequired, PostProblemIssuesCodeSelectorConflict, PostProblemIssuesCodeDuplicateContent, PostProblemIssuesCodeDestinationsLocked, PostProblemIssuesCodeTitleRequired, PostProblemIssuesCodeTitleFromHeading, PostProblemIssuesCodeMediaAltMissing, PostProblemIssuesCodeMediaRejected, PostProblemIssuesCodePermissionMissing, PostProblemIssuesCodeAPIKeyExpiresBeforeSchedule:
+	case PostProblemIssuesCodeInvalidTimezone, PostProblemIssuesCodeInvalidSlotTime, PostProblemIssuesCodeDuplicateSlot, PostProblemIssuesCodeTooManySlots, PostProblemIssuesCodeSlotGapTooShort, PostProblemIssuesCodeLimitAboveProviderDefault, PostProblemIssuesCodeQueueAccountMismatch, PostProblemIssuesCodeQueueAndTimeConflict, PostProblemIssuesCodeQueueArchived, PostProblemIssuesCodeStaleAssignment, PostProblemIssuesCodeOccurrenceInPast, PostProblemIssuesCodeOccurrenceOutsideHorizon, PostProblemIssuesCodeInvalidBlackoutRange, PostProblemIssuesCodeNoTargets, PostProblemIssuesCodeScheduleOutOfRange, PostProblemIssuesCodePublishingNotSupported, PostProblemIssuesCodePublishPermissionRequired, PostProblemIssuesCodeDuplicateTarget, PostProblemIssuesCodeMixedProfileTargets, PostProblemIssuesCodeAccountNotFound, PostProblemIssuesCodeProviderMismatch, PostProblemIssuesCodeAccountNotReady, PostProblemIssuesCodeAccountUnverified, PostProblemIssuesCodeCaptionTooLong, PostProblemIssuesCodeEmptyContent, PostProblemIssuesCodeMediaRequired, PostProblemIssuesCodeMediaUnresolved, PostProblemIssuesCodeMediaNotReady, PostProblemIssuesCodeMediaCount, PostProblemIssuesCodeMediaType, PostProblemIssuesCodeMediaMimeType, PostProblemIssuesCodeMediaTooLarge, PostProblemIssuesCodeMediaDuration, PostProblemIssuesCodeMediaUploadRequired, PostProblemIssuesCodeMediaUnverified, PostProblemIssuesCodeTranscode, PostProblemIssuesCodeSettingsConflict, PostProblemIssuesCodeTiktokPrivacyUnsupported, PostProblemIssuesCodeTiktokDisclosureRequired, PostProblemIssuesCodeTiktokUploadRequired, PostProblemIssuesCodeTooManyHashtags, PostProblemIssuesCodeTooManyMentions, PostProblemIssuesCodeTooManyLinks, PostProblemIssuesCodeMediaAspectRatio, PostProblemIssuesCodeMediaProcessingLimit, PostProblemIssuesCodeQueueNotFound, PostProblemIssuesCodeQueueUnavailable, PostProblemIssuesCodeInvalidField, PostProblemIssuesCodeAccountAmbiguous, PostProblemIssuesCodeUnsupportedPlacement, PostProblemIssuesCodeScheduleRequired, PostProblemIssuesCodeSelectorRequired, PostProblemIssuesCodeSelectorConflict, PostProblemIssuesCodeDuplicateContent, PostProblemIssuesCodeDestinationsLocked, PostProblemIssuesCodeTitleRequired, PostProblemIssuesCodeTitleFromHeading, PostProblemIssuesCodeMediaAltMissing, PostProblemIssuesCodeMediaRejected, PostProblemIssuesCodePermissionMissing, PostProblemIssuesCodeAPIKeyExpiresBeforeSchedule, PostProblemIssuesCodeGuardrailBannedTerm, PostProblemIssuesCodeGuardrailRequiredTerm, PostProblemIssuesCodeGuardrailMaxLinks:
 		*e = PostProblemIssuesCode(value)
 		return nil
 	}

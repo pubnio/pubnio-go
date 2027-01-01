@@ -9631,6 +9631,25 @@ func (s *WorkspacesService) Get(ctx context.Context, workspaceIDParam string, op
 	return &out, nil
 }
 
+// GetGuardrails calls workspaces.getGuardrails: Read publishing guardrails.
+//
+// Requires the workspace.read permission.
+func (s *WorkspacesService) GetGuardrails(ctx context.Context, workspaceIDParam string, opts ...RequestOption) (*PublishingGuardrails, error) {
+	call := newCall(opts)
+	query := url.Values{}
+	var out PublishingGuardrails
+	if err := s.client.transport.send(ctx, &request{
+		operation: "workspaces.getGuardrails",
+		method:    "GET",
+		path:      "/api/v1/workspaces/" + url.PathEscape(workspaceIDParam) + "/publishing-guardrails",
+		query:     query,
+		replay:    replaySafe,
+	}, call, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // List calls workspaces.list: List workspaces.
 //
 // Requires the workspace.read permission.
